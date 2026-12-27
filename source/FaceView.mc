@@ -7,6 +7,7 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
+import Toybox.Timer;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
@@ -14,6 +15,7 @@ import Toybox.Weather;
 class FaceView extends WatchUi.WatchFace {
     private const C = 227;
     private const WHITE = 0xEEF1F3;
+    private const RED = 0xFF4A3D;
 
     // Fixed English, FORMAT_MEDIUM would follow the watch language.
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
@@ -31,6 +33,8 @@ class FaceView extends WatchUi.WatchFace {
     private const HOUR_ROOT = [[-6, 0], [-10, -45], [10, -45], [6, 0]] as Array<Array<Number> >;
     private const MINUTE = [[-5, 0], [-10, -152], [0, -205], [10, -152], [5, 0]] as Array<Array<Number> >;
     private const MINUTE_ROOT = [[-5, 0], [-7, -72], [7, -72], [5, 0]] as Array<Array<Number> >;
+
+    private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
 
     // Field icons, relative to the icon's center and the text baseline.
     private const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
@@ -74,6 +78,18 @@ class FaceView extends WatchUi.WatchFace {
     // Ends of the 60 minute marks.
     private var _marks as Array<Array<Float> > = [] as Array<Array<Float> >;
 
+    // Everything but the hands and the heart rate, redrawn only after load() and at midnight.
+    // Null if there is no graphics memory, then it is drawn every time.
+    private var _face as BufferedBitmap? = null;
+    private var _faceDay as Number = 0;
+
+    // 0 sweeping, 1 ticking, 2 off.
+    private var _secondHand as Number = 0;
+    // Moves the sweeping second hand while awake.
+    private var _timer as Timer.Timer = new Timer.Timer();
+    // Added to System.getTimer() this is the time within the minute in milliseconds.
+    private var _secondOffset as Number = 0;
+
     private var _accent as Number = 0;
     private var _asleep as Boolean = false;
 
@@ -104,6 +120,11 @@ class FaceView extends WatchUi.WatchFace {
             var inner = i % 5 == 0 ? 207 : 213;
             _marks.add([C + inner * x, C + inner * y, C + 223 * x, C + 223 * y] as Array<Float>);
         }
+        try {
+            _face = Graphics.createBufferedBitmap({:width => 454, :height => 454}).get() as BufferedBitmap;
+        } catch (e instanceof Lang.Exception) {
+            _face = null;
+        }
     }
 
     function onShow() as Void {
@@ -111,20 +132,44 @@ class FaceView extends WatchUi.WatchFace {
             _fields[i] = setting(i);
         }
         _accent = ACCENTS[setting(ACCENT)];
+        _secondHand = setting(SECOND_HAND);
         load();
+        if (!_asleep) {
+            sweep();
+        }
+    }
+
+    function onHide() as Void {
+        _timer.stop();
     }
 
     function onExitSleep() as Void {
         _asleep = false;
         load();
+        sweep();
     }
 
     function onEnterSleep() as Void {
         _asleep = true;
+        _timer.stop();
+        WatchUi.requestUpdate();
+    }
+
+    // Eight steps a second, like an automatic movement. The system itself redraws once a second.
+    private function sweep() as Void {
+        if (_secondHand != 0) {
+            return;
+        }
+        _secondOffset = System.getClockTime().sec * 1000 - System.getTimer();
+        _timer.start(method(:tick), 125, true);
+    }
+
+    function tick() as Void {
         WatchUi.requestUpdate();
     }
 
     private function load() as Void {
+        _faceDay = 0;
         _is24Hour = System.getDeviceSettings().is24Hour;
         _battery = System.getSystemStats().battery.toNumber();
 
@@ -199,11 +244,11 @@ class FaceView extends WatchUi.WatchFace {
         var day = DAYS[today.day_of_week as Number - 1] + " ";
         var number = today.day.toString();
 
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
         dc.setAntiAlias(true);
 
         if (_asleep) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.clear();
             // Burn-in protection: a loop of 16 places within 4 px of the center, one step a minute.
             var x = C + (today.min % 16 - 8).abs() - 4;
             var y = C + ((today.min + 4) % 16 - 8).abs() - 4;
@@ -224,6 +269,52 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
 
+        var face = _face;
+        if (face == null) {
+            drawFace(dc, day, number);
+        } else {
+            if (_faceDay != today.day) {
+                _faceDay = today.day as Number;
+                drawFace(face.getDc(), day, number);
+            }
+            dc.drawBitmap(0, 0, face);
+        }
+
+        // The only value that is read on every redraw.
+        var activity = Activity.getActivityInfo();
+        var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
+        for (var i = 0; i < 3; i++) {
+            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
+                drawField(dc, i, pulse == null ? "--" : pulse.toString());
+            }
+        }
+
+        drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C));
+        drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C));
+        // After the hands' setFill() fills ignore setColor(). 0xFFFFFFFF would be COLOR_TRANSPARENT.
+        dc.setFill(0xFFFEFEFE);
+        dc.fillCircle(C, C, 14);
+
+        if (_secondHand < 2) {
+            var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;
+            var ends = turn(SECOND, second * Math.PI / 30000, C, C);
+            for (var i = 0; i < 2; i++) {
+                dc.setColor(i == 0 ? Graphics.COLOR_BLACK : RED, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(i == 0 ? 7 : 3);
+                dc.drawLine(ends[0][0], ends[0][1], ends[1][0], ends[1][1]);
+            }
+            dc.setFill(0xFF000000 | RED);
+            dc.fillCircle(C, C, 7);
+        }
+        dc.setFill(0xFF000000);
+        dc.fillCircle(C, C, _secondHand < 2 ? 2 : 5);
+    }
+
+    private function drawFace(dc as Dc, day as String, number as String) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+        dc.setAntiAlias(true);
+
         // The minute marks light up clockwise toward the step goal.
         for (var i = 0; i < 60; i++) {
             if (i % 5 != 0) {
@@ -240,11 +331,13 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(195, 36, 4);
         dc.fillCircle(259, 36, 4);
         // The triangle's area is the battery, filled from its base.
+        var batteryColor = _battery < 20 ? 0xFF5A5F : WHITE;
+        dc.setColor(batteryColor, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([[227, 27], [203, 67], [251, 67]] as Array<Point2D>);
         dc.setColor(0x1C2126, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([[227, 35], [209, 64], [245, 64]] as Array<Point2D>);
         var empty = Math.sqrt(1 - _battery / 100.0).toFloat();
-        dc.setColor(_battery < 20 ? 0xFF5A5F : 0xA8E34B, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(batteryColor, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([
             [C - 18 * empty, 35 + 29 * empty], [C + 18 * empty, 35 + 29 * empty], [245, 64], [209, 64]
         ] as Array<Point2D>);
@@ -276,30 +369,21 @@ class FaceView extends WatchUi.WatchFace {
         text(dc, left + dc.getTextWidthInPixels(day, _dateFont), C, _dateFont, number,
             Graphics.TEXT_JUSTIFY_LEFT);
 
-        // The only value that is read on every redraw.
-        var activity = Activity.getActivityInfo();
-        var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
         for (var i = 0; i < 3; i++) {
-            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
-                _values[i] = pulse == null ? "--" : pulse.toString();
+            if (_fields[i] != Complications.COMPLICATION_TYPE_HEART_RATE) {
+                drawField(dc, i, _values[i]);
             }
         }
+    }
 
-        for (var i = 0; i < 3; i++) {
-            var y = SPOTS[i][1];
-            var x = SPOTS[i][0] - (dc.getTextWidthInPixels(_values[i], _dataFont) + 36) / 2;
-            drawIcon(dc, x + 14, y + 13, _fields[i]);
-            dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
-            text(dc, x + 36, y, _dataFont, _values[i], Graphics.TEXT_JUSTIFY_LEFT);
-        }
-
-        drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C));
-        drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C));
-        // After the hands' setFill() fills ignore setColor(). 0xFFFFFFFF would be COLOR_TRANSPARENT.
-        dc.setFill(0xFFFEFEFE);
-        dc.fillCircle(C, C, 14);
-        dc.setFill(0xFF000000);
-        dc.fillCircle(C, C, 5);
+    private function drawField(dc as Dc, index as Number, value as String) as Void {
+        var x = SPOTS[index][0] - (dc.getTextWidthInPixels(value, _dataFont) + 36) / 2;
+        var y = SPOTS[index][1];
+        // Five digits at 9 would run into the hour mark.
+        x = x < 34 ? 34 : x;
+        drawIcon(dc, x + 14, y + 13, _fields[index]);
+        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+        text(dc, x + 36, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // y is the middle of the capitals, which is the middle of Roboto's line.

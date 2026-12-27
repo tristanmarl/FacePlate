@@ -4,19 +4,26 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 
 ## State
 
-0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 30 of 123.8 kB; a redraw takes 20 to 50 ms in the simulator.
+0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 30 of 123.8 kB; a redraw takes 11 to 40 ms in the simulator.
 
 ## Decisions by Tristan
 
 - Readability first. Inspired by a pilot's watch: triangle at 12, large numerals, wide hands. No brand name or logo anywhere.
 - One value per axis: fields at 12, 9 and 6, the date at 3. No sub-dials, no second row.
 - What the dial can show itself gets no field: battery in the triangle, step goal in the minute marks, next sunrise or sunset as a dot. The numbers for steps and sun are available as fields.
-- Colored icons on black. No seconds hand, it would cross the data.
+- Colored icons on black.
 - Day and date in a light window at 3 like a real watch, also in always-on (without the window).
+- Sweeping second hand, eight steps a second, only while awake. Ticking and off are options, to compare battery use on the watch.
+- The triangle is white, red only below 20 %.
 - See-through hands instead of moving the data away.
 
 ## How it works
 
 - `SPOTS` has the centers of all data for drawing and for `onPress`.
 - The triangle fills by area, not by height, hence the square root.
-- Hands: black edge, `setFill(0x5CFFFFFF)`, white frame, solid root that ends before the data. After `setFill` fills ignore `setColor`, so the hands come last. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white.
+- Hands: black edge, `setFill(0x5CFFFFFF)`, white frame, solid root that ends before the data.
+- `setFill` overrides `setColor` for all later fills and has no reset, so the hands come last. Do not set it before text: the simulator then drew the always-on 6 and 9 as solid boxes. `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white.
+- To check on the watch: icons and triangle keep their colors while awake for several seconds. If they turn black, `setFill` survives between frames there.
+- `_face` is an off-screen bitmap with everything but the hands and the heart rate. `load()` marks it stale (`_faceDay = 0`), midnight too. In the simulator it saves about 15 % per redraw.
+- `_timer` runs only for the sweeping hand, between `onShow`/`onExitSleep` and `onHide`/`onEnterSleep`. A timer left running would drain the battery in always-on.
+- Benchmark in the simulator, drawing time per second awake: no second hand 39 ms (1 redraw), ticking 39 ms (1 redraw), sweeping 215 ms (9 redraws). Always-on is the same for all three. Battery use has not been measured.

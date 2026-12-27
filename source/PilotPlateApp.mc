@@ -5,12 +5,14 @@ import Toybox.WatchUi;
 
 const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
 
-// Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent.
+// Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand.
 const ACCENT = 3;
+const SECOND_HAND = 4;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_CALORIES,
+    0,
     0
 ] as Array<Number>;
 
@@ -67,7 +69,7 @@ class PilotPlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top", "Left", "Bottom", "Accent"];
+        var names = ["Top", "Left", "Bottom", "Accent", "Second hand"];
         var menu = new WatchUi.Menu2({:title => "PilotPlate"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
@@ -119,8 +121,10 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        if (index == ACCENT) {
-            var names = ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"];
+        if (index >= ACCENT) {
+            var names = index == ACCENT
+                ? ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"]
+                : ["Sweeping", "Ticking", "Off"];
             for (var i = 0; i < names.size(); i++) {
                 menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
             }

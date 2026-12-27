@@ -315,21 +315,20 @@ class FaceView extends WatchUi.WatchFace {
                 var mark = _marks[i];
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C, mark[2] + x - C, mark[3] + y - C);
             }
-            outline(dc, [[x, y - 191], [x - 15, y - 166], [x + 15, y - 166]] as Array<Point2D>, 3);
             var hour = turn(HOUR, hourAngle, x, y);
             var hourRoot = turn(HOUR_ROOT, hourAngle, x, y);
             var minute = turn(MINUTE, minuteAngle, x, y);
             var minuteRoot = turn(MINUTE_ROOT, minuteAngle, x, y);
-            drawDimHand(dc, hour, hourRoot, DIM, 0x4A4A4A);
-            drawDimHand(dc, minute, minuteRoot, DIM, 0x4A4A4A);
+            drawSolidHand(dc, hour, hourRoot, DIM, 0x4A4A4A);
+            drawSolidHand(dc, minute, minuteRoot, DIM, 0x4A4A4A);
             dc.fillCircle(x, y, 10);
-            // Behind the date the hands are dark.
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.setClip(x + 78, y - 19, 120, 38);
-            dc.clear();
-            drawDimHand(dc, hour, hourRoot, 0x484848, 0x242424);
-            drawDimHand(dc, minute, minuteRoot, 0x484848, 0x242424);
-            dc.clearClip();
+            // The date lies on the hands, a black edge sets it apart.
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            for (var i = 0; i < 8; i++) {
+                var angle = i * Math.PI / 4;
+                text(dc, (x + 138 + 4 * Math.cos(angle)).toNumber(), (y + 4 * Math.sin(angle)).toNumber(),
+                    _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
+            }
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
             text(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
             return;
@@ -358,16 +357,20 @@ class FaceView extends WatchUi.WatchFace {
         drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C));
         drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C));
 
-        // Hands near 3 pass behind the date as a gray shadow. Off-screen, so setFill() cannot reach the text.
+        // Hands near 3 run on through the window, with the date on top. Off-screen, so setFill() cannot reach
+        // the text. 0xD6DADE is what half-transparent white gives on PLATE.
         var window = _window;
-        if (window != null && ((today.min - 15).abs() < 5 || (today.hour % 12 * 60 + today.min - 180).abs() < 50)) {
+        if (window != null && ((today.min - 15).abs() < 5 || (today.hour % 12 * 60 + today.min - 180).abs() < 55)) {
             var windowDc = window.getDc();
             windowDc.setAntiAlias(true);
             windowDc.setColor(PLATE, PLATE);
             windowDc.clear();
-            windowDc.setColor(0xD6DCE1, Graphics.COLOR_TRANSPARENT);
-            windowDc.fillPolygon(turn(HOUR, hourAngle, C - 306, C - 206));
-            windowDc.fillPolygon(turn(MINUTE, minuteAngle, C - 306, C - 206));
+            var x = C - 306;
+            var y = C - 206;
+            drawSolidHand(windowDc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y),
+                0xFFFFFF, 0xD6DADE);
+            drawSolidHand(windowDc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y),
+                0xFFFFFF, 0xD6DADE);
             drawDate(windowDc, 58, C - 206, day, number);
             dc.drawBitmap(306, 206, window);
         }
@@ -513,8 +516,8 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillPolygon(root);
     }
 
-    // The same hand for always-on. Without setFill(), which would spoil the text drawn after it.
-    private function drawDimHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
+    // The same hand for always-on and the date window. Without setFill(), which would spoil the text drawn after it.
+    private function drawSolidHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
             fill as Number) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);

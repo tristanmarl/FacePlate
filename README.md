@@ -25,7 +25,11 @@ mkdir -p bin
 KEY="$HOME/.garmin-keys/PilotPlateDeveloperKey.der"
 openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"   # once; keep a backup
 monkeyc -r -w -f monkey.jungle -d fr965 -o bin/PilotPlate.prg -y "$KEY"
+monkeyc -e -r -w -f monkey.jungle -o bin/PilotPlate.iq -y "$KEY"             # store package
+monkeyc -e -r -w -f monkey.beta.jungle -o bin/PilotPlate-beta.iq -y "$KEY"   # beta package
 connectiq && monkeydo bin/PilotPlate.prg fr965
 ```
 
 To run it on the watch, copy `bin/PilotPlate.prg` to `GARMIN/APPS` over USB.
+
+The beta has its own app ID (`manifest.beta.xml`); keep its version and permissions the same as in `manifest.xml`. Upload it with "Beta App" checked, it is then visible to your own account only. Text and images for the store are in `docs/store`.

@@ -1,0 +1,31 @@
+# Store listing
+
+Title: PilotPlate
+
+Description:
+
+An analog watch face for the Forerunner 965 in the style of a classic pilot's watch. Large numerals, wide hands and a clear dial: time first, data second.
+
+THE DIAL SHOWS YOUR DAY
+- Triangle at 12: battery level, red below 20 %
+- Minute marks: progress toward your daily step goal
+- Amber dot: the next sunrise or sunset, where the hour hand will be
+- Window at 3: day and date, readable even under the hands
+
+THREE FIELDS OF YOUR CHOICE
+Weather, sunrise / sunset, heart rate, active calories, steps, Body Battery, stress, intensity minutes, floors climbed, notifications, next event, VO2 max, respiration, Pulse Ox or altitude.
+
+MADE FOR THE WRIST
+- Second hand: sweeping like an automatic watch, ticking or off
+- Six accent colors
+- Always-on display with time, day and date
+- Press and hold on a field or the triangle opens the matching Garmin app
+- Units and 12/24 hour format follow your watch settings
+
+Everything is set on the watch: press and hold on the watch face, choose PilotPlate, then Customize. No phone, no account, no network access.
+
+English only. Forerunner 965 only.
+
+What's new (0.1.0): First release.
+
+Permission: ComplicationSubscriber, to show the watch's own data and to open the matching app. No data leaves the watch.

@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
@@ -118,8 +119,14 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         } else if (y > 85) {
             return false;
         }
+        var type = setting(index);
+        // A low battery takes the place of the top arc's label.
+        if (index == TOP_ARC && System.getSystemStats().battery.toNumber() < 20
+                && setting(BOTTOM_ARC) != Complications.COMPLICATION_TYPE_BATTERY) {
+            type = Complications.COMPLICATION_TYPE_BATTERY as Number;
+        }
         try {
-            Complications.exitTo(new Complications.Id(setting(index) as Complications.Type));
+            Complications.exitTo(new Complications.Id(type as Complications.Type));
         } catch (e instanceof Lang.Exception) {
             // Not every type has an app.
             return false;

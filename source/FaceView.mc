@@ -140,7 +140,8 @@ class FaceView extends WatchUi.WatchFace {
         if (sunrise != null && sunset != null) {
             // Both are seconds since local midnight; the next one counts.
             _sunRises = now < sunrise || now >= sunset;
-            if (sunset > sunrise) {
+            // Empty at night.
+            if (sunset > sunrise && now < sunset) {
                 _daylight = 100 * (now - sunrise) / (sunset - sunrise);
             }
             var next = _sunRises ? sunrise : sunset;

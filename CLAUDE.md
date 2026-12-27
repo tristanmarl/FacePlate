@@ -4,12 +4,12 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 
 ## State
 
-0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 35 of 123.8 kB; in the simulator a redraw takes about 15 ms on average, a wake-up about 14 ms if the data is unchanged.
+0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 40 of 123.8 kB; in the simulator a redraw takes about 15 ms on average, a wake-up about 14 ms if the data is unchanged.
 
 ## Decisions by Tristan
 
 - Readability first. Inspired by a pilot's watch: triangle at 12, large numerals, wide hands. No brand name or logo anywhere.
-- One value per axis: fields at 12, 9 and 6, the date at 3. No sub-dials, no second row.
+- One value per axis: fields at 12, 9 and 6 (each can be empty), the date at 3. No sub-dials, no second row.
 - What the dial can show itself gets no field: battery in the triangle, one value of choice in the minute ring (steps by default, with the number in the field at 6, so that ring and field explain each other), next sunrise or sunset as a dot. The numbers are available as fields.
 - One accent for ring, day and second hand. Icons are neutral (`ICON`, default) or colored, a setting. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. Hour and minute hand stay white, Tristan finds colored hands awful.
 - Black background: a radial gradient was tried, it took several hundred ms to draw (simulator) and 6 % more light.

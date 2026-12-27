@@ -48,7 +48,9 @@ class FaceView extends WatchUi.WatchFace {
     private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
 
     // In the order of FIELDS.
-    private const ICON_WIDTHS = [32, 30, 30, 32, 22, 20, 26, 22, 28, 33, 26, 26, 30, 28, 26, 18] as Array<Number>;
+    private const ICON_WIDTHS = [
+        32, 28, 30, 30, 32, 22, 20, 26, 30, 22, 28, 28, 33, 26, 26, 30, 28, 26, 18, 0
+    ] as Array<Number>;
 
     // Field icons, relative to the icon's center and the text baseline.
     private const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
@@ -81,6 +83,13 @@ class FaceView extends WatchUi.WatchFace {
         [-15, 0], [-4, -24], [3, -11], [6, -16], [15, 0]
     ] as Array<Point2D>;
     private const SNOW = [[-4, -24], [0, -16], [-4, -13], [-8, -16]] as Array<Point2D>;
+
+    // Lines from and to, the head is a circle.
+    private const RUNNER = [
+        [2, -18, -2, -9], [-2, -9, 5, -5], [5, -5, 3, 1], [-2, -9, -6, -3], [-6, -3, -13, -4],
+        [2, -18, -7, -16], [-7, -16, -10, -11], [2, -17, 7, -12], [7, -12, 12, -14]
+    ] as Array<Array<Number> >;
+    private const ARROW_BACK = [[4, -14], [16, -14], [10, -6]] as Array<Point2D>;
 
     private const SHOE = [
         [-16, -19], [-12, -17], [-8, -21], [-6, -21], [2, -14], [13, -10], [16, -6], [-16, -6]
@@ -274,6 +283,18 @@ class FaceView extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_BATTERY) {
             return _battery + "%";
         }
+        if (type == EMPTY) {
+            return "";
+        }
+        if (type == RAIN) {
+            var weather = Weather.getCurrentConditions();
+            var chance = weather == null ? null : weather.precipitationChance;
+            return chance == null ? "--" : chance + "%";
+        }
+        if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
+            var hours = ActivityMonitor.getInfo().timeToRecovery;
+            return hours == null ? "--" : hours + "h";
+        }
         // Garmin delivers metric values only.
         var settings = System.getDeviceSettings();
         var value = read(type);
@@ -291,6 +312,10 @@ class FaceView extends WatchUi.WatchFace {
         }
         if (value == null) {
             return "--";
+        }
+        if (type == Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE) {
+            var unitLength = settings.distanceUnits == System.UNIT_STATUTE ? 1609.344 : 1000.0;
+            return (value as Float / unitLength).format("%.1f");
         }
         return value instanceof String ? value : shorten(Math.round(value).toNumber()) + unit;
     }
@@ -646,6 +671,30 @@ class FaceView extends WatchUi.WatchFace {
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
                 drawWeather(dc, x, y);
+                break;
+            case RAIN:
+                tint(dc, 0x5CC4FF, ICON);
+                // An umbrella.
+                dc.setClip(x - 14, y - 27, 28, 13);
+                dc.fillCircle(x, y - 14, 13);
+                dc.clearClip();
+                dc.setPenWidth(3);
+                dc.drawLine(x, y - 15, x, y - 2);
+                dc.drawArc(x - 4, y - 3, 4, Graphics.ARC_CLOCKWISE, 0, 180);
+                break;
+            case Complications.COMPLICATION_TYPE_RECOVERY_TIME:
+                tint(dc, 0xA8E34B, ICON);
+                dc.setPenWidth(4);
+                dc.drawArc(x, y - 12, 10, Graphics.ARC_COUNTER_CLOCKWISE, 60, 20);
+                polygon(dc, x, y, ARROW_BACK);
+                break;
+            case Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE:
+                tint(dc, 0xA8E34B, ICON);
+                dc.fillCircle(x + 5, y - 24, 4);
+                dc.setPenWidth(4);
+                for (var i = 0; i < RUNNER.size(); i++) {
+                    dc.drawLine(x + RUNNER[i][0], y + RUNNER[i][1], x + RUNNER[i][2], y + RUNNER[i][3]);
+                }
                 break;
             case Complications.COMPLICATION_TYPE_SUNRISE:
                 tint(dc, 0xFFB020, ICON);

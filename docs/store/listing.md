@@ -13,7 +13,7 @@ THE DIAL SHOWS YOUR DAY
 - Day and date at 3
 
 THREE FIELDS OF YOUR CHOICE
-Weather, sunrise / sunset, heart rate, active calories, steps, Body Battery, stress, intensity minutes, floors climbed, notifications, next event, VO2 max, respiration, Pulse Ox, altitude or battery.
+Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or empty.
 
 They move out of the way of the hands, so you can read them at almost any time of day.
 
@@ -26,9 +26,12 @@ MADE FOR THE WRIST
 - Press and hold on a field, the triangle or the date opens the matching Garmin app
 - Units and 12/24 hour format follow your watch settings
 
-Everything is set on the watch: press and hold on the watch face, choose PilotPlate, then Customize. No phone, no account, no network access.
+SETTINGS
+Everything is set on the watch, there are no settings in the phone app: hold the UP (menu) button, choose Watch Face, then PilotPlate and Customize.
 
-English only. Forerunner 965 only.
+No account, no network access, no data leaves the watch. English only. Forerunner 965 only.
+
+Questions or problems: https://github.com/tristanmarl/PilotPlate/issues
 
 What's new (0.1.0): First release.
 

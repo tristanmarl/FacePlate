@@ -19,7 +19,7 @@ class FaceView extends WatchUi.WatchFace {
     // The hands. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
     private const LIGHT = 0xFEFEFE;
     // Dimmer than the hands, the time comes first.
-    private const PLATE = 0xAEB6BE;
+    private const PLATE = 0x2C333A;
     // Hands and date in always-on.
     private const DIM = 0x9C9C9C;
 
@@ -277,7 +277,7 @@ class FaceView extends WatchUi.WatchFace {
             return _sun;
         }
         if (type == Complications.COMPLICATION_TYPE_STEPS) {
-            return _steps.toString();
+            return shorten(_steps);
         }
         if (type == Complications.COMPLICATION_TYPE_BATTERY) {
             return _battery + "%";
@@ -300,7 +300,12 @@ class FaceView extends WatchUi.WatchFace {
         if (value == null) {
             return "--";
         }
-        return value instanceof String ? value : Math.round(value).toNumber() + unit;
+        return value instanceof String ? value : shorten(Math.round(value).toNumber()) + unit;
+    }
+
+    // 12840 becomes 12.8k, rounded down so that a goal never shows early.
+    private function shorten(value as Number) as String {
+        return value < 10000 ? value.toString() : value / 1000 + "." + value / 100 % 10 + "k";
     }
 
     private function hourText(hour as Number) as String {
@@ -467,9 +472,9 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(PLATE, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(306, y - 21, 116, 42);
         var left = 364 - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
-        dc.setColor(0x121518, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, left, y, _dateFont, day, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.setColor(0x9C1414, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
         text(dc, left + dc.getTextWidthInPixels(day, _dateFont), y, _dateFont, number,
             Graphics.TEXT_JUSTIFY_LEFT);
     }

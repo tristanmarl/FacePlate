@@ -1,6 +1,20 @@
 # FacePlate
 
-Watch face for the Garmin Forerunner 965. Time and date first, then two configurable arcs and four configurable fields. Default: Body Battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
+Watch face for Garmin watches with a round AMOLED display, such as the Forerunner 965 and 265 or the fēnix 8. Time and date first, then two configurable arcs and four configurable fields. Default: Body Battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
+
+## Watches
+
+Round AMOLED watches with Connect IQ 5.2 or newer:
+
+- Forerunner 70, 165, 170, 265, 265S, 570, 965, 970
+- fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 and 8 Pro (AMOLED)
+- epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2)
+- Venu 4, vívoactive 6
+- D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro, Air X15
+
+Not the Solar and other 64-color models: they would need their own colors and always-on.
+
+So far checked in the simulator only.
 
 ## Rules
 
@@ -14,7 +28,7 @@ Watch face for the Garmin Forerunner 965. Time and date first, then two configur
 - Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
 - 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.
 - Always-on moves one pixel a minute through a loop within 4 px of the center (burn-in protection). The active view lasts about ten seconds and stays put.
-- One product (`fr965`), so coordinates are absolute pixels.
+- One layout in the pixels of a 454 x 454 display. For other sizes `source-scaled/Canvas.mc` scales every drawing call and tap, `source-full/Canvas.mc` leaves 454 x 454 as it is.
 
 ## Build
 
@@ -23,14 +37,15 @@ Connect IQ SDK 9.2.0 with its `bin` on `PATH`. `monkey.jungle` sets strict type 
 ```sh
 mkdir -p bin
 KEY="$HOME/.garmin-keys/FacePlateDeveloperKey.der"
-openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"   # once; keep a backup
+# Only if there is none yet. Keep a backup: without this key the published app can never be updated.
+[ -e "$KEY" ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"
 monkeyc -f monkey.jungle -d fr965 -o bin/FacePlate.prg -y "$KEY"
 connectiq && monkeydo bin/FacePlate.prg fr965
 monkeyc -e -r -w -f monkey.jungle -o bin/FacePlate.iq -y "$KEY"             # store package
 monkeyc -e -r -w -f monkey.beta.jungle -o bin/FacePlate-beta.iq -y "$KEY"   # beta package
 ```
 
-To run it on the watch, copy `bin/FacePlate.prg` to `GARMIN/APPS` over USB.
+To run it on the watch, copy `bin/FacePlate.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
 
 The beta has its own app ID (`manifest.beta.xml`); keep its version and permissions the same as in `manifest.xml`. Upload it with "Beta App" checked, it is then visible to your own account only. Text and images for the store are in `docs/store`.
 

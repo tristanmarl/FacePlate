@@ -10,7 +10,7 @@ import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
-// Coordinates are absolute pixels of the fr965 (454 x 454), its only target.
+// Coordinates are pixels of a 454 x 454 display, Canvas.mc scales them for the other sizes.
 class FaceView extends WatchUi.WatchFace {
     private const C = 227;
 
@@ -130,7 +130,8 @@ class FaceView extends WatchUi.WatchFace {
             _gaps.add([C + 211 * x, C - 211 * y, C + 224 * x, C - 224 * y] as Array<Float>);
         }
         try {
-            _back = Graphics.createBufferedBitmap({:width => 454, :height => 454}).get() as BufferedBitmap;
+            _back = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
+                as BufferedBitmap;
         } catch (e instanceof Lang.Exception) {
             _back = null;
         }
@@ -140,7 +141,7 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 4; i++) {
             _fields[i] = setting(i);
         }
-        _accent = ACCENTS[setting(ACCENT)];
+        _accent = setting(ACCENT);
         _colored = setting(ICONS) == 1;
         _accentEdge = mix(_accent, 0x000000, 55);
         _accentShadow = mix(_accent, 0x000000, 82);
@@ -283,7 +284,8 @@ class FaceView extends WatchUi.WatchFace {
         return complication == null ? null : complication.value;
     }
 
-    function onUpdate(dc as Dc) as Void {
+    function onUpdate(screen as Dc) as Void {
+        var dc = canvas(screen);
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var date = DAYS[today.day_of_week as Number - 1] + " " + today.day + " "
             + MONTHS[today.month as Number - 1];
@@ -321,7 +323,7 @@ class FaceView extends WatchUi.WatchFace {
             var shown = [top, bottom, arcColor(_arcTypes[0]), arcColor(_arcTypes[1])].toString();
             if (!shown.equals(_shown)) {
                 _shown = shown;
-                drawBack(back.getDc(), top, bottom);
+                drawBack(canvas(back.getDc()), top, bottom);
             }
             dc.drawBitmap(0, 0, back);
         }
@@ -362,7 +364,7 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    private function drawBack(dc as Dc, top as Number, bottom as Number) as Void {
+    private function drawBack(dc as Canvas, top as Number, bottom as Number) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
         dc.setAntiAlias(true);
@@ -405,7 +407,7 @@ class FaceView extends WatchUi.WatchFace {
 
     // Part of the time in always-on. The SDK has no outlined text: the outline is the text drawn
     // around its place, with the text itself in black on top.
-    private function drawDimTime(dc as Dc, x as Number, y as Number, value as String,
+    private function drawDimTime(dc as Canvas, x as Number, y as Number, value as String,
             justify as TextJustification, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         if (_outlined) {
@@ -418,17 +420,17 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // y is the baseline.
-    private function text(dc as Dc, x as Number, y as Number, font as FontType, value as String,
+    private function text(dc as Canvas, x as Number, y as Number, font as FontType, value as String,
             justify as TextJustification) as Void {
-        dc.drawText(x, y - Graphics.getFontAscent(font), font, value, justify);
+        dc.drawText(x, y - toFace(Graphics.getFontAscent(font)), font, value, justify);
     }
 
     // From the center to the colon, so that the whole time is centered. Zero for two-digit hours.
-    private function timeShift(dc as Dc, font as FontType, hour as String, minute as String) as Number {
+    private function timeShift(dc as Canvas, font as FontType, hour as String, minute as String) as Number {
         return (dc.getTextWidthInPixels(hour, font) - dc.getTextWidthInPixels(minute, font)) / 2;
     }
 
-    private function drawTime(dc as Dc, x as Number, drop as Number, hour as String, hourColor as Number,
+    private function drawTime(dc as Canvas, x as Number, drop as Number, hour as String, hourColor as Number,
             minute as String, minuteColor as Number) as Void {
         dc.setColor(hourColor, Graphics.COLOR_TRANSPARENT);
         text(dc, x - 21, 279 + drop, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
@@ -437,7 +439,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // Equal angles would draw a full circle, so empty parts are skipped.
-    private function drawArc(dc as Dc, start as Number, filled as Number, length as Number,
+    private function drawArc(dc as Canvas, start as Number, filled as Number, length as Number,
             direction as ArcDirection, color as Number) as Void {
         var sign = direction == Graphics.ARC_CLOCKWISE ? -1 : 1;
         var split = start + sign * filled;
@@ -451,7 +453,7 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    private function drawField(dc as Dc, index as Number) as Void {
+    private function drawField(dc as Canvas, index as Number) as Void {
         var x = index % 2 == 0 ? 106 : 246;
         var y = index < 2 ? 337 : 378;
         drawIcon(dc, x, y, _fields[index]);
@@ -461,7 +463,7 @@ class FaceView extends WatchUi.WatchFace {
 
     // The icon says what an arc shows, the value is exact. Icon (32 px), gap (8 px) and value are
     // centered as one.
-    private function drawArcLabel(dc as Dc, y as Number, type as Number, value as String) as Void {
+    private function drawArcLabel(dc as Canvas, y as Number, type as Number, value as String) as Void {
         var left = C - (40 + dc.getTextWidthInPixels(value, _dataFont)) / 2;
         drawIcon(dc, left + 16, y, type);
         dc.setColor(type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : 0xEEF1F3,
@@ -475,7 +477,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // x is the icon's center, y the text baseline.
-    private function drawIcon(dc as Dc, x as Number, y as Number, type as Number) as Void {
+    private function drawIcon(dc as Canvas, x as Number, y as Number, type as Number) as Void {
         dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
@@ -613,17 +615,17 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    private function polygon(dc as Dc, x as Number, y as Number, points as Array<Point2D>) as Void {
+    private function polygon(dc as Canvas, x as Number, y as Number, points as Array<Point2D>) as Void {
         var transform = new Graphics.AffineTransform();
         transform.translate(x.toFloat(), y.toFloat());
         dc.fillPolygon(transform.transformPoints(points));
     }
 
-    private function tint(dc as Dc, color as Number, neutral as Number) as Void {
+    private function tint(dc as Canvas, color as Number, neutral as Number) as Void {
         dc.setColor(_colored ? color : neutral, Graphics.COLOR_TRANSPARENT);
     }
 
-    private function drawWeather(dc as Dc, x as Number, y as Number) as Void {
+    private function drawWeather(dc as Canvas, x as Number, y as Number) as Void {
         // What falls from the cloud: 1 lightning, 2 snow, 3 rain.
         var fall = 0;
         switch (_condition) {
@@ -718,5 +720,5 @@ function mix(a as Number, b as Number, percent as Number) as Number {
 }
 
 function font(face as String, size as Number) as VectorFont {
-    return Graphics.getVectorFont({:face => face, :size => size}) as VectorFont;
+    return Graphics.getVectorFont({:face => face, :size => toScreen(size)}) as VectorFont;
 }

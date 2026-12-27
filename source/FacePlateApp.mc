@@ -5,15 +5,12 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's. Alpine green and olive
-// are the stone Alpengrün and its veins, lighter.
+// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's.
 const ACCENTS = [
-    0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF6A1F, 0xFFB020, 0xFFE04A, 0xE8F53C, 0xA6E22E, 0x4CD964, 0xB4C0CC,
-    0x78FFA2, 0x78F0FF, 0xFFA470, 0x7FA898, 0xA8A050
+    0x5CC4FF, 0x78FFA2, 0xA6E22E, 0xE8F53C, 0xFF6A1F, 0xFF7AC0, 0xB79BFF, 0xB4C0CC
 ] as Array<Number>;
 const COLORS = [
-    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Neon yellow", "Lime", "Green", "Silver",
-    "Lume green", "Lume blue", "Lume orange", "Alpine green", "Olive"
+    "Ice blue", "Lume green", "Lime", "Neon yellow", "Orange", "Pink", "Violet", "Silver"
 ] as Array<String>;
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
@@ -29,7 +26,7 @@ const DEFAULTS = [
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_CALORIES,
-    0,
+    0x5CC4FF,
     0,
     Complications.COMPLICATION_TYPE_BODY_BATTERY,
     Complications.COMPLICATION_TYPE_STEPS,
@@ -87,7 +84,7 @@ const ARC_NAMES = [
     "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery", "Daylight"
 ] as Array<String>;
 
-// What a setting offers. The fields and the arcs store a complication type, the others the position in the list.
+// What a setting offers, names and stored values in the same order.
 function choiceNames(index as Number) as Array<String> {
     if (index == ACCENT) {
         return COLORS;
@@ -98,30 +95,35 @@ function choiceNames(index as Number) as Array<String> {
     if (index == ICONS) {
         return ["Neutral", "Colored"] as Array<String>;
     }
-    return index < ACCENT ? NAMES : ARC_NAMES;
+    return index < 4 ? NAMES : ARC_NAMES;
 }
 
-function choiceTypes(index as Number) as Array<Number>? {
-    return index < ACCENT ? FIELDS : (index == TOP_ARC || index == BOTTOM_ARC ? ARCS : null);
+function choiceValues(index as Number) as Array<Number> {
+    if (index == ACCENT) {
+        return ACCENTS;
+    }
+    if (index == ALWAYS_ON || index == ICONS) {
+        return [0, 1] as Array<Number>;
+    }
+    return index < 4 ? FIELDS : ARCS;
 }
 
 // The current choice, for the menu.
 function choiceName(index as Number) as String {
-    var types = choiceTypes(index);
-    var value = setting(index);
-    return choiceNames(index)[types == null ? value : types.indexOf(value)];
+    return choiceNames(index)[choiceValues(index).indexOf(setting(index))];
 }
 
 // A look being tried out in the preview, not stored yet.
 var triedIndex as Number = -1;
 var triedValue as Number = 0;
 
+// A stored value that is not offered any more counts as not set, so a choice can be removed.
 function setting(index as Number) as Number {
     if (index == triedIndex) {
         return triedValue;
     }
     var value = Application.Storage.getValue(index) as Number?;
-    return value == null ? DEFAULTS[index] : value;
+    return value == null || choiceValues(index).indexOf(value) < 0 ? DEFAULTS[index] : value;
 }
 
 // What the top arc shows: a low battery, unless the bottom arc or a field shows it already.
@@ -169,6 +171,12 @@ class FacePlateApp extends Application.AppBase {
     }
 }
 
+// Where a tap was, in the coordinates of the face.
+function pointOf(event as ClickEvent) as Array<Number> {
+    var tap = event.getCoordinates();
+    return [toFace(tap[0]), toFace(tap[1])] as Array<Number>;
+}
+
 // Press and hold on a field, an arc or the date opens Garmin's app for it.
 class FaceDelegate extends WatchUi.WatchFaceDelegate {
     function initialize() {
@@ -176,7 +184,7 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     }
 
     function onPress(clickEvent as ClickEvent) as Boolean {
-        var point = clickEvent.getCoordinates();
+        var point = pointOf(clickEvent);
         var y = point[1];
         // The rows follow the positions in FaceView.onUpdate(): top arc, date, fields, bottom arc. The date and the
         // upper fields reach into the time, which has no app: their own rows are too low for a finger.
@@ -217,17 +225,17 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
-        var types = choiceTypes(index);
-        if (types == null) {
+        if (index == ACCENT || index == ALWAYS_ON || index == ICONS) {
             // A look: tried out on the face itself.
             var view = new PreviewView(index);
             WatchUi.pushView(view, new PreviewDelegate(view, item), WatchUi.SLIDE_LEFT);
             return;
         }
         var names = choiceNames(index);
+        var values = choiceValues(index);
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
         for (var i = 0; i < names.size(); i++) {
-            menu.addItem(new WatchUi.MenuItem(names[i], null, types[i], null));
+            menu.addItem(new WatchUi.MenuItem(names[i], null, values[i], null));
         }
         menu.setFocus(menu.findItemById(setting(index)));
         WatchUi.pushView(menu, new ChoiceDelegate(item), WatchUi.SLIDE_LEFT);
@@ -279,8 +287,9 @@ class PreviewView extends WatchUi.View {
         triedIndex = -1;
     }
 
-    function onUpdate(dc as Dc) as Void {
-        _face.onUpdate(dc);
+    function onUpdate(screen as Dc) as Void {
+        _face.onUpdate(screen);
+        var dc = canvas(screen);
         // At the bottom, so that the icons stay visible.
         dc.setPenWidth(40);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -321,7 +330,7 @@ class PreviewDelegate extends WatchUi.BehaviorDelegate {
 
     // Not onSelect(), that does not tell where a tap was: the arrows beside the name work as buttons.
     function onTap(clickEvent as ClickEvent) as Boolean {
-        var point = clickEvent.getCoordinates();
+        var point = pointOf(clickEvent);
         if (point[1] > 360 && (point[0] - 227).abs() > 40) {
             return move(point[0] < 227 ? -1 : 1);
         }
@@ -338,8 +347,8 @@ class PreviewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     private function move(step as Number) as Boolean {
-        var count = choiceNames(triedIndex).size();
-        triedValue = (triedValue + step + count) % count;
+        var values = choiceValues(triedIndex);
+        triedValue = values[(values.indexOf(triedValue) + step + values.size()) % values.size()];
         _view.onShow();
         WatchUi.requestUpdate();
         return true;

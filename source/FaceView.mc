@@ -52,6 +52,11 @@ class FaceView extends WatchUi.WatchFace {
         [163, 381], [168, 383], [172, 378], [174, 378], [184, 387], [198, 392], [201, 396], [163, 396]
     ] as Array<Point2D>;
 
+    // Steps around a circle of 3 px.
+    private const OUTLINE = [
+        [3, 0], [2, 2], [0, 3], [-2, 2], [-3, 0], [-2, -2], [0, -3], [2, -2]
+    ] as Array<Array<Number> >;
+
     // Garmin's scalable system fonts, nothing is bundled.
     private var _timeFont as FontType;
     private var _dateFont as FontType;
@@ -66,6 +71,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _accentDim as Number = 0;
 
     private var _asleep as Boolean = false;
+    // The time in always-on as outlines only.
+    private var _outlined as Boolean = false;
 
     // Read once per wake-up in load().
     private var _is24Hour as Boolean = true;
@@ -97,6 +104,7 @@ class FaceView extends WatchUi.WatchFace {
         _accentEdge = mix(_accent, 0x000000, 55);
         _accentShadow = mix(_accent, 0x000000, 82);
         _accentDim = mix(_accent, 0x000000, 30);
+        _outlined = setting(ALWAYS_ON) == 1;
         load();
     }
 
@@ -191,10 +199,9 @@ class FaceView extends WatchUi.WatchFace {
             var y = ((today.min + 4) % 16 - 8).abs() - 4;
             dc.setColor(0x9C9C9C, Graphics.COLOR_TRANSPARENT);
             text(dc, C + x, 118 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
-            text(dc, C + x, 250 + y, _aodTimeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
-            text(dc, 209 + x, 250 + y, _aodTimeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
-            dc.setColor(_accentDim, Graphics.COLOR_TRANSPARENT);
-            text(dc, 245 + x, 250 + y, _aodTimeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
+            drawDimTime(dc, C + x, 250 + y, ":", Graphics.TEXT_JUSTIFY_CENTER, 0x9C9C9C);
+            drawDimTime(dc, 209 + x, 250 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT, 0x9C9C9C);
+            drawDimTime(dc, 245 + x, 250 + y, minute, Graphics.TEXT_JUSTIFY_LEFT, _accentDim);
             return;
         }
 
@@ -241,6 +248,20 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 4; i++) {
             drawField(dc, i % 2 == 0 ? 110 : 256, i < 2 ? 306 : 349, _fields[i], _values[i]);
         }
+    }
+
+    // Part of the time in always-on. The SDK has no outlined text: the outline is the text drawn
+    // around its place, with the text itself in black on top.
+    private function drawDimTime(dc as Dc, x as Number, y as Number, value as String,
+            justify as TextJustification, color as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        if (_outlined) {
+            for (var i = 0; i < OUTLINE.size(); i++) {
+                text(dc, x + OUTLINE[i][0], y + OUTLINE[i][1], _aodTimeFont, value, justify);
+            }
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        }
+        text(dc, x, y, _aodTimeFont, value, justify);
     }
 
     // y is the baseline.

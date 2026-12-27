@@ -5,8 +5,8 @@ Watch face for the Garmin Forerunner 965. Time and date first, then battery (upp
 ## Rules
 
 - Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
-- Data is read once per wake-up; only the heart rate is read on every redraw. Always-on draws four texts and reads no other data.
-- The four fields and the accent color are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose.
+- Data is read once per wake-up; only the heart rate is read on every redraw. Always-on draws only date and time and reads no other data.
+- The four fields, the accent color and the always-on digits (filled or outlined) are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose.
 - English only, whatever the watch language is: menu, field names, date.
 - Fields are Garmin's native complications (`FIELDS` in `FacePlateApp.mc`); values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawField`.
 - Press and hold on a field, the battery or the steps opens Garmin's app for it.

@@ -26,17 +26,17 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - Four configurable fields, only native SDK data. Battery and steps stay fixed because their arcs need a maximum.
 - No gradient: black background. Depth comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
-- Filled digits in always-on. Outlined digits would save another 28 to 36 % of the light but fade at a glance.
+- Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.
 - English only, no localization: menu, field names and date (`NAMES`, `DAYS`, `MONTHS`).
 - Every field has an icon, no text labels.
 
 ## How it works
 
 - `onShow` reads the settings, `load()` reads all data once per wake-up (`onShow`, `onExitSleep`). Only the heart rate is read on every redraw. No complication subscription, so nothing wakes the code while asleep.
-- `setting(index)`: 0 to 3 are the fields (a complication type), 4 is the accent (index in `ACCENTS`).
+- `setting(index)`: 0 to 3 are the fields (a complication type), 4 is the accent (index in `ACCENTS`), 5 the always-on digits (0 filled, 1 outlined).
 - `FaceDelegate.onPress` maps the touch point to the battery (y up to 72), a field (y 272 to 362, split at 317 and x 227) or the steps (below) and calls `Complications.exitTo`. The rows follow the positions in `onUpdate`; change both together. All six positions were checked in the simulator; date and time do nothing.
 - Units: Garmin's complications deliver metric values, `fieldValue()` converts temperature and altitude to the watch's units. `hourText()` follows the 12/24 hour setting, without AM/PM.
-- `_asleep` selects the always-on drawing: four texts, shifted one step a minute through 16 places within 4 px.
+- `_asleep` selects the always-on drawing: date and time, shifted one step a minute through 16 places within 4 px.
 - Scalable fonts on the fr965: `RobotoCondensedBold`, `RobotoCondensedRegular`, `RobotoRegular`, `RobotoItalic`. There is no lighter weight, which is why always-on uses smaller text.
 
 ## Known facts

@@ -5,13 +5,16 @@ import Toybox.WatchUi;
 
 const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
 
-// Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent.
+// Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
+// 5 the digits in always-on (0 filled, 1 outlined).
 const ACCENT = 4;
+const ALWAYS_ON = 5;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_CALORIES,
+    0,
     0
 ] as Array<Number>;
 
@@ -64,7 +67,7 @@ class FacePlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top left", "Top right", "Bottom left", "Bottom right", "Accent"];
+        var names = ["Top left", "Top right", "Bottom left", "Bottom right", "Accent", "Always-on"];
         var menu = new WatchUi.Menu2({:title => "FacePlate"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
@@ -109,8 +112,10 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        if (index == ACCENT) {
-            var names = ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"];
+        if (index >= ACCENT) {
+            var names = index == ACCENT
+                ? ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"]
+                : ["Filled", "Outlined"];
             for (var i = 0; i < names.size(); i++) {
                 menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
             }

@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
@@ -65,6 +66,16 @@ function setting(index as Number) as Number {
     return value == null ? DEFAULTS[index] : value;
 }
 
+// The type of a field. A low battery takes the top field, unless a field shows it already.
+function shownField(index as Number) as Number {
+    var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
+    if (index == 0 && System.getSystemStats().battery.toNumber() < 20 && setting(1) != battery
+            && setting(2) != battery) {
+        return battery;
+    }
+    return setting(index);
+}
+
 function complicationOf(type as Number) as Complication? {
     try {
         return Complications.getComplication(new Complications.Id(type as Complications.Type));
@@ -117,7 +128,7 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         if (spot < 0) {
             return false;
         }
-        return open(spot < 3 ? setting(spot) : Complications.COMPLICATION_TYPE_BATTERY as Number);
+        return open(spot < 3 ? shownField(spot) : Complications.COMPLICATION_TYPE_BATTERY as Number);
     }
 
     private function open(type as Number) as Boolean {

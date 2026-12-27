@@ -84,12 +84,17 @@ class FaceView extends WatchUi.WatchFace {
     // Ends of the 60 minute marks.
     private var _marks as Array<Array<Float> > = [] as Array<Array<Float> >;
 
-    // Everything but the hands and the heart rate, redrawn only after load() and at midnight.
+    // Everything but the hands and the heart rate, redrawn only with new data and at midnight.
     // Null if there is no graphics memory, then it is drawn every time.
     private var _face as BufferedBitmap? = null;
     private var _faceDay as Number = 0;
+    // What it shows, to notice new data.
+    private var _shown as String = "";
     // The date window while a hand is over it.
     private var _window as BufferedBitmap? = null;
+    // The three fields while a hand is over them, redrawn once a second.
+    private var _spots as Array<BufferedBitmap> = [] as Array<BufferedBitmap>;
+    private var _spotSecond as Number = -1;
 
     // 0 sweeping, 1 ticking, 2 off.
     private var _secondHand as Number = 0;
@@ -132,8 +137,12 @@ class FaceView extends WatchUi.WatchFace {
         try {
             _face = Graphics.createBufferedBitmap({:width => 454, :height => 454}).get() as BufferedBitmap;
             _window = Graphics.createBufferedBitmap({:width => 116, :height => 42}).get() as BufferedBitmap;
+            for (var i = 0; i < 3; i++) {
+                _spots.add(Graphics.createBufferedBitmap({:width => 144, :height => 44}).get() as BufferedBitmap);
+            }
         } catch (e instanceof Lang.Exception) {
             _face = null;
+            _spots = [] as Array<BufferedBitmap>;
         }
     }
 
@@ -177,7 +186,6 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function load() as Void {
-        _faceDay = 0;
         _is24Hour = System.getDeviceSettings().is24Hour;
         _battery = System.getSystemStats().battery.toNumber();
 
@@ -201,16 +209,19 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         for (var i = 0; i < 3; i++) {
-            _fields[i] = setting(i);
-        }
-        // A low battery takes the top field, unless a field shows it already.
-        var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
-        if (_battery < 20 && _fields.indexOf(battery) < 0) {
-            _fields[0] = battery;
+            _fields[i] = shownField(i);
         }
         for (var i = 0; i < 3; i++) {
             _values[i] = fieldValue(_fields[i]);
         }
+
+        // Waking up is much faster if the face can stay as it is.
+        var shown = [_battery, _ring, _ringPart, _accent, _condition, _sun, _sunRises, _fields, _values].toString();
+        if (!shown.equals(_shown)) {
+            _shown = shown;
+            _faceDay = 0;
+        }
+        _spotSecond = -1;
     }
 
     // In percent, more than 100 beyond a goal.
@@ -240,7 +251,7 @@ class FaceView extends WatchUi.WatchFace {
     private function ringColor() as Number {
         switch (_ring) {
             case Complications.COMPLICATION_TYPE_BATTERY:
-                return _battery < 20 ? 0xFF5A5F : 0xA8E34B;
+                return _battery < 20 ? 0xFF5A5F : WHITE;
             case Complications.COMPLICATION_TYPE_BODY_BATTERY:
                 return 0x5CC4FF;
             case Complications.COMPLICATION_TYPE_STRESS:
@@ -254,6 +265,10 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function fieldValue(type as Number) as String {
+        if (type == Complications.COMPLICATION_TYPE_HEART_RATE) {
+            // Read on every redraw.
+            return "";
+        }
         if (type == Complications.COMPLICATION_TYPE_SUNRISE) {
             return _sun;
         }
@@ -323,12 +338,7 @@ class FaceView extends WatchUi.WatchFace {
             drawSolidHand(dc, minute, minuteRoot, DIM, 0x4A4A4A);
             dc.fillCircle(x, y, 10);
             // The date lies on the hands, a black edge sets it apart.
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            for (var i = 0; i < 8; i++) {
-                var angle = i * Math.PI / 4;
-                text(dc, (x + 138 + 4 * Math.cos(angle)).toNumber(), (y + 4 * Math.sin(angle)).toNumber(),
-                    _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
-            }
+            drawEdge(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
             text(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
             return;
@@ -350,7 +360,8 @@ class FaceView extends WatchUi.WatchFace {
         var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
         for (var i = 0; i < 3; i++) {
             if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
-                drawField(dc, i, pulse == null ? "--" : pulse.toString());
+                _values[i] = pulse == null ? "--" : pulse.toString();
+                drawField(dc, i, 0, 0);
             }
         }
 
@@ -360,7 +371,7 @@ class FaceView extends WatchUi.WatchFace {
         // Hands near 3 run on through the window, with the date on top. Off-screen, so setFill() cannot reach
         // the text. 0xD6DADE is what half-transparent white gives on PLATE.
         var window = _window;
-        if (window != null && ((today.min - 15).abs() < 5 || (today.hour % 12 * 60 + today.min - 180).abs() < 55)) {
+        if (window != null && isNear(hourAngle, minuteAngle, Math.PI / 2, 0.88)) {
             var windowDc = window.getDc();
             windowDc.setAntiAlias(true);
             windowDc.setColor(PLATE, PLATE);
@@ -374,6 +385,19 @@ class FaceView extends WatchUi.WatchFace {
             drawDate(windowDc, 58, C - 206, day, number);
             dc.drawBitmap(306, 206, window);
         }
+
+        // The same for the fields at 12, 9 and 6.
+        for (var i = 0; i < _spots.size(); i++) {
+            if (isNear(hourAngle, minuteAngle, -i * Math.PI / 2, i == 1 ? 0.82 : 0.64)) {
+                var left = i == 1 ? 26 : 155;
+                var top = SPOTS[i][1] - 22;
+                if (_spotSecond != today.sec) {
+                    drawSpot(_spots[i].getDc(), i, left, top, hourAngle, minuteAngle);
+                }
+                dc.drawBitmap(left, top, _spots[i]);
+            }
+        }
+        _spotSecond = today.sec;
 
         // After the hands' setFill() fills ignore setColor(). 0xFFFFFFFF would be COLOR_TRANSPARENT.
         dc.setFill(0xFFFEFEFE);
@@ -451,7 +475,7 @@ class FaceView extends WatchUi.WatchFace {
 
         for (var i = 0; i < 3; i++) {
             if (_fields[i] != Complications.COMPLICATION_TYPE_HEART_RATE) {
-                drawField(dc, i, _values[i]);
+                drawField(dc, i, 0, 0);
             }
         }
     }
@@ -465,16 +489,54 @@ class FaceView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_LEFT);
     }
 
-    private function drawField(dc as Dc, index as Number, value as String) as Void {
+    // Whether a hand is close to a direction; limit is the cosine of the angle between them.
+    private function isNear(hourAngle as Decimal, minuteAngle as Decimal, direction as Decimal,
+            limit as Float) as Boolean {
+        return Math.cos(hourAngle - direction) > limit || Math.cos(minuteAngle - direction) > limit;
+    }
+
+    // A field with the hands below it. 0x808080 is what half-transparent white gives on black.
+    private function drawSpot(dc as Dc, index as Number, left as Number, top as Number, hourAngle as Decimal,
+            minuteAngle as Decimal) as Void {
+        var x = C - left;
+        var y = C - top;
+        dc.setAntiAlias(true);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+        drawSolidHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), 0xFFFFFF, 0x808080);
+        drawSolidHand(dc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y),
+            0xFFFFFF, 0x808080);
+        drawField(dc, index, left, top);
+    }
+
+    // left and top are the origin of dc on the screen. Off-screen there may be a hand below, so the value
+    // gets a black edge there.
+    private function drawField(dc as Dc, index as Number, left as Number, top as Number) as Void {
+        var value = _values[index];
         var icon = ICON_WIDTHS[FIELDS.indexOf(_fields[index])] + 8;
         var x = SPOTS[index][0] - (dc.getTextWidthInPixels(value, _dataFont) + icon) / 2;
         var y = SPOTS[index][1];
         // Five digits at 9 would run into the hour mark.
-        x = x < 32 ? 32 : x;
+        x = (x < 32 ? 32 : x) - left;
+        y -= top;
+        if (left > 0) {
+            drawEdge(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+        }
         drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
         var low = _battery < 20 && _fields[index] == Complications.COMPLICATION_TYPE_BATTERY;
         dc.setColor(low ? 0xFF5A5F : WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // Eight black copies around a text, to be drawn before it.
+    private function drawEdge(dc as Dc, x as Number, y as Number, font as FontType, value as String,
+            justify as Number) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < 8; i++) {
+            var angle = i * Math.PI / 4;
+            text(dc, (x + 4 * Math.cos(angle)).toNumber(), (y + 4 * Math.sin(angle)).toNumber(), font, value,
+                justify);
+        }
     }
 
     // y is the middle of the capitals, which is the middle of Roboto's line.
@@ -630,7 +692,7 @@ class FaceView extends WatchUi.WatchFace {
                 polygon(dc, x, y, SNOW);
                 break;
             case Complications.COMPLICATION_TYPE_BATTERY:
-                dc.setColor(_battery < 20 ? 0xFF5A5F : 0xA8E34B, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(_battery < 20 ? 0xFF5A5F : WHITE, Graphics.COLOR_TRANSPARENT);
                 dc.fillRoundedRectangle(x - 16, y - 20, 28, 16, 4);
                 dc.fillRectangle(x + 14, y - 15, 3, 6);
                 break;

@@ -332,10 +332,9 @@ class FaceView extends WatchUi.WatchFace {
             dc.setPenWidth(4);
             for (var i = 0; i < 60; i += 5) {
                 var mark = _marks[i];
-                dc.drawLine(mark[0] + x - C, mark[1] + y - C, mark[2] + x - C, mark[3] + y - C);
+                // 12 is longer, to see which way is up.
+                dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
             }
-            // The triangle at 12 shows which way is up.
-            outline(dc, [[x, y - 191], [x - 15, y - 166], [x + 15, y - 166]] as Array<Point2D>, 3);
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
             var shift = freeShift(3, 364, 116, hourAngle, today.min);
             text(dc, x + 137, y + (shift == null ? 0 : shift), _aodDateFont, day + number,

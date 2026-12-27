@@ -1,17 +1,26 @@
 import Toybox.Application;
 import Toybox.Complications;
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
+// In the order of COLORS. Amp yellow is the Forerunner 970's band, orange the fenix 9's.
+const ACCENTS = [
+    0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF6A1F, 0xFFB020, 0xFFE04A, 0xE8F53C, 0xA6E22E, 0x4CD964, 0xB4C0CC
+] as Array<Number>;
+const COLORS = [
+    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Amp yellow", "Lime", "Green", "Silver"
+] as Array<String>;
 
 // Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
-// 5 the minute ring, 6 the hands (0 solid, 1 see-through).
+// 5 the minute ring, 6 the hands (0 solid, 1 see-through), 7 the icons (0 neutral, 1 colored).
+// The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 3;
 const SECOND_HAND = 4;
 const RING = 5;
 const HANDS = 6;
+const ICONS = 7;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
@@ -19,6 +28,7 @@ const DEFAULTS = [
     0,
     0,
     Complications.COMPLICATION_TYPE_STEPS,
+    0,
     0
 ] as Array<Number>;
 
@@ -27,53 +37,55 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
-    Complications.COMPLICATION_TYPE_CALORIES,
     Complications.COMPLICATION_TYPE_STEPS,
+    Complications.COMPLICATION_TYPE_CALORIES,
     Complications.COMPLICATION_TYPE_BODY_BATTERY,
     Complications.COMPLICATION_TYPE_STRESS,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
+    Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
     Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
+    Complications.COMPLICATION_TYPE_ALTITUDE,
     Complications.COMPLICATION_TYPE_VO2MAX_RUN,
     Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
-    Complications.COMPLICATION_TYPE_PULSE_OX,
-    Complications.COMPLICATION_TYPE_ALTITUDE,
-    Complications.COMPLICATION_TYPE_BATTERY
+    Complications.COMPLICATION_TYPE_PULSE_OX
 ] as Array<Number>;
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Sunrise / sunset", "Heart rate", "Calories", "Steps", "Body Battery",
-    "Stress", "Intensity minutes", "Floors climbed", "Notifications", "Next event", "VO2 max",
-    "Respiration", "Pulse Ox", "Altitude", "Battery"
+    "Weather", "Sunrise / sunset", "Heart rate", "Steps", "Calories", "Body Battery", "Stress",
+    "Intensity minutes", "Floors climbed", "Battery", "Notifications", "Next event", "Altitude",
+    "VO2 max", "Respiration", "Pulse Ox"
 ] as Array<String>;
 
 // Everything the minute ring can show: values up to a goal or up to 100.
 const RINGS = [
     Complications.COMPLICATION_TYPE_STEPS,
     Complications.COMPLICATION_TYPE_BODY_BATTERY,
-    Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_STRESS,
+    Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
-    Complications.COMPLICATION_TYPE_INTENSITY_MINUTES
+    Complications.COMPLICATION_TYPE_BATTERY
 ] as Array<Number>;
 
 const RING_NAMES = [
-    "Steps", "Body Battery", "Battery", "Stress", "Floors climbed", "Intensity minutes"
+    "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery"
 ] as Array<String>;
 
 // What a setting offers. The fields and the ring store a complication type, the others the position in the list.
 function choiceNames(index as Number) as Array<String> {
     switch (index) {
         case ACCENT:
-            return ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"] as Array<String>;
+            return COLORS;
         case SECOND_HAND:
             return ["Sweeping", "Ticking", "Off"] as Array<String>;
         case RING:
             return RING_NAMES;
         case HANDS:
             return ["Solid", "See-through"] as Array<String>;
+        case ICONS:
+            return ["Neutral", "Colored"] as Array<String>;
     }
     return NAMES;
 }
@@ -89,7 +101,14 @@ function choiceName(index as Number) as String {
     return choiceNames(index)[types == null ? value : types.indexOf(value)];
 }
 
+// A look being tried out in the preview, not stored yet.
+var triedIndex as Number = -1;
+var triedValue as Number = 0;
+
 function setting(index as Number) as Number {
+    if (index == triedIndex) {
+        return triedValue;
+    }
     var value = Application.Storage.getValue(index) as Number?;
     return value == null ? DEFAULTS[index] : value;
 }
@@ -129,10 +148,12 @@ class PilotPlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top", "Left", "Bottom", "Accent", "Second hand", "Minute ring", "Hands"];
+        // Looks first, then the data, then the hands.
+        var names = ["Color", "Icons", "Top", "Left", "Bottom", "Minute ring", "Second hand", "Hands"];
+        var indexes = [ACCENT, ICONS, 0, 1, 2, RING, SECOND_HAND, HANDS];
         var menu = new WatchUi.Menu2({:title => "PilotPlate"});
         for (var i = 0; i < names.size(); i++) {
-            menu.addItem(new WatchUi.MenuItem(names[i], choiceName(i), i, null));
+            menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
         }
         return [menu, new SettingsDelegate()];
     }
@@ -146,8 +167,8 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
 
     function onPress(clickEvent as ClickEvent) as Boolean {
         var point = clickEvent.getCoordinates();
-        // The date window at 3.
-        if ((point[0] - 364).abs() < 58 && (point[1] - 227 - shifts[3]).abs() < 30) {
+        // The date at 3.
+        if ((point[0] - 364).abs() < 60 && (point[1] - 227 - shifts[3]).abs() < 30) {
             return open(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number);
         }
         var nearest = 1600;
@@ -184,15 +205,29 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
-        var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        var names = choiceNames(index);
         var types = choiceTypes(index);
+        if (types == null) {
+            // A look: tried out on the face itself.
+            var view = new PreviewView(index);
+            WatchUi.pushView(view, new PreviewDelegate(view, item), WatchUi.SLIDE_LEFT);
+            return;
+        }
+        var names = choiceNames(index);
+        var menu = new WatchUi.Menu2({:title => item.getLabel()});
         for (var i = 0; i < names.size(); i++) {
-            menu.addItem(new WatchUi.MenuItem(names[i], null, types == null ? i : types[i], null));
+            menu.addItem(new WatchUi.MenuItem(names[i], null, types[i], null));
         }
         menu.setFocus(menu.findItemById(setting(index)));
         WatchUi.pushView(menu, new ChoiceDelegate(item), WatchUi.SLIDE_LEFT);
     }
+}
+
+// Stores the choice, shows it in the menu before and goes back there.
+function choose(item as MenuItem, value as Number) as Void {
+    var index = item.getId() as Number;
+    Application.Storage.setValue(index, value);
+    item.setSubLabel(choiceName(index));
+    WatchUi.popView(WatchUi.SLIDE_RIGHT);
 }
 
 class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
@@ -205,9 +240,80 @@ class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as MenuItem) as Void {
-        var index = _setting.getId() as Number;
-        Application.Storage.setValue(index, item.getId() as Number);
-        _setting.setSubLabel(choiceName(index));
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        choose(_setting, item.getId() as Number);
+    }
+}
+
+// The face with the look that is being tried out and its name. A watch face cannot be pushed itself,
+// so a plain view draws it.
+class PreviewView extends WatchUi.View {
+    private var _face as FaceView;
+
+    function initialize(index as Number) {
+        View.initialize();
+        _face = new FaceView();
+        triedValue = setting(index);
+        triedIndex = index;
+    }
+
+    function onShow() as Void {
+        _face.onShow();
+    }
+
+    function onHide() as Void {
+        _face.onHide();
+        triedIndex = -1;
+    }
+
+    function onUpdate(dc as Dc) as Void {
+        _face.onUpdate(dc);
+        // At the bottom, so that the icons stay visible. Only lines, fills may be see-through (setFill).
+        dc.setPenWidth(40);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(119, 399, 335, 399);
+        dc.setPenWidth(2);
+        dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(111, 377, 232, 44, 22);
+        dc.setPenWidth(3);
+        dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(125, 403, 132, 395);
+        dc.drawLine(132, 395, 139, 403);
+        dc.drawLine(315, 395, 322, 403);
+        dc.drawLine(322, 403, 329, 395);
+        dc.drawText(227, 399, Graphics.FONT_XTINY, choiceName(triedIndex),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+}
+
+// Up and down or a swipe tries the next one, START or a tap keeps it, BACK leaves everything as it was.
+class PreviewDelegate extends WatchUi.BehaviorDelegate {
+    private var _view as PreviewView;
+    private var _setting as MenuItem;
+
+    function initialize(view as PreviewView, setting as MenuItem) {
+        BehaviorDelegate.initialize();
+        _view = view;
+        _setting = setting;
+    }
+
+    function onNextPage() as Boolean {
+        return move(1);
+    }
+
+    function onPreviousPage() as Boolean {
+        return move(-1);
+    }
+
+    function onSelect() as Boolean {
+        choose(_setting, triedValue);
+        return true;
+    }
+
+    private function move(step as Number) as Boolean {
+        var count = choiceNames(triedIndex).size();
+        triedValue = (triedValue + step + count) % count;
+        _view.onShow();
+        WatchUi.requestUpdate();
+        return true;
     }
 }

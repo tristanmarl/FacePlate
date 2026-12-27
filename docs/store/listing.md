@@ -20,9 +20,9 @@ They move out of the way of the hands, so you can read them at almost any time o
 MADE FOR THE WRIST
 - Second hand: sweeping like an automatic watch, ticking or off
 - Hands: solid or see-through
-- Six accent colors
+- Six colors for your steps
 - Always-on display with time, day and date
-- Press and hold on a field or the triangle opens the matching Garmin app
+- Press and hold on a field, the triangle or the date opens the matching Garmin app
 - Units and 12/24 hour format follow your watch settings
 
 Everything is set on the watch: press and hold on the watch face, choose PilotPlate, then Customize. No phone, no account, no network access.

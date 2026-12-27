@@ -63,6 +63,32 @@ const RING_NAMES = [
     "Steps", "Body Battery", "Battery", "Stress", "Floors climbed", "Intensity minutes"
 ] as Array<String>;
 
+// What a setting offers. The fields and the ring store a complication type, the others the position in the list.
+function choiceNames(index as Number) as Array<String> {
+    switch (index) {
+        case ACCENT:
+            return ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"] as Array<String>;
+        case SECOND_HAND:
+            return ["Sweeping", "Ticking", "Off"] as Array<String>;
+        case RING:
+            return RING_NAMES;
+        case HANDS:
+            return ["Solid", "See-through"] as Array<String>;
+    }
+    return NAMES;
+}
+
+function choiceTypes(index as Number) as Array<Number>? {
+    return index < ACCENT ? FIELDS : (index == RING ? RINGS : null);
+}
+
+// The current choice, for the menu.
+function choiceName(index as Number) as String {
+    var types = choiceTypes(index);
+    var value = setting(index);
+    return choiceNames(index)[types == null ? value : types.indexOf(value)];
+}
+
 function setting(index as Number) as Number {
     var value = Application.Storage.getValue(index) as Number?;
     return value == null ? DEFAULTS[index] : value;
@@ -103,16 +129,16 @@ class PilotPlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top", "Left", "Bottom", "Accent", "Second hand", "Minute ring", "Hands"];
+        var names = ["Top", "Left", "Bottom", "Steps color", "Second hand", "Minute ring", "Hands"];
         var menu = new WatchUi.Menu2({:title => "PilotPlate"});
         for (var i = 0; i < names.size(); i++) {
-            menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
+            menu.addItem(new WatchUi.MenuItem(names[i], choiceName(i), i, null));
         }
         return [menu, new SettingsDelegate()];
     }
 }
 
-// Press and hold on a field or the triangle opens Garmin's app for it.
+// Press and hold on a field, the triangle or the date opens Garmin's app for it.
 class FaceDelegate extends WatchUi.WatchFaceDelegate {
     function initialize() {
         WatchFaceDelegate.initialize();
@@ -120,6 +146,10 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
 
     function onPress(clickEvent as ClickEvent) as Boolean {
         var point = clickEvent.getCoordinates();
+        // The date window at 3.
+        if ((point[0] - 364).abs() < 58 && (point[1] - 227 - shifts[3]).abs() < 30) {
+            return open(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number);
+        }
         var nearest = 1600;
         var spot = -1;
         for (var i = 0; i < SPOTS.size(); i++) {
@@ -155,35 +185,29 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        if (index == ACCENT || index == SECOND_HAND || index == HANDS) {
-            var names = index == ACCENT
-                ? ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"]
-                : (index == HANDS ? ["Solid", "See-through"] : ["Sweeping", "Ticking", "Off"]);
-            for (var i = 0; i < names.size(); i++) {
-                menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
-            }
-        } else {
-            var types = index == RING ? RINGS : FIELDS;
-            var names = index == RING ? RING_NAMES : NAMES;
-            for (var i = 0; i < types.size(); i++) {
-                menu.addItem(new WatchUi.MenuItem(names[i], null, types[i], null));
-            }
+        var names = choiceNames(index);
+        var types = choiceTypes(index);
+        for (var i = 0; i < names.size(); i++) {
+            menu.addItem(new WatchUi.MenuItem(names[i], null, types == null ? i : types[i], null));
         }
         menu.setFocus(menu.findItemById(setting(index)));
-        WatchUi.pushView(menu, new ChoiceDelegate(index), WatchUi.SLIDE_LEFT);
+        WatchUi.pushView(menu, new ChoiceDelegate(item), WatchUi.SLIDE_LEFT);
     }
 }
 
 class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
-    private var _index as Number;
+    // The setting in the menu before.
+    private var _setting as MenuItem;
 
-    function initialize(index as Number) {
+    function initialize(setting as MenuItem) {
         Menu2InputDelegate.initialize();
-        _index = index;
+        _setting = setting;
     }
 
     function onSelect(item as MenuItem) as Void {
-        Application.Storage.setValue(_index, item.getId() as Number);
+        var index = _setting.getId() as Number;
+        Application.Storage.setValue(index, item.getId() as Number);
+        _setting.setSubLabel(choiceName(index));
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 }

@@ -17,6 +17,7 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 - The triangle is white, red only below 20 %.
 - The date stays readable at every time of day; hands near 3 pass behind it.
 - The hands are the brightest thing on the face, the date window (`PLATE`) is dimmer. Half-transparent is the limit: at 0xB0 a digit under the minute hand vanished (164 read as 64).
+- Always-on uses the shape of the active hands, dimmed (`DIM`), so waking up only makes them brighter. No numerals there, the triangle is an outline.
 - See-through hands instead of moving the data away.
 
 ## How it works
@@ -25,10 +26,10 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 - `SPOTS` has the centers of all data for drawing and for `onPress`.
 - The triangle fills by area, not by height, hence the square root.
 - Hands: black edge, `setFill(0x80FFFFFF)`, white frame, solid root that ends before the data.
-- `setFill` overrides `setColor` for all later fills and has no reset, so the hands come last. Do not set it before text: the simulator then drew the always-on 6 and 9 as solid boxes. `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white.
+- `setFill` overrides `setColor` for all later fills and has no reset, so the hands come last. Do not set it before text: the simulator then drew text as solid boxes. Hence `drawDimHand` for always-on. `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white.
 - To check on the watch: icons and triangle keep their colors while awake for several seconds. If they turn black, `setFill` survives between frames there.
 - `_face` is an off-screen bitmap with everything but the hands and the heart rate. `load()` marks it stale (`_faceDay = 0`), midnight too. In the simulator it saves about 15 % per redraw.
 - `_window` replaces the date window while a hand is near 3: the hands pass behind the date in a lighter gray. Always-on does the same in dark gray with a clip.
-- Always-on lights 4.9 % of the round screen at 10:08 (limit 10 %).
+- Always-on lights 5.8 % of the round screen at 10:08 (limit 10 %). It draws once a minute (about 9 ms), so its cost is light, not computing. Linear light at 10:08, computed from simulator screenshots: former outlines 1.28 % of full white, slim filled hands 0.94 %, dimmed active hands (chosen, with the larger hub) 1.14 %, active hands at full brightness 2.80 %.
 - `_timer` runs only for the sweeping hand, between `onShow`/`onExitSleep` and `onHide`/`onEnterSleep`. A timer left running would drain the battery in always-on.
 - Benchmark in the simulator, drawing time per second awake: no second hand 39 ms (1 redraw), ticking 39 ms (1 redraw), sweeping 215 ms (9 redraws). Always-on is the same for all three. Battery use has not been measured.

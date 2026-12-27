@@ -13,7 +13,7 @@ More:
 - The fields, the accent color and the second hand are set on the watch only: watch face list > PilotPlate > Customize.
 - Press and hold on a field or the triangle opens Garmin's app for it.
 - °C/°F, meters/feet and 12/24 hours (sunrise, sunset) follow the watch settings.
-- Always-on shows the hands' outlines and day and date, and moves within 4 px (burn-in protection).
+- Always-on shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).
 - English only, no images except the launcher icon, no bundled fonts, no network, no background service.
 
 ## Build

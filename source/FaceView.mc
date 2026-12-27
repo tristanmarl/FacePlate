@@ -18,6 +18,8 @@ class FaceView extends WatchUi.WatchFace {
     private const RED = 0xFF4A3D;
     // Dimmer than the hands, the time comes first.
     private const PLATE = 0xAEB6BE;
+    // Hands and date in always-on.
+    private const DIM = 0x9C9C9C;
 
     // Fixed English, FORMAT_MEDIUM would follow the watch language.
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
@@ -77,7 +79,6 @@ class FaceView extends WatchUi.WatchFace {
     private var _numeralFont as FontType;
     private var _dataFont as FontType;
     private var _dateFont as FontType;
-    private var _aodFont as FontType;
     private var _aodDateFont as FontType;
 
     // Ends of the 60 minute marks.
@@ -119,7 +120,6 @@ class FaceView extends WatchUi.WatchFace {
         _numeralFont = font("RobotoCondensedBold", 59);
         _dataFont = font("RobotoCondensedBold", 43);
         _dateFont = font("RobotoCondensedBold", 36);
-        _aodFont = font("RobotoCondensedRegular", 56);
         _aodDateFont = font("RobotoCondensedRegular", 43);
         for (var i = 0; i < 60; i++) {
             var x = Math.sin(i * Math.PI / 30).toFloat();
@@ -266,24 +266,22 @@ class FaceView extends WatchUi.WatchFace {
                 var mark = _marks[i];
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C, mark[2] + x - C, mark[3] + y - C);
             }
-            dc.fillPolygon([[x, y - 189], [x - 14, y - 166], [x + 14, y - 166]] as Array<Point2D>);
-            text(dc, x, y + 176, _aodFont, "6", Graphics.TEXT_JUSTIFY_CENTER);
-            text(dc, x - 176, y, _aodFont, "9", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
+            outline(dc, [[x, y - 191], [x - 15, y - 166], [x + 15, y - 166]] as Array<Point2D>, 3);
             var hour = turn(HOUR, hourAngle, x, y);
+            var hourRoot = turn(HOUR_ROOT, hourAngle, x, y);
             var minute = turn(MINUTE, minuteAngle, x, y);
-            outline(dc, hour, 5);
-            outline(dc, minute, 5);
-            dc.fillCircle(x, y, 6);
+            var minuteRoot = turn(MINUTE_ROOT, minuteAngle, x, y);
+            drawDimHand(dc, hour, hourRoot, DIM, 0x4A4A4A);
+            drawDimHand(dc, minute, minuteRoot, DIM, 0x4A4A4A);
+            dc.fillCircle(x, y, 10);
             // Behind the date the hands are dark.
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
             dc.setClip(x + 78, y - 19, 120, 38);
             dc.clear();
-            dc.setColor(0x484848, Graphics.COLOR_TRANSPARENT);
-            outline(dc, hour, 5);
-            outline(dc, minute, 5);
+            drawDimHand(dc, hour, hourRoot, 0x484848, 0x242424);
+            drawDimHand(dc, minute, minuteRoot, 0x484848, 0x242424);
             dc.clearClip();
-            dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
             text(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
@@ -461,6 +459,18 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 4);
         dc.setFill(0xFFFEFEFE);
+        dc.fillPolygon(root);
+    }
+
+    // The same hand for always-on. Without setFill(), which would spoil the text drawn after it.
+    private function drawDimHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
+            fill as Number) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        outline(dc, points, 7);
+        dc.setColor(fill, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon(points);
+        dc.setColor(frame, Graphics.COLOR_TRANSPARENT);
+        outline(dc, points, 4);
         dc.fillPolygon(root);
     }
 

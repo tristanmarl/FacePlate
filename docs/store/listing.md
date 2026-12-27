@@ -20,7 +20,7 @@ They move out of the way of the hands, so you can read them at almost any time o
 MADE FOR THE WRIST
 - Second hand: sweeping like an automatic watch, ticking or off
 - Hands: solid or see-through
-- Eleven accent colors, with a live preview
+- Sixteen accent colors, with a live preview
 - Icons: neutral or colored
 - Always-on display with time, day and date
 - Press and hold on a field, the triangle or the date opens the matching Garmin app

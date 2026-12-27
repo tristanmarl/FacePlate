@@ -5,12 +5,15 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's.
+// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's. Alpine green and olive
+// are the stone Alpengrün and its veins, lighter.
 const ACCENTS = [
-    0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF6A1F, 0xFFB020, 0xFFE04A, 0xE8F53C, 0xA6E22E, 0x4CD964, 0xB4C0CC
+    0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF6A1F, 0xFFB020, 0xFFE04A, 0xE8F53C, 0xA6E22E, 0x4CD964, 0xB4C0CC,
+    0x78FFA2, 0x78F0FF, 0xFFA470, 0x7FA898, 0xA8A050
 ] as Array<Number>;
 const COLORS = [
-    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Neon yellow", "Lime", "Green", "Silver"
+    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Neon yellow", "Lime", "Green", "Silver",
+    "Lume green", "Lume blue", "Lume orange", "Alpine green", "Olive"
 ] as Array<String>;
 
 // Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
@@ -285,16 +288,16 @@ class PreviewView extends WatchUi.View {
         // At the bottom, so that the icons stay visible. Only lines, fills may be see-through (setFill).
         dc.setPenWidth(40);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(119, 399, 335, 399);
+        dc.drawLine(111, 399, 343, 399);
         dc.setPenWidth(2);
         dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
-        dc.drawRoundedRectangle(111, 377, 232, 44, 22);
+        dc.drawRoundedRectangle(103, 377, 248, 44, 22);
         dc.setPenWidth(3);
         dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(125, 403, 132, 395);
-        dc.drawLine(132, 395, 139, 403);
-        dc.drawLine(315, 395, 322, 403);
-        dc.drawLine(322, 403, 329, 395);
+        dc.drawLine(113, 403, 120, 395);
+        dc.drawLine(120, 395, 127, 403);
+        dc.drawLine(327, 395, 334, 403);
+        dc.drawLine(334, 403, 341, 395);
         dc.drawText(227, 399, Graphics.FONT_XTINY, choiceName(triedIndex),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }

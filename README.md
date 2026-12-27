@@ -4,7 +4,7 @@ Analog watch face for the Garmin Forerunner 965 in the style of a classic pilot'
 
 - The triangle at 12 is the battery. It is white, empties from the top and turns red below 20 %. Then the top field also shows the exact value, unless a field shows it already, and in always-on the mark at 12 is red.
 - The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, in the accent color.
-- The amber dot (ice blue with an amber or yellow accent) sits where the hour hand will be at the next sunrise or sunset.
+- The amber dot (ice blue with an amber, yellow or lume orange accent) sits where the hour hand will be at the next sunrise or sunset.
 
 More:
 

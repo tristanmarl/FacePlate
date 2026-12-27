@@ -16,7 +16,7 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 - Day and date at 3 like a real watch, in the size of the fields and without a window, also in always-on.
 - Sweeping second hand, eight steps a second, only while awake. Ticking and off are options, to compare battery use on the watch.
 - The triangle is white, red only below 20 %. Below 20 % the battery value also takes the top field, unless a field shows it already. In always-on the mark at 12 is red then.
-- The ring has no icon or number, its color does not say what it shows. No daylight there, the amber dot shows the sun (ice blue if the accent is amber or yellow; white merged with the hour marks). With the silver accent the unlit marks are darker.
+- The ring has no icon or number, its color does not say what it shows. No daylight there, the amber dot shows the sun (ice blue if the accent is amber, yellow or lume orange; white merged with the hour marks). With the silver, alpine green and olive accents the unlit marks are darker.
 - The hands lie on top like on a real watch, and the fields and the date move out of their way: 12 and 6 sideways, 9 and 3 up or down, at most once a minute. A value on top of the hand looked wrong to Tristan; hands 20 or 50 % see-through hide the values, and with a see-through frame the hands are too weak.
 - The setting "Hands" has the alternative Tristan asked for: see-through (80 %, the frame stays), nothing moves, the frame may cover digits.
 - The hands are the brightest thing on the face.

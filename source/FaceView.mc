@@ -11,7 +11,7 @@ import Toybox.Timer;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
-// Coordinates are absolute pixels of the fr965 (454 x 454), its only target.
+// Coordinates are pixels of a 454 x 454 display, Canvas.mc scales them for the other sizes.
 class FaceView extends WatchUi.WatchFace {
     private const C = 227;
     private const WHITE = 0xEEF1F3;
@@ -155,7 +155,8 @@ class FaceView extends WatchUi.WatchFace {
             _marks.add([C + inner * x, C + inner * y, C + 223 * x, C + 223 * y] as Array<Float>);
         }
         try {
-            _face = Graphics.createBufferedBitmap({:width => 454, :height => 454}).get() as BufferedBitmap;
+            _face = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
+                as BufferedBitmap;
         } catch (e instanceof Lang.Exception) {
             _face = null;
         }
@@ -163,7 +164,7 @@ class FaceView extends WatchUi.WatchFace {
 
     function onShow() as Void {
         _ring = setting(RING);
-        _accent = ACCENTS[setting(ACCENT)];
+        _accent = setting(ACCENT);
         _colored = setting(ICONS) == 1;
         _secondHand = setting(SECOND_HAND);
         _seeThrough = setting(HANDS) == 1;
@@ -334,7 +335,8 @@ class FaceView extends WatchUi.WatchFace {
         return complication == null ? null : complication.value;
     }
 
-    function onUpdate(dc as Dc) as Void {
+    function onUpdate(screen as Dc) as Void {
+        var dc = canvas(screen);
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var minuteAngle = (today.min * 60 + today.sec) * Math.PI / 1800;
         var hourAngle = (today.hour % 12 * 60 + today.min) * Math.PI / 360;
@@ -373,7 +375,7 @@ class FaceView extends WatchUi.WatchFace {
             _placedMinute = today.min;
             for (var i = 0; i < 4; i++) {
                 if (place(dc, i, hourAngle, today.min) && face != null && _faceDay == today.day) {
-                    var faceDc = face.getDc();
+                    var faceDc = canvas(face.getDc());
                     var band = BANDS[i];
                     faceDc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
                     faceDc.fillRectangle(band[0], band[1], band[2], band[3]);
@@ -386,7 +388,7 @@ class FaceView extends WatchUi.WatchFace {
         } else {
             if (_faceDay != today.day) {
                 _faceDay = today.day as Number;
-                drawFace(face.getDc(), day, number);
+                drawFace(canvas(face.getDc()), day, number);
             }
             dc.drawBitmap(0, 0, face);
         }
@@ -425,15 +427,15 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(C, C, _secondHand < 2 ? 2 : 5);
     }
 
-    private function drawFace(dc as Dc, day as String, number as String) as Void {
+    private function drawFace(dc as Canvas, day as String, number as String) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
         dc.setAntiAlias(true);
 
         // The minute ring lights up clockwise.
         var ringColor = ringColor();
-        // Darker next to silver, alpine green and olive.
-        var unlit = [0xB4C0CC, 0x7FA898, 0xA8A050].indexOf(_accent) < 0 ? 0x8A939B : 0x50575E;
+        // Darker next to silver.
+        var unlit = _accent == 0xB4C0CC ? 0x50575E : 0x8A939B;
         for (var i = 0; i < 60; i++) {
             if (i % 5 != 0) {
                 var lit = i * 100 <= _ringPart * 60;
@@ -474,10 +476,7 @@ class FaceView extends WatchUi.WatchFace {
             var sunY = C - 215 * Math.cos(sunAngle).toFloat();
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(sunX, sunY, 10);
-            // Amber, or ice blue if the ring is amber or yellow.
-            // Ice blue next to amber, yellow and lume orange.
-            dc.setColor([0xFFB020, 0xFFE04A, 0xFFA470].indexOf(_accent) < 0 ? 0xFFB020 : 0x5CC4FF,
-                Graphics.COLOR_TRANSPARENT);
+            dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(sunX, sunY, 7);
         }
 
@@ -487,7 +486,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // A field (not the heart rate, which is not part of the face) or the date.
-    private function drawSpot(dc as Dc, index as Number, day as String, number as String) as Void {
+    private function drawSpot(dc as Canvas, index as Number, day as String, number as String) as Void {
         if (index < 3) {
             if (_fields[index] != Complications.COMPLICATION_TYPE_HEART_RATE) {
                 drawField(dc, index);
@@ -515,12 +514,12 @@ class FaceView extends WatchUi.WatchFace {
         return _bare[index] ? 0 : ICON_WIDTHS[FIELDS.indexOf(_fields[index])] + 8;
     }
 
-    private function fieldWidth(dc as Dc, index as Number, value as String) as Number {
+    private function fieldWidth(dc as Canvas, index as Number, value as String) as Number {
         return dc.getTextWidthInPixels(value, _dataFont) + iconWidth(index);
     }
 
     // Finds the place of a field or the date (3) for this minute. True if it has changed.
-    private function place(dc as Dc, index as Number, hourAngle as Decimal, minute as Number) as Boolean {
+    private function place(dc as Canvas, index as Number, hourAngle as Decimal, minute as Number) as Boolean {
         var bare = false;
         var shift = null as Number?;
         if (index == 3) {
@@ -601,7 +600,7 @@ class FaceView extends WatchUi.WatchFace {
         return best == 999 ? null : best;
     }
 
-    private function drawField(dc as Dc, index as Number) as Void {
+    private function drawField(dc as Canvas, index as Number) as Void {
         var value = _values[index];
         var icon = iconWidth(index);
         var upright = index == 1;
@@ -616,7 +615,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // y is the middle of the capitals, which is the middle of Roboto's line.
-    private function text(dc as Dc, x as Number, y as Number, font as FontType, value as String,
+    private function text(dc as Canvas, x as Number, y as Number, font as FontType, value as String,
             justify as Number) as Void {
         dc.drawText(x, y, font, value, justify | Graphics.TEXT_JUSTIFY_VCENTER);
     }
@@ -633,7 +632,7 @@ class FaceView extends WatchUi.WatchFace {
         return turned;
     }
 
-    private function outline(dc as Dc, points as Array<Point2D>, width as Number) as Void {
+    private function outline(dc as Canvas, points as Array<Point2D>, width as Number) as Void {
         dc.setPenWidth(width);
         for (var i = 0; i < points.size(); i++) {
             var next = points[(i + 1) % points.size()];
@@ -642,7 +641,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // setFill() overrides setColor() for all later fills, so it is used only with see-through hands.
-    private function fillColor(dc as Dc, color as Number) as Void {
+    private function fillColor(dc as Canvas, color as Number) as Void {
         if (_seeThrough) {
             dc.setFill(0xFF000000 | color);
         } else {
@@ -651,7 +650,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // A black edge, a blade in a light frame and a solid root. A see-through blade has 20 % of the frame's color.
-    private function drawHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
+    private function drawHand(dc as Canvas, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
             fill as Number) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
@@ -668,7 +667,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // x is the icon's center, y its lower edge.
-    private function drawIcon(dc as Dc, x as Number, y as Number, type as Number) as Void {
+    private function drawIcon(dc as Canvas, x as Number, y as Number, type as Number) as Void {
         dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
@@ -806,17 +805,17 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    private function polygon(dc as Dc, x as Number, y as Number, points as Array<Point2D>) as Void {
+    private function polygon(dc as Canvas, x as Number, y as Number, points as Array<Point2D>) as Void {
         var transform = new Graphics.AffineTransform();
         transform.translate(x.toFloat(), y.toFloat());
         dc.fillPolygon(transform.transformPoints(points));
     }
 
-    private function tint(dc as Dc, color as Number, neutral as Number) as Void {
+    private function tint(dc as Canvas, color as Number, neutral as Number) as Void {
         dc.setColor(_colored ? color : neutral, Graphics.COLOR_TRANSPARENT);
     }
 
-    private function drawWeather(dc as Dc, x as Number, y as Number) as Void {
+    private function drawWeather(dc as Canvas, x as Number, y as Number) as Void {
         // What falls from the cloud: 1 lightning, 2 snow, 3 rain.
         var fall = 0;
         switch (_condition) {
@@ -901,5 +900,5 @@ class FaceView extends WatchUi.WatchFace {
 }
 
 function font(face as String, size as Number) as VectorFont {
-    return Graphics.getVectorFont({:face => face, :size => size}) as VectorFont;
+    return Graphics.getVectorFont({:face => face, :size => toScreen(size)}) as VectorFont;
 }

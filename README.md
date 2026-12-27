@@ -1,10 +1,10 @@
 # PilotPlate
 
-Analog watch face for the Garmin Forerunner 965 in the style of a classic pilot's watch. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
+Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED display such as the Forerunner 965 and 265 or the fēnix 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
 
 - The triangle at 12 is the battery. It is white, empties from the top and turns red below 20 %. Then the top field also shows the exact value, unless a field shows it already, and in always-on the mark at 12 is red.
 - The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, in the accent color.
-- The amber dot (ice blue with an amber, yellow or lume orange accent) sits where the hour hand will be at the next sunrise or sunset.
+- The amber dot sits where the hour hand will be at the next sunrise or sunset.
 
 More:
 
@@ -17,6 +17,20 @@ More:
 - Always-on shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).
 - English only, no images except the launcher icon, no bundled fonts, no network, no background service.
 
+## Watches
+
+Round AMOLED watches with Connect IQ 5.2 or newer:
+
+- Forerunner 70, 165, 170, 265, 265S, 570, 965, 970
+- fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 and 8 Pro (AMOLED)
+- epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2)
+- Venu 4, vívoactive 6
+- D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro, Air X15
+
+Not the Solar and other 64-color models: they would need their own colors and always-on.
+
+So far checked in the simulator only.
+
 ## Build
 
 Connect IQ SDK 9.2.0 with its `bin` on `PATH`.
@@ -24,14 +38,15 @@ Connect IQ SDK 9.2.0 with its `bin` on `PATH`.
 ```sh
 mkdir -p bin
 KEY="$HOME/.garmin-keys/PilotPlateDeveloperKey.der"
-openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"   # once; keep a backup
+# Only if there is none yet. Keep a backup: without this key the published app can never be updated.
+[ -e "$KEY" ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"
 monkeyc -r -w -f monkey.jungle -d fr965 -o bin/PilotPlate.prg -y "$KEY"
 monkeyc -e -r -w -f monkey.jungle -o bin/PilotPlate.iq -y "$KEY"             # store package
 monkeyc -e -r -w -f monkey.beta.jungle -o bin/PilotPlate-beta.iq -y "$KEY"   # beta package
 connectiq && monkeydo bin/PilotPlate.prg fr965
 ```
 
-To run it on the watch, copy `bin/PilotPlate.prg` to `GARMIN/APPS` over USB.
+To run it on the watch, copy `bin/PilotPlate.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
 
 The beta has its own app ID (`manifest.beta.xml`); keep its version and permissions the same as in `manifest.xml`. Upload it with "Beta App" checked, it is then visible to your own account only. Text and images for the store are in `docs/store`.
 

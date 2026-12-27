@@ -15,11 +15,11 @@ import Toybox.Weather;
 class FaceView extends WatchUi.WatchFace {
     private const C = 227;
     private const WHITE = 0xEEF1F3;
-    private const RED = 0xFF4A3D;
     // The hands. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
     private const LIGHT = 0xFEFEFE;
-    // Dimmer than the hands, the time comes first.
-    private const PLATE = 0x2C333A;
+    // The icons, and the parts of them that stand back. One accent, everything else is white or gray.
+    private const ICON = 0xB8C0C7;
+    private const ICON_DIM = 0x7D868E;
     // Hands and date in always-on.
     private const DIM = 0x9C9C9C;
 
@@ -42,7 +42,7 @@ class FaceView extends WatchUi.WatchFace {
 
     // Where the fields (top, left, bottom) and the date may move to: left, top, width, height.
     private const BANDS = [
-        [106, 105, 253, 40], [30, 177, 135, 100], [95, 309, 264, 40], [304, 172, 120, 110]
+        [106, 105, 253, 40], [30, 177, 135, 100], [95, 309, 264, 40], [302, 172, 124, 110]
     ] as Array<Array<Number> >;
 
     private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
@@ -55,6 +55,10 @@ class FaceView extends WatchUi.WatchFace {
     private const FLAME = [
         [1, -28], [4, -20], [11, -10], [8, -3], [0, 1], [-8, -3],
         [-11, -10], [-10, -16], [-6, -20], [-3, -16], [-2, -22]
+    ] as Array<Point2D>;
+    private const MOON = [
+        [3, -23], [-3, -23], [-7, -20], [-10, -16], [-11, -10], [-9, -5], [-5, -2], [1, -1], [6, -3],
+        [10, -6], [11, -8], [6, -6], [1, -8], [-2, -11], [-4, -16], [-3, -20]
     ] as Array<Point2D>;
     private const BOLT = [[3, -7], [-5, 2], [0, 2], [-3, 9], [6, -1], [1, -1]] as Array<Point2D>;
     private const ARROW_UP = [[-5, -20], [0, -26], [5, -20]] as Array<Point2D>;
@@ -85,7 +89,6 @@ class FaceView extends WatchUi.WatchFace {
     // Garmin's scalable system fonts, nothing is bundled.
     private var _numeralFont as FontType;
     private var _dataFont as FontType;
-    private var _dateFont as FontType;
     private var _aodDateFont as FontType;
 
     // Ends of the 60 minute marks.
@@ -134,7 +137,6 @@ class FaceView extends WatchUi.WatchFace {
         WatchFace.initialize();
         _numeralFont = font("RobotoCondensedBold", 59);
         _dataFont = font("RobotoCondensedBold", 43);
-        _dateFont = font("RobotoCondensedBold", 36);
         _aodDateFont = font("RobotoCondensedRegular", 43);
         for (var i = 0; i < 60; i++) {
             var x = Math.sin(i * Math.PI / 30).toFloat();
@@ -251,21 +253,8 @@ class FaceView extends WatchUi.WatchFace {
         return value == null || goal == null || goal == 0 ? 0 : 100 * value / goal;
     }
 
-    // The ring has the color of the icon for the same value.
     private function ringColor() as Number {
-        switch (_ring) {
-            case Complications.COMPLICATION_TYPE_BATTERY:
-                return _battery < 20 ? 0xFF5A5F : WHITE;
-            case Complications.COMPLICATION_TYPE_BODY_BATTERY:
-                return 0x5CC4FF;
-            case Complications.COMPLICATION_TYPE_STRESS:
-                return 0xFFB020;
-            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
-                return 0xB79BFF;
-            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
-                return 0xA8E34B;
-        }
-        return _accent;
+        return _ring == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : _accent;
     }
 
     private function fieldValue(type as Number) as String {
@@ -341,7 +330,7 @@ class FaceView extends WatchUi.WatchFace {
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
             }
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-            var shift = freeShift(3, 364, 116, hourAngle, today.min);
+            var shift = freeShift(3, 364, 120, hourAngle, today.min);
             text(dc, x + 137, y + (shift == null ? 0 : shift), _aodDateFont, day + number,
                 Graphics.TEXT_JUSTIFY_CENTER);
             drawHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), DIM, 0x4A4A4A);
@@ -393,11 +382,11 @@ class FaceView extends WatchUi.WatchFace {
             var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;
             var ends = turn(SECOND, second * Math.PI / 30000, C, C);
             for (var i = 0; i < 2; i++) {
-                dc.setColor(i == 0 ? Graphics.COLOR_BLACK : RED, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(i == 0 ? Graphics.COLOR_BLACK : _accent, Graphics.COLOR_TRANSPARENT);
                 dc.setPenWidth(i == 0 ? 7 : 3);
                 dc.drawLine(ends[0][0], ends[0][1], ends[1][0], ends[1][1]);
             }
-            fillColor(dc, RED);
+            fillColor(dc, _accent);
             dc.fillCircle(C, C, 7);
         }
         fillColor(dc, Graphics.COLOR_BLACK);
@@ -469,13 +458,11 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
         var y = C + shifts[3];
-        dc.setColor(PLATE, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(306, y - 21, 116, 42);
-        var left = 364 - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
+        var left = 364 - dc.getTextWidthInPixels(day + number, _dataFont) / 2;
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
-        text(dc, left, y, _dateFont, day, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
-        text(dc, left + dc.getTextWidthInPixels(day, _dateFont), y, _dateFont, number,
+        text(dc, left, y, _dataFont, day, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+        text(dc, left + dc.getTextWidthInPixels(day, _dataFont), y, _dataFont, number,
             Graphics.TEXT_JUSTIFY_LEFT);
     }
 
@@ -500,7 +487,7 @@ class FaceView extends WatchUi.WatchFace {
         var bare = false;
         var shift = null as Number?;
         if (index == 3) {
-            shift = freeShift(3, 364, 116, hourAngle, minute);
+            shift = freeShift(3, 364, 120, hourAngle, minute);
         } else {
             bare = _bare[index];
             // The heart rate changes within the minute.
@@ -528,10 +515,9 @@ class FaceView extends WatchUi.WatchFace {
         }
         var upright = index % 2 == 1;
         var y = index == 3 ? C : SPOTS[index][1];
-        var height = index == 3 ? 42 : 32;
         // Half the size along the way and across it.
-        var along = (upright ? height : width) / 2 + 1;
-        var across = (upright ? width : height) / 2 + 1;
+        var along = (upright ? 32 : width) / 2 + 1;
+        var across = (upright ? width : 32) / 2 + 1;
         var band = BANDS[index];
         var from = upright ? band[1] - y + along : band[0] - x + along;
         var to = upright ? band[1] + band[3] - y - along : band[0] + band[2] - x - along;
@@ -646,12 +632,12 @@ class FaceView extends WatchUi.WatchFace {
 
     // x is the icon's center, y its lower edge.
     private function drawIcon(dc as Dc, x as Number, y as Number, type as Number) as Void {
+        dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
                 drawWeather(dc, x, y);
                 break;
             case Complications.COMPLICATION_TYPE_SUNRISE:
-                dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, _sunRises ? ARROW_UP : ARROW_DOWN);
                 dc.fillRectangle(x - 15, y - 3, 30, 3);
                 dc.setClip(x - 15, y - 18, 30, 13);
@@ -659,22 +645,18 @@ class FaceView extends WatchUi.WatchFace {
                 dc.clearClip();
                 break;
             case Complications.COMPLICATION_TYPE_HEART_RATE:
-                dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(x - 7, y - 18, 8);
                 dc.fillCircle(x + 7, y - 18, 8);
                 polygon(dc, x, y, HEART);
                 break;
             case Complications.COMPLICATION_TYPE_CALORIES:
-                dc.setColor(0xFF8A3D, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, FLAME);
                 break;
             case Complications.COMPLICATION_TYPE_STEPS:
-                dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, SHOE);
                 dc.fillRectangle(x - 16, y - 4, 32, 4);
                 break;
             case Complications.COMPLICATION_TYPE_BODY_BATTERY:
-                dc.setColor(0x5CC4FF, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(x, y - 22, 5);
                 dc.fillRoundedRectangle(x - 10, y - 16, 20, 18, 6);
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
@@ -682,7 +664,6 @@ class FaceView extends WatchUi.WatchFace {
                 break;
             case Complications.COMPLICATION_TYPE_STRESS:
                 // A tense face.
-                dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(x, y - 12, 13);
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(x - 5, y - 16, 2);
@@ -694,7 +675,6 @@ class FaceView extends WatchUi.WatchFace {
                 dc.drawLine(x + 3, y - 9, x + 7, y - 5);
                 break;
             case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
-                dc.setColor(0xA8E34B, Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x - 4, y - 27, 8, 3);
                 dc.setPenWidth(3);
                 dc.drawCircle(x, y - 11, 11);
@@ -702,16 +682,13 @@ class FaceView extends WatchUi.WatchFace {
                 dc.drawLine(x, y - 11, x + 5, y - 11);
                 break;
             case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
-                dc.setColor(0xB79BFF, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, STAIRS);
                 break;
             case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
-                dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, BELL);
                 dc.fillCircle(x, y - 2, 3);
                 break;
             case Complications.COMPLICATION_TYPE_CALENDAR_EVENTS:
-                dc.setColor(0x5CC4FF, Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x - 8, y - 27, 3, 5);
                 dc.fillRectangle(x + 5, y - 27, 3, 5);
                 dc.fillRoundedRectangle(x - 13, y - 24, 26, 25, 4);
@@ -721,7 +698,6 @@ class FaceView extends WatchUi.WatchFace {
                 break;
             case Complications.COMPLICATION_TYPE_VO2MAX_RUN:
                 // A gauge.
-                dc.setColor(0xA8E34B, Graphics.COLOR_TRANSPARENT);
                 dc.setPenWidth(5);
                 dc.drawArc(x, y - 9, 12, Graphics.ARC_CLOCKWISE, 210, 330);
                 dc.setPenWidth(3);
@@ -729,24 +705,24 @@ class FaceView extends WatchUi.WatchFace {
                 dc.fillCircle(x, y - 9, 3);
                 break;
             case Complications.COMPLICATION_TYPE_RESPIRATION_RATE:
-                dc.setColor(0x5CC4FF, Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x - 1, y - 27, 3, 13);
                 polygon(dc, x, y, LUNG_LEFT);
                 polygon(dc, x, y, LUNG_RIGHT);
                 break;
             case Complications.COMPLICATION_TYPE_PULSE_OX:
-                dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(x, y - 9, 9);
                 polygon(dc, x, y, DROP);
                 break;
             case Complications.COMPLICATION_TYPE_ALTITUDE:
-                dc.setColor(0x8A96A1, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(ICON_DIM, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, MOUNTAIN);
-                dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, SNOW);
                 break;
             case Complications.COMPLICATION_TYPE_BATTERY:
-                dc.setColor(_battery < 20 ? 0xFF5A5F : WHITE, Graphics.COLOR_TRANSPARENT);
+                if (_battery < 20) {
+                    dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
+                }
                 dc.fillRoundedRectangle(x - 16, y - 20, 28, 16, 4);
                 dc.fillRectangle(x + 14, y - 15, 3, 6);
                 break;
@@ -760,26 +736,30 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function drawWeather(dc as Dc, x as Number, y as Number) as Void {
-        // At night the next event is the sunrise: a pale disc instead of the sun.
-        var sky = _sunRises ? 0xC4C9CF : 0xFFB020;
+        // What falls from the cloud: 1 lightning, 2 snow, 3 rain.
         var fall = 0;
         switch (_condition) {
             case Weather.CONDITION_CLEAR:
             case Weather.CONDITION_MOSTLY_CLEAR:
             case Weather.CONDITION_FAIR:
-                dc.setColor(sky, Graphics.COLOR_TRANSPARENT);
-                dc.fillCircle(x, y - 12, 11);
+                dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
+                if (_sunRises) {
+                    // The next event is the sunrise, so it is night.
+                    polygon(dc, x, y, MOON);
+                } else {
+                    dc.fillCircle(x, y - 12, 11);
+                }
                 return;
             case Weather.CONDITION_PARTLY_CLOUDY:
             case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_THIN_CLOUDS:
-                dc.setColor(sky, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(ICON_DIM, Graphics.COLOR_TRANSPARENT);
                 dc.fillCircle(x + 8, y - 20, 8);
                 break;
             case Weather.CONDITION_THUNDERSTORMS:
             case Weather.CONDITION_SCATTERED_THUNDERSTORMS:
             case Weather.CONDITION_CHANCE_OF_THUNDERSTORMS:
-                fall = 0xFFB020;
+                fall = 1;
                 break;
             case Weather.CONDITION_SNOW:
             case Weather.CONDITION_LIGHT_SNOW:
@@ -794,7 +774,7 @@ class FaceView extends WatchUi.WatchFace {
             case Weather.CONDITION_HEAVY_RAIN_SNOW:
             case Weather.CONDITION_CHANCE_OF_RAIN_SNOW:
             case Weather.CONDITION_CLOUDY_CHANCE_OF_RAIN_SNOW:
-                fall = 0xFFFFFF;
+                fall = 2;
                 break;
             case Weather.CONDITION_RAIN:
             case Weather.CONDITION_LIGHT_RAIN:
@@ -810,22 +790,21 @@ class FaceView extends WatchUi.WatchFace {
             case Weather.CONDITION_FREEZING_RAIN:
             case Weather.CONDITION_SLEET:
             case Weather.CONDITION_HAIL:
-                fall = 0x5CC4FF;
+                fall = 3;
                 break;
         }
 
         // Everything else is a plain cloud.
-        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x - 9, y - 10, 6);
         dc.fillCircle(x, y - 15, 9);
         dc.fillCircle(x + 10, y - 10, 6);
         dc.fillRectangle(x - 9, y - 12, 19, 8);
 
         if (fall != 0) {
-            dc.setColor(fall, Graphics.COLOR_TRANSPARENT);
-            if (fall == 0xFFB020) {
+            if (fall == 1) {
                 polygon(dc, x, y, BOLT);
-            } else if (fall == 0xFFFFFF) {
+            } else if (fall == 2) {
                 dc.fillCircle(x - 7, y + 2, 2);
                 dc.fillCircle(x + 8, y + 2, 2);
                 dc.fillCircle(x, y + 6, 2);

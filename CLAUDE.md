@@ -11,14 +11,15 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 - Readability first. Inspired by a pilot's watch: triangle at 12, large numerals, wide hands. No brand name or logo anywhere.
 - One value per axis: fields at 12, 9 and 6, the date at 3. No sub-dials, no second row.
 - What the dial can show itself gets no field: battery in the triangle, one value of choice in the minute ring (steps by default), next sunrise or sunset as a dot. The numbers are available as fields.
-- Colored icons on black.
-- Day and date in a dark window at 3 (the former light one drew the eye before the hands) like a real watch, also in always-on (without the window).
+- One accent for ring, day and second hand; icons are gray (`ICON`). Red only for a battery below 20 %. Hour and minute hand stay white, Tristan finds colored hands awful.
+- Black background: a radial gradient was tried, it took several hundred ms to draw (simulator) and 6 % more light.
+- Day and date at 3 like a real watch, in the size of the fields and without a window, also in always-on.
 - Sweeping second hand, eight steps a second, only while awake. Ticking and off are options, to compare battery use on the watch.
 - The triangle is white, red only below 20 %. Below 20 % the battery value also takes the top field, unless a field shows it already.
-- The ring has no icon or number, its color says what it shows. No daylight there, the amber dot shows the sun.
+- The ring has no icon or number, its color does not say what it shows. No daylight there, the amber dot shows the sun.
 - The hands lie on top like on a real watch, and the fields and the date move out of their way: 12 and 6 sideways, 9 and 3 up or down, at most once a minute. A value on top of the hand looked wrong to Tristan; hands 20 or 50 % see-through hide the values, and with a see-through frame the hands are too weak.
 - The setting "Hands" has the alternative Tristan asked for: see-through (80 %, the frame stays), nothing moves, the frame may cover digits.
-- The hands are the brightest thing on the face, the date window (`PLATE`) is dimmer.
+- The hands are the brightest thing on the face.
 - Always-on uses the shape of the active hands, dimmed (`DIM`), so waking up only makes them brighter. No numerals and no triangle there, a longer mark shows 12 (Tristan tried the triangle twice and dropped it).
 
 ## How it works
@@ -26,11 +27,10 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 - `ICON_WIDTHS` follows the order of `FIELDS`, so every icon has the same gap to its value.
 - `RINGS` lists what the ring can show, `ringValue()` returns percent. The fields are set in `load()`, so the low battery value goes away after charging. `shownField()` has that rule for drawing and for press and hold.
 - Values from 10000 are short, 12840 is 12.8k, rounded down (`shorten()`). Only here: FacePlate has the room and shows the exact steps.
-- Battery is white in ring and icon (red below 20 %), because green means intensity minutes.
 - `SPOTS` has the centers of all data for drawing and for `onPress`, `shifts` how far each has moved, so press and hold follows. The date opens the calendar.
-- The menu shows the current choice below each setting (`choiceName()`). "Steps color" (`ACCENT`) colors only the steps, in ring and icon.
+- The menu shows the current choice below each setting (`choiceName()`).
 - The triangle fills by area, not by height, hence the square root.
-- `freeShift()`: each hand blocks a stretch along the field's way (the minute hand for the whole minute); the shortest shift outside both that stays in `BANDS` wins. If there is none, `place()` tries it without the icon, then the field stays in the middle under the hand. All 720 minutes were checked with the real code: 164 is never covered at 12 and 6 and 1 % at 9; 12.8k is covered 1 to 2 % (without its icon 14 % at 12, 13 % at 6, 1 % at 9), the date 7.5 %.
+- `freeShift()`: each hand blocks a stretch along the field's way (the minute hand for the whole minute); the shortest shift outside both that stays in `BANDS` wins. If there is none, `place()` tries it without the icon, then the field stays in the middle under the hand. All 720 minutes were checked with the real code: 164 is never covered at 12 and 6 and 1 % at 9; 12.8k is covered 1 to 2 % (without its icon 14 % at 12, 13 % at 6, 1 % at 9), the date 2 %.
 - `BANDS` must stay free of numerals and marks, a band is cleared when its field moves.
 - `setFill` overrides `setColor` for all later fills and has no reset, so the hands come last and only see-through hands use it (`fillColor`). `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white, hence `LIGHT`.
 - To check on the watch with see-through hands: icons and triangle keep their colors while awake for several seconds. If they turn black, `setFill` survives between frames there.

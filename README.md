@@ -3,15 +3,15 @@
 Analog watch face for the Garmin Forerunner 965 in the style of a classic pilot's watch. Hands first, then day and date at 3 and three configurable fields. Default: weather at 12, heart rate at 9, active calories at 6. The dial itself shows the rest:
 
 - The triangle at 12 is the battery. It is white, empties from the top and turns red below 20 %. Then the top field also shows the exact value, unless a field shows it already.
-- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, each in the color of its icon.
+- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, in the accent color.
 - The amber dot sits where the hour hand will be at the next sunrise or sunset.
 
 More:
 
-- The red second hand sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
+- The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.
 - The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or choose see-through hands, then nothing moves.
-- The fields, the minute ring, the steps color, the second hand and the hands are set on the watch only: watch face list > PilotPlate > Customize.
+- The fields, the minute ring, the accent color, the second hand and the hands are set on the watch only: watch face list > PilotPlate > Customize.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet and 12/24 hours (sunrise, sunset) follow the watch settings.
 - Always-on shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).

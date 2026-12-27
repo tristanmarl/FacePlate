@@ -7,17 +7,19 @@ import Toybox.WatchUi;
 const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
 
 // Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
-// 5 the minute ring.
+// 5 the minute ring, 6 the hands (0 solid, 1 see-through).
 const ACCENT = 3;
 const SECOND_HAND = 4;
 const RING = 5;
+const HANDS = 6;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_CALORIES,
     0,
     0,
-    Complications.COMPLICATION_TYPE_STEPS
+    Complications.COMPLICATION_TYPE_STEPS,
+    0
 ] as Array<Number>;
 
 // Everything a field can show. Only types whose value reads well without a unit label.
@@ -86,6 +88,9 @@ function complicationOf(type as Number) as Complication? {
 
 // Centers of the three fields and the battery (the triangle), for drawing and for press and hold.
 const SPOTS = [[227, 125], [90, 227], [227, 329], [227, 47]] as Array<Array<Number> >;
+// How far the fields and the date have moved out of the way of the hands: top and bottom sideways, left and
+// the date up or down.
+var shifts as Array<Number> = [0, 0, 0, 0] as Array<Number>;
 
 class PilotPlateApp extends Application.AppBase {
     function initialize() {
@@ -98,7 +103,7 @@ class PilotPlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top", "Left", "Bottom", "Accent", "Second hand", "Minute ring"];
+        var names = ["Top", "Left", "Bottom", "Accent", "Second hand", "Minute ring", "Hands"];
         var menu = new WatchUi.Menu2({:title => "PilotPlate"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
@@ -118,8 +123,8 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         var nearest = 1600;
         var spot = -1;
         for (var i = 0; i < SPOTS.size(); i++) {
-            var x = point[0] - SPOTS[i][0];
-            var y = point[1] - SPOTS[i][1];
+            var x = point[0] - SPOTS[i][0] - (i % 2 == 0 ? shifts[i] : 0);
+            var y = point[1] - SPOTS[i][1] - (i == 1 ? shifts[i] : 0);
             if (x * x + y * y < nearest) {
                 nearest = x * x + y * y;
                 spot = i;
@@ -150,10 +155,10 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        if (index == ACCENT || index == SECOND_HAND) {
+        if (index == ACCENT || index == SECOND_HAND || index == HANDS) {
             var names = index == ACCENT
                 ? ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"]
-                : ["Sweeping", "Ticking", "Off"];
+                : (index == HANDS ? ["Solid", "See-through"] : ["Sweeping", "Ticking", "Off"]);
             for (var i = 0; i < names.size(); i++) {
                 menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
             }

@@ -4,7 +4,7 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 
 ## State
 
-0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 35 of 123.8 kB; in the simulator a redraw takes 14 to 20 ms on average, a wake-up 17 to 47 ms.
+0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 35 of 123.8 kB; in the simulator a redraw takes about 15 ms on average, a wake-up about 14 ms if the data is unchanged.
 
 ## Decisions by Tristan
 
@@ -16,24 +16,23 @@ PilotPlate is the analog sibling of `../FacePlate`: one device (`fr965`, 454 x 4
 - Sweeping second hand, eight steps a second, only while awake. Ticking and off are options, to compare battery use on the watch.
 - The triangle is white, red only below 20 %. Below 20 % the battery value also takes the top field, unless a field shows it already.
 - The ring has no icon or number, its color says what it shows. No daylight there, the amber dot shows the sun.
-- The date stays readable at every time of day; hands near 3 run on through the window with frame and tip, and the date lies on top. A see-through hand over the date cut the letters, a clipped or shaded hand looked broken. The values of the three fields lie on the hands in the same way, with a black edge.
-- The hands are the brightest thing on the face, the date window (`PLATE`) is dimmer. Half-transparent is the limit: at 0xB0 a digit under the minute hand vanished (164 read as 64).
+- The hands lie on top like on a real watch, and the fields and the date move out of their way: 12 and 6 sideways, 9 and 3 up or down, at most once a minute. A value on top of the hand looked wrong to Tristan; hands 20 or 50 % see-through hide the values, and with a see-through frame the hands are too weak.
+- The setting "Hands" has the alternative Tristan asked for: see-through (80 %, the frame stays), nothing moves, the frame may cover digits.
+- The hands are the brightest thing on the face, the date window (`PLATE`) is dimmer.
 - Always-on uses the shape of the active hands, dimmed (`DIM`), so waking up only makes them brighter. No numerals and no triangle there.
-- See-through hands instead of moving the data away.
 
 ## How it works
 
 - `ICON_WIDTHS` follows the order of `FIELDS`, so every icon has the same gap to its value.
 - `RINGS` lists what the ring can show, `ringValue()` returns percent. The fields are set in `load()`, so the low battery value goes away after charging. `shownField()` has that rule for drawing and for press and hold.
 - Battery is white in ring and icon (red below 20 %), because green means intensity minutes.
-- `SPOTS` has the centers of all data for drawing and for `onPress`.
+- `SPOTS` has the centers of all data for drawing and for `onPress`, `shifts` how far each has moved, so press and hold follows.
 - The triangle fills by area, not by height, hence the square root.
-- Hands: black edge, `setFill(0x80FFFFFF)`, white frame, solid root that ends before the data.
-- `setFill` overrides `setColor` for all later fills and has no reset, so the hands come last. Do not set it before text: the simulator then drew text as solid boxes. Hence `drawSolidHand` for always-on and the date window. `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white.
-- To check on the watch: icons and triangle keep their colors while awake for several seconds. If they turn black, `setFill` survives between frames there.
-- `_face` is an off-screen bitmap with everything but the hands and the heart rate. It is redrawn at midnight and when `load()` finds other data: `_shown` holds everything it shows as one string, so **anything new on `_face` must go in there**, or it stays old. Keeping it cuts a wake-up from about 93 to 35 ms.
-- `_window` replaces the date window while a hand is near 3: plate, hands (`drawSolidHand`, its fill is what half-transparent white gives on the plate), date. `_spots` does the same for the three fields, on black, redrawn once a second (`_spotSecond`). `isNear()` decides whether a hand is close enough.
-- `drawEdge()`: in always-on the date and over a hand the values have a 4 px black edge, drawn as eight shifted copies.
-- Always-on lights 5.6 % of the round screen at 10:08 (limit 10 %). It draws once a minute (about 22 ms), so its cost is light, not computing. Linear light at 10:08, computed from simulator screenshots: former outlines 1.28 % of full white, slim filled hands 0.94 %, dimmed active hands (chosen, without the triangle) 1.12 %, active hands at full brightness 2.80 %.
+- `freeShift()`: each hand blocks a stretch along the field's way (the minute hand for the whole minute); the shortest shift outside both that stays in `BANDS` wins. If there is none, `place()` tries it without the icon, then the field stays in the middle under the hand. All 720 minutes were checked with the real code: 164 is never covered at 12 and 6 and 1 % at 9; 12840 is covered 2 to 3 % (without its icon 20 % at 12, 14 % at 6, 1 % at 9), the date 7.5 %.
+- `BANDS` must stay free of numerals and marks, a band is cleared when its field moves.
+- `setFill` overrides `setColor` for all later fills and has no reset, so the hands come last and only see-through hands use it (`fillColor`). `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white, hence `LIGHT`.
+- To check on the watch with see-through hands: icons and triangle keep their colors while awake for several seconds. If they turn black, `setFill` survives between frames there.
+- `_face` is an off-screen bitmap with everything but the hands and the heart rate. It is redrawn at midnight and when `load()` finds other data: `_shown` holds everything it shows as one string, so **anything new on `_face` must go in there**, or it stays old. Keeping it cuts a wake-up from about 93 to 14 ms.
+- Always-on lights 5.6 % of the round screen at 10:08 (limit 10 %). It draws once a minute (about 8 ms), so its cost is light, not computing. Linear light at 10:08, computed from simulator screenshots: former outlines 1.28 % of full white, slim filled hands 0.94 %, dimmed active hands (chosen, without the triangle) 1.12 %, active hands at full brightness 2.80 %.
 - `_timer` runs only for the sweeping hand, between `onShow`/`onExitSleep` and `onHide`/`onEnterSleep`. A timer left running would drain the battery in always-on.
 - Benchmark in the simulator, drawing time per second awake: no second hand 39 ms (1 redraw), ticking 39 ms (1 redraw), sweeping 215 ms (9 redraws). Always-on is the same for all three. Battery use has not been measured.

@@ -10,13 +10,16 @@ THE DIAL SHOWS YOUR DAY
 - Triangle at 12: battery level, red and with the exact value below 20 %
 - Minute ring: steps toward your daily goal, or Body Battery, battery, stress, floors or intensity minutes
 - Amber dot: the next sunrise or sunset, where the hour hand will be
-- Window at 3: day and date, readable even under the hands
+- Window at 3: day and date
 
 THREE FIELDS OF YOUR CHOICE
 Weather, sunrise / sunset, heart rate, active calories, steps, Body Battery, stress, intensity minutes, floors climbed, notifications, next event, VO2 max, respiration, Pulse Ox, altitude or battery.
 
+They move out of the way of the hands, so you can read them at almost any time of day.
+
 MADE FOR THE WRIST
 - Second hand: sweeping like an automatic watch, ticking or off
+- Hands: solid or see-through
 - Six accent colors
 - Always-on display with time, day and date
 - Press and hold on a field or the triangle opens the matching Garmin app

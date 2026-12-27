@@ -16,6 +16,8 @@ class FaceView extends WatchUi.WatchFace {
     private const C = 227;
     private const WHITE = 0xEEF1F3;
     private const RED = 0xFF4A3D;
+    // The hands. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
+    private const LIGHT = 0xFEFEFE;
     // Dimmer than the hands, the time comes first.
     private const PLATE = 0xAEB6BE;
     // Hands and date in always-on.
@@ -37,6 +39,11 @@ class FaceView extends WatchUi.WatchFace {
     private const HOUR_ROOT = [[-6, 0], [-10, -45], [10, -45], [6, 0]] as Array<Array<Number> >;
     private const MINUTE = [[-5, 0], [-10, -152], [0, -205], [10, -152], [5, 0]] as Array<Array<Number> >;
     private const MINUTE_ROOT = [[-5, 0], [-7, -72], [7, -72], [5, 0]] as Array<Array<Number> >;
+
+    // Where the fields (top, left, bottom) and the date may move to: left, top, width, height.
+    private const BANDS = [
+        [106, 105, 253, 40], [30, 177, 135, 100], [95, 309, 264, 40], [304, 172, 120, 110]
+    ] as Array<Array<Number> >;
 
     private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
 
@@ -90,14 +97,15 @@ class FaceView extends WatchUi.WatchFace {
     private var _faceDay as Number = 0;
     // What it shows, to notice new data.
     private var _shown as String = "";
-    // The date window while a hand is over it.
-    private var _window as BufferedBitmap? = null;
-    // The three fields while a hand is over them, redrawn once a second.
-    private var _spots as Array<BufferedBitmap> = [] as Array<BufferedBitmap>;
-    private var _spotSecond as Number = -1;
+    // The minute for which the fields and the date were moved out of the way of the hands.
+    private var _placedMinute as Number = -1;
+    // Fields that have room beside the hands only without their icon.
+    private var _bare as Array<Boolean> = [false, false, false] as Array<Boolean>;
 
     // 0 sweeping, 1 ticking, 2 off.
     private var _secondHand as Number = 0;
+    // See-through hands lie over the data, the data makes way for solid ones.
+    private var _seeThrough as Boolean = false;
     // Moves the sweeping second hand while awake.
     private var _timer as Timer.Timer = new Timer.Timer();
     // Added to System.getTimer() this is the time within the minute in milliseconds.
@@ -136,13 +144,8 @@ class FaceView extends WatchUi.WatchFace {
         }
         try {
             _face = Graphics.createBufferedBitmap({:width => 454, :height => 454}).get() as BufferedBitmap;
-            _window = Graphics.createBufferedBitmap({:width => 116, :height => 42}).get() as BufferedBitmap;
-            for (var i = 0; i < 3; i++) {
-                _spots.add(Graphics.createBufferedBitmap({:width => 144, :height => 44}).get() as BufferedBitmap);
-            }
         } catch (e instanceof Lang.Exception) {
             _face = null;
-            _spots = [] as Array<BufferedBitmap>;
         }
     }
 
@@ -150,6 +153,7 @@ class FaceView extends WatchUi.WatchFace {
         _ring = setting(RING);
         _accent = ACCENTS[setting(ACCENT)];
         _secondHand = setting(SECOND_HAND);
+        _seeThrough = setting(HANDS) == 1;
         load();
         if (!_asleep) {
             sweep();
@@ -221,7 +225,7 @@ class FaceView extends WatchUi.WatchFace {
             _shown = shown;
             _faceDay = 0;
         }
-        _spotSecond = -1;
+        _placedMinute = -1;
     }
 
     // In percent, more than 100 beyond a goal.
@@ -330,21 +334,30 @@ class FaceView extends WatchUi.WatchFace {
                 var mark = _marks[i];
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C, mark[2] + x - C, mark[3] + y - C);
             }
-            var hour = turn(HOUR, hourAngle, x, y);
-            var hourRoot = turn(HOUR_ROOT, hourAngle, x, y);
-            var minute = turn(MINUTE, minuteAngle, x, y);
-            var minuteRoot = turn(MINUTE_ROOT, minuteAngle, x, y);
-            drawSolidHand(dc, hour, hourRoot, DIM, 0x4A4A4A);
-            drawSolidHand(dc, minute, minuteRoot, DIM, 0x4A4A4A);
-            dc.fillCircle(x, y, 10);
-            // The date lies on the hands, a black edge sets it apart.
-            drawEdge(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-            text(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
+            var shift = freeShift(3, 364, 116, hourAngle, today.min);
+            text(dc, x + 137, y + (shift == null ? 0 : shift), _aodDateFont, day + number,
+                Graphics.TEXT_JUSTIFY_CENTER);
+            drawHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), DIM, 0x4A4A4A);
+            drawHand(dc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y), DIM, 0x4A4A4A);
+            fillColor(dc, DIM);
+            dc.fillCircle(x, y, 10);
             return;
         }
 
         var face = _face;
+        if (_placedMinute != today.min) {
+            _placedMinute = today.min;
+            for (var i = 0; i < 4; i++) {
+                if (place(dc, i, hourAngle, today.min) && face != null && _faceDay == today.day) {
+                    var faceDc = face.getDc();
+                    var band = BANDS[i];
+                    faceDc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    faceDc.fillRectangle(band[0], band[1], band[2], band[3]);
+                    drawSpot(faceDc, i, day, number);
+                }
+            }
+        }
         if (face == null) {
             drawFace(dc, day, number);
         } else {
@@ -361,46 +374,13 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 3; i++) {
             if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
                 _values[i] = pulse == null ? "--" : pulse.toString();
-                drawField(dc, i, 0, 0);
+                drawField(dc, i);
             }
         }
 
-        drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C));
-        drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C));
-
-        // Hands near 3 run on through the window, with the date on top. Off-screen, so setFill() cannot reach
-        // the text. 0xD6DADE is what half-transparent white gives on PLATE.
-        var window = _window;
-        if (window != null && isNear(hourAngle, minuteAngle, Math.PI / 2, 0.88)) {
-            var windowDc = window.getDc();
-            windowDc.setAntiAlias(true);
-            windowDc.setColor(PLATE, PLATE);
-            windowDc.clear();
-            var x = C - 306;
-            var y = C - 206;
-            drawSolidHand(windowDc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y),
-                0xFFFFFF, 0xD6DADE);
-            drawSolidHand(windowDc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y),
-                0xFFFFFF, 0xD6DADE);
-            drawDate(windowDc, 58, C - 206, day, number);
-            dc.drawBitmap(306, 206, window);
-        }
-
-        // The same for the fields at 12, 9 and 6.
-        for (var i = 0; i < _spots.size(); i++) {
-            if (isNear(hourAngle, minuteAngle, -i * Math.PI / 2, i == 1 ? 0.82 : 0.64)) {
-                var left = i == 1 ? 26 : 155;
-                var top = SPOTS[i][1] - 22;
-                if (_spotSecond != today.sec) {
-                    drawSpot(_spots[i].getDc(), i, left, top, hourAngle, minuteAngle);
-                }
-                dc.drawBitmap(left, top, _spots[i]);
-            }
-        }
-        _spotSecond = today.sec;
-
-        // After the hands' setFill() fills ignore setColor(). 0xFFFFFFFF would be COLOR_TRANSPARENT.
-        dc.setFill(0xFFFEFEFE);
+        drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C), LIGHT, 0x808080);
+        drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C), LIGHT, 0x808080);
+        fillColor(dc, LIGHT);
         dc.fillCircle(C, C, 14);
 
         if (_secondHand < 2) {
@@ -411,10 +391,10 @@ class FaceView extends WatchUi.WatchFace {
                 dc.setPenWidth(i == 0 ? 7 : 3);
                 dc.drawLine(ends[0][0], ends[0][1], ends[1][0], ends[1][1]);
             }
-            dc.setFill(0xFF000000 | RED);
+            fillColor(dc, RED);
             dc.fillCircle(C, C, 7);
         }
-        dc.setFill(0xFF000000);
+        fillColor(dc, Graphics.COLOR_BLACK);
         dc.fillCircle(C, C, _secondHand < 2 ? 2 : 5);
     }
 
@@ -469,19 +449,23 @@ class FaceView extends WatchUi.WatchFace {
             dc.fillCircle(sunX, sunY, 7);
         }
 
-        dc.setColor(PLATE, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(306, 206, 116, 42);
-        drawDate(dc, 364, C, day, number);
-
-        for (var i = 0; i < 3; i++) {
-            if (_fields[i] != Complications.COMPLICATION_TYPE_HEART_RATE) {
-                drawField(dc, i, 0, 0);
-            }
+        for (var i = 0; i < 4; i++) {
+            drawSpot(dc, i, day, number);
         }
     }
 
-    private function drawDate(dc as Dc, x as Number, y as Number, day as String, number as String) as Void {
-        var left = x - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
+    // A field (not the heart rate, which is not part of the face) or the date.
+    private function drawSpot(dc as Dc, index as Number, day as String, number as String) as Void {
+        if (index < 3) {
+            if (_fields[index] != Complications.COMPLICATION_TYPE_HEART_RATE) {
+                drawField(dc, index);
+            }
+            return;
+        }
+        var y = C + shifts[3];
+        dc.setColor(PLATE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(306, y - 21, 116, 42);
+        var left = 364 - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
         dc.setColor(0x121518, Graphics.COLOR_TRANSPARENT);
         text(dc, left, y, _dateFont, day, Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(0x9C1414, Graphics.COLOR_TRANSPARENT);
@@ -489,54 +473,117 @@ class FaceView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_LEFT);
     }
 
-    // Whether a hand is close to a direction; limit is the cosine of the angle between them.
-    private function isNear(hourAngle as Decimal, minuteAngle as Decimal, direction as Decimal,
-            limit as Float) as Boolean {
-        return Math.cos(hourAngle - direction) > limit || Math.cos(minuteAngle - direction) > limit;
-    }
-
-    // A field with the hands below it. 0x808080 is what half-transparent white gives on black.
-    private function drawSpot(dc as Dc, index as Number, left as Number, top as Number, hourAngle as Decimal,
-            minuteAngle as Decimal) as Void {
-        var x = C - left;
-        var y = C - top;
-        dc.setAntiAlias(true);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        drawSolidHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), 0xFFFFFF, 0x808080);
-        drawSolidHand(dc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y),
-            0xFFFFFF, 0x808080);
-        drawField(dc, index, left, top);
-    }
-
-    // left and top are the origin of dc on the screen. Off-screen there may be a hand below, so the value
-    // gets a black edge there.
-    private function drawField(dc as Dc, index as Number, left as Number, top as Number) as Void {
-        var value = _values[index];
-        var icon = ICON_WIDTHS[FIELDS.indexOf(_fields[index])] + 8;
-        var x = SPOTS[index][0] - (dc.getTextWidthInPixels(value, _dataFont) + icon) / 2;
-        var y = SPOTS[index][1];
+    // Left edge of a field in the middle of its place.
+    private function fieldLeft(index as Number, width as Number) as Number {
+        var x = SPOTS[index][0] - width / 2;
         // Five digits at 9 would run into the hour mark.
-        x = (x < 32 ? 32 : x) - left;
-        y -= top;
-        if (left > 0) {
-            drawEdge(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+        return x < 32 ? 32 : x;
+    }
+
+    // The icon and the gap next to it.
+    private function iconWidth(index as Number) as Number {
+        return _bare[index] ? 0 : ICON_WIDTHS[FIELDS.indexOf(_fields[index])] + 8;
+    }
+
+    private function fieldWidth(dc as Dc, index as Number, value as String) as Number {
+        return dc.getTextWidthInPixels(value, _dataFont) + iconWidth(index);
+    }
+
+    // Finds the place of a field or the date (3) for this minute. True if it has changed.
+    private function place(dc as Dc, index as Number, hourAngle as Decimal, minute as Number) as Boolean {
+        var bare = false;
+        var shift = null as Number?;
+        if (index == 3) {
+            shift = freeShift(3, 364, 116, hourAngle, minute);
+        } else {
+            bare = _bare[index];
+            // The heart rate changes within the minute.
+            var pulse = _fields[index] == Complications.COMPLICATION_TYPE_HEART_RATE;
+            for (var i = 0; i < 2 && shift == null; i++) {
+                _bare[index] = i == 1;
+                var width = fieldWidth(dc, index, pulse ? "000" : _values[index]);
+                shift = freeShift(index, fieldLeft(index, width) + width / 2, width, hourAngle, minute);
+            }
+            // No room at all: in the middle and with its icon.
+            _bare[index] = _bare[index] && shift != null;
+            bare = bare != _bare[index];
         }
-        drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
+        var last = shifts[index];
+        shifts[index] = shift == null ? 0 : shift;
+        return bare || last != shifts[index];
+    }
+
+    // The shortest way out of the hands' reach within this minute: sideways at 12 and 6, up or down at 9
+    // and 3. Null if there is no room.
+    private function freeShift(index as Number, x as Number, width as Number, hourAngle as Decimal,
+            minute as Number) as Number? {
+        if (_seeThrough) {
+            return 0;
+        }
+        var upright = index % 2 == 1;
+        var y = index == 3 ? C : SPOTS[index][1];
+        var height = index == 3 ? 42 : 32;
+        // Half the size along the way and across it.
+        var along = (upright ? height : width) / 2 + 1;
+        var across = (upright ? width : height) / 2 + 1;
+        var band = BANDS[index];
+        var from = upright ? band[1] - y + along : band[0] - x + along;
+        var to = upright ? band[1] + band[3] - y - along : band[0] + band[2] - x - along;
+
+        // What each hand blocks: from, to. The minute hand twice, now and a minute later.
+        var blocked = [999, -999, 999, -999] as Array<Numeric>;
+        for (var i = 0; i < 3; i++) {
+            var angle = i == 0 ? hourAngle : (minute + i - 1) * Math.PI / 30;
+            var hand = i == 0 ? HOUR : MINUTE;
+            var tip = -hand[2][1];
+            var shoulder = -hand[1][1];
+            var sin = Math.sin(angle).toFloat();
+            var cos = Math.cos(angle).toFloat();
+            var slot = i == 0 ? 0 : 2;
+            for (var at = tip; at > 20; at -= 6) {
+                // Half the hand's width there and a gap of 5.
+                var reach = 5 + hand[3][0] * (at < shoulder ? at.toFloat() / shoulder
+                    : (tip - at).toFloat() / (tip - shoulder));
+                var handX = C + at * sin - x;
+                var handY = C - at * cos - y;
+                var side = upright ? handX : handY;
+                if (side.abs() < across + reach) {
+                    var middle = upright ? handY : handX;
+                    if (middle - along - reach < blocked[slot]) {
+                        blocked[slot] = middle - along - reach;
+                    }
+                    if (middle + along + reach > blocked[slot + 1]) {
+                        blocked[slot + 1] = middle + along + reach;
+                    }
+                }
+            }
+        }
+
+        var best = 999;
+        for (var i = -1; i < 4; i++) {
+            // Away from the hand: down to the next whole pixel at its start, up at its end.
+            var shift = i < 0 ? 0 : (i % 2 == 0 ? Math.floor(blocked[i]) : Math.ceil(blocked[i])).toNumber();
+            if (shift >= from && shift <= to && shift.abs() < best.abs()
+                    && (shift <= blocked[0] || shift >= blocked[1])
+                    && (shift <= blocked[2] || shift >= blocked[3])) {
+                best = shift;
+            }
+        }
+        return best == 999 ? null : best;
+    }
+
+    private function drawField(dc as Dc, index as Number) as Void {
+        var value = _values[index];
+        var icon = iconWidth(index);
+        var upright = index == 1;
+        var x = fieldLeft(index, fieldWidth(dc, index, value)) + (upright ? 0 : shifts[index]);
+        var y = SPOTS[index][1] + (upright ? shifts[index] : 0);
+        if (icon > 0) {
+            drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
+        }
         var low = _battery < 20 && _fields[index] == Complications.COMPLICATION_TYPE_BATTERY;
         dc.setColor(low ? 0xFF5A5F : WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
-    }
-
-    // Eight black copies around a text, to be drawn before it.
-    private function drawEdge(dc as Dc, x as Number, y as Number, font as FontType, value as String,
-            justify as Number) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        for (var i = 0; i < 8; i++) {
-            var angle = i * Math.PI / 4;
-            text(dc, (x + 4 * Math.cos(angle)).toNumber(), (y + 4 * Math.sin(angle)).toNumber(), font, value,
-                justify);
-        }
     }
 
     // y is the middle of the capitals, which is the middle of Roboto's line.
@@ -565,28 +612,29 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    // See-through, so the data below stays readable: a white frame and a third of white
-    // inside, solid only at the root.
-    private function drawHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        outline(dc, points, 7);
-        dc.setFill(0x80FFFFFF);
-        dc.fillPolygon(points);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        outline(dc, points, 4);
-        dc.setFill(0xFFFEFEFE);
-        dc.fillPolygon(root);
+    // setFill() overrides setColor() for all later fills, so it is used only with see-through hands.
+    private function fillColor(dc as Dc, color as Number) as Void {
+        if (_seeThrough) {
+            dc.setFill(0xFF000000 | color);
+        } else {
+            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        }
     }
 
-    // The same hand for always-on and the date window. Without setFill(), which would spoil the text drawn after it.
-    private function drawSolidHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
+    // A black edge, a blade in a light frame and a solid root. A see-through blade has 20 % of the frame's color.
+    private function drawHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
             fill as Number) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
-        dc.setColor(fill, Graphics.COLOR_TRANSPARENT);
+        if (_seeThrough) {
+            dc.setFill(0x33000000 | frame);
+        } else {
+            dc.setColor(fill, Graphics.COLOR_TRANSPARENT);
+        }
         dc.fillPolygon(points);
         dc.setColor(frame, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 4);
+        fillColor(dc, frame);
         dc.fillPolygon(root);
     }
 

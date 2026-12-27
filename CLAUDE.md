@@ -10,7 +10,7 @@ Simulator numbers (`docs/simulator.png` shows the four looks):
 
 - Memory: 22.5 of 123.8 kB on the face, a few kB more with the field menu open.
 - Profiler: `onUpdate` 67 ms on average over 19 redraws (74 ms with the former gradient), most of it text; `load()` 0.2 ms per wake-up. Simulator time, not watch time.
-- Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). At 00:00 about 9.8 % of the round screen is lit.
+- Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). Dimmed and made smaller after that run: at 10:08 it lights 7.6 % of the round screen instead of 9.1 %, with 38 % less light (computed from screenshots).
 
 ## Next: on the watch (Tristan)
 
@@ -26,6 +26,7 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - Four configurable fields, only native SDK data. Battery and steps stay fixed because their arcs need a maximum.
 - No gradient: black background. Depth comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
+- Filled digits in always-on. Outlined digits would save another 28 to 36 % of the light but fade at a glance.
 - English only, no localization: menu, field names and date (`NAMES`, `DAYS`, `MONTHS`).
 - Every field has an icon, no text labels.
 

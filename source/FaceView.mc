@@ -85,7 +85,7 @@ class FaceView extends WatchUi.WatchFace {
         _timeFont = font("RobotoCondensedBold", 184);
         _dateFont = font("RobotoCondensedBold", 67);
         _dataFont = font("RobotoCondensedBold", 42);
-        _aodTimeFont = font("RobotoCondensedRegular", 164);
+        _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
     }
 
@@ -96,7 +96,7 @@ class FaceView extends WatchUi.WatchFace {
         _accent = ACCENTS[setting(ACCENT)];
         _accentEdge = mix(_accent, 0x000000, 55);
         _accentShadow = mix(_accent, 0x000000, 82);
-        _accentDim = mix(_accent, 0x6A7075, 45);
+        _accentDim = mix(_accent, 0x000000, 30);
         load();
     }
 
@@ -189,7 +189,7 @@ class FaceView extends WatchUi.WatchFace {
             // Burn-in protection: a loop of 16 places within 4 px of the center, one step a minute.
             var x = (today.min % 16 - 8).abs() - 4;
             var y = ((today.min + 4) % 16 - 8).abs() - 4;
-            dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(0x9C9C9C, Graphics.COLOR_TRANSPARENT);
             text(dc, C + x, 118 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
             text(dc, C + x, 250 + y, _aodTimeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
             text(dc, 209 + x, 250 + y, _aodTimeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);

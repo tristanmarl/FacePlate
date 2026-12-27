@@ -1,17 +1,26 @@
 import Toybox.Application;
 import Toybox.Complications;
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
+// In the order of COLORS. Amp yellow is the Forerunner 970's band, orange the fenix 9's.
+const ACCENTS = [
+    0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF6A1F, 0xFFB020, 0xFFE04A, 0xE8F53C, 0xA6E22E, 0x4CD964, 0xB4C0CC
+] as Array<Number>;
+const COLORS = [
+    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Amp yellow", "Lime", "Green", "Silver"
+] as Array<String>;
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
-// 5 the digits in always-on (0 filled, 1 outlined), 6 the top arc, 7 the bottom arc.
+// 5 the digits in always-on (0 filled, 1 outlined), 6 the top arc, 7 the bottom arc, 8 the icons
+// (0 neutral, 1 colored). The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 4;
 const ALWAYS_ON = 5;
 const TOP_ARC = 6;
 const BOTTOM_ARC = 7;
+const ICONS = 8;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
@@ -20,7 +29,8 @@ const DEFAULTS = [
     0,
     0,
     Complications.COMPLICATION_TYPE_BODY_BATTERY,
-    Complications.COMPLICATION_TYPE_STEPS
+    Complications.COMPLICATION_TYPE_STEPS,
+    0
 ] as Array<Number>;
 
 // Everything a field can show: outside, body, activity, the rest. Only types whose value reads
@@ -28,46 +38,77 @@ const DEFAULTS = [
 const FIELDS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
-    Complications.COMPLICATION_TYPE_ALTITUDE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
-    Complications.COMPLICATION_TYPE_BODY_BATTERY,
-    Complications.COMPLICATION_TYPE_STRESS,
-    Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
-    Complications.COMPLICATION_TYPE_PULSE_OX,
-    Complications.COMPLICATION_TYPE_VO2MAX_RUN,
     Complications.COMPLICATION_TYPE_STEPS,
     Complications.COMPLICATION_TYPE_CALORIES,
+    Complications.COMPLICATION_TYPE_BODY_BATTERY,
+    Complications.COMPLICATION_TYPE_STRESS,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
+    Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
     Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
-    Complications.COMPLICATION_TYPE_BATTERY
+    Complications.COMPLICATION_TYPE_ALTITUDE,
+    Complications.COMPLICATION_TYPE_VO2MAX_RUN,
+    Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
+    Complications.COMPLICATION_TYPE_PULSE_OX
 ] as Array<Number>;
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Sunrise / sunset", "Altitude", "Heart rate", "Body Battery", "Stress",
-    "Respiration", "Pulse Ox", "VO2 max", "Steps", "Calories", "Intensity minutes",
-    "Floors climbed", "Notifications", "Next event", "Battery"
+    "Weather", "Sunrise / sunset", "Heart rate", "Steps", "Calories", "Body Battery", "Stress",
+    "Intensity minutes", "Floors climbed", "Battery", "Notifications", "Next event", "Altitude",
+    "VO2 max", "Respiration", "Pulse Ox"
 ] as Array<String>;
 
 // Everything an arc can show: values up to 100, up to a goal, and the day from sunrise to sunset.
 const ARCS = [
-    Complications.COMPLICATION_TYPE_BODY_BATTERY,
-    Complications.COMPLICATION_TYPE_BATTERY,
-    Complications.COMPLICATION_TYPE_STRESS,
     Complications.COMPLICATION_TYPE_STEPS,
-    Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
+    Complications.COMPLICATION_TYPE_BODY_BATTERY,
+    Complications.COMPLICATION_TYPE_STRESS,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
+    Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
+    Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_SUNRISE
 ] as Array<Number>;
 
 const ARC_NAMES = [
-    "Body Battery", "Battery", "Stress", "Steps", "Floors climbed", "Intensity minutes",
-    "Daylight"
+    "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery", "Daylight"
 ] as Array<String>;
 
+// What a setting offers. The fields and the arcs store a complication type, the others the position in the list.
+function choiceNames(index as Number) as Array<String> {
+    if (index == ACCENT) {
+        return COLORS;
+    }
+    if (index == ALWAYS_ON) {
+        return ["Filled", "Outlined"] as Array<String>;
+    }
+    if (index == ICONS) {
+        return ["Neutral", "Colored"] as Array<String>;
+    }
+    return index < ACCENT ? NAMES : ARC_NAMES;
+}
+
+function choiceTypes(index as Number) as Array<Number>? {
+    return index < ACCENT ? FIELDS : (index == TOP_ARC || index == BOTTOM_ARC ? ARCS : null);
+}
+
+// The current choice, for the menu.
+function choiceName(index as Number) as String {
+    var types = choiceTypes(index);
+    var value = setting(index);
+    return choiceNames(index)[types == null ? value : types.indexOf(value)];
+}
+
+// A look being tried out in the preview, not stored yet.
+var triedIndex as Number = -1;
+var triedValue as Number = 0;
+
 function setting(index as Number) as Number {
+    if (index == triedIndex) {
+        return triedValue;
+    }
     var value = Application.Storage.getValue(index) as Number?;
     return value == null ? DEFAULTS[index] : value;
 }
@@ -91,17 +132,19 @@ class FacePlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top left", "Top right", "Bottom left", "Bottom right", "Accent", "Always-on",
-            "Top arc", "Bottom arc"];
+        // Looks first, then the face from top to bottom.
+        var names = ["Color", "Icons", "Top arc", "Top left", "Top right", "Bottom left", "Bottom right",
+            "Bottom arc", "Always-on"];
+        var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, ALWAYS_ON];
         var menu = new WatchUi.Menu2({:title => "FacePlate"});
         for (var i = 0; i < names.size(); i++) {
-            menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
+            menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
         }
         return [menu, new SettingsDelegate()];
     }
 }
 
-// Press and hold on a field or an arc opens Garmin's app for it.
+// Press and hold on a field, an arc or the date opens Garmin's app for it.
 class FaceDelegate extends WatchUi.WatchFaceDelegate {
     function initialize() {
         WatchFaceDelegate.initialize();
@@ -116,8 +159,10 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
             index = BOTTOM_ARC;
         } else if (y >= 302) {
             index = (y < 345 ? 0 : 2) + (point[0] < 227 ? 0 : 1);
-        } else if (y > 85) {
+        } else if (y > 158) {
             return false;
+        } else if (y > 85) {
+            return open(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number);
         }
         var type = setting(index);
         // A low battery takes the place of the top arc's label.
@@ -125,6 +170,10 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
                 && setting(BOTTOM_ARC) != Complications.COMPLICATION_TYPE_BATTERY) {
             type = Complications.COMPLICATION_TYPE_BATTERY as Number;
         }
+        return open(type);
+    }
+
+    private function open(type as Number) as Boolean {
         try {
             Complications.exitTo(new Complications.Id(type as Complications.Type));
         } catch (e instanceof Lang.Exception) {
@@ -142,36 +191,117 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
+        var types = choiceTypes(index);
+        if (types == null) {
+            // A look: tried out on the face itself.
+            var view = new PreviewView(index);
+            WatchUi.pushView(view, new PreviewDelegate(view, item), WatchUi.SLIDE_LEFT);
+            return;
+        }
+        var names = choiceNames(index);
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        if (index == ACCENT || index == ALWAYS_ON) {
-            var names = index == ACCENT
-                ? ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"]
-                : ["Filled", "Outlined"];
-            for (var i = 0; i < names.size(); i++) {
-                menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
-            }
-        } else {
-            var types = index < ACCENT ? FIELDS : ARCS;
-            var names = index < ACCENT ? NAMES : ARC_NAMES;
-            for (var i = 0; i < types.size(); i++) {
-                menu.addItem(new WatchUi.MenuItem(names[i], null, types[i], null));
-            }
+        for (var i = 0; i < names.size(); i++) {
+            menu.addItem(new WatchUi.MenuItem(names[i], null, types[i], null));
         }
         menu.setFocus(menu.findItemById(setting(index)));
-        WatchUi.pushView(menu, new ChoiceDelegate(index), WatchUi.SLIDE_LEFT);
+        WatchUi.pushView(menu, new ChoiceDelegate(item), WatchUi.SLIDE_LEFT);
     }
 }
 
-class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
-    private var _index as Number;
+// Stores the choice, shows it in the menu before and goes back there.
+function choose(item as MenuItem, value as Number) as Void {
+    var index = item.getId() as Number;
+    Application.Storage.setValue(index, value);
+    item.setSubLabel(choiceName(index));
+    WatchUi.popView(WatchUi.SLIDE_RIGHT);
+}
 
-    function initialize(index as Number) {
+class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
+    // The setting in the menu before.
+    private var _setting as MenuItem;
+
+    function initialize(setting as MenuItem) {
         Menu2InputDelegate.initialize();
-        _index = index;
+        _setting = setting;
     }
 
     function onSelect(item as MenuItem) as Void {
-        Application.Storage.setValue(_index, item.getId() as Number);
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        choose(_setting, item.getId() as Number);
+    }
+}
+
+// The face with the look that is being tried out and its name. A watch face cannot be pushed itself,
+// so a plain view draws it.
+class PreviewView extends WatchUi.View {
+    private var _face as FaceView;
+
+    function initialize(index as Number) {
+        View.initialize();
+        _face = new FaceView();
+        triedValue = setting(index);
+        triedIndex = index;
+    }
+
+    function onShow() as Void {
+        _face.onShow();
+        if (triedIndex == ALWAYS_ON) {
+            _face.onEnterSleep();
+        }
+    }
+
+    function onHide() as Void {
+        triedIndex = -1;
+    }
+
+    function onUpdate(dc as Dc) as Void {
+        _face.onUpdate(dc);
+        // At the bottom, so that the icons stay visible.
+        dc.setPenWidth(40);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(141, 411, 313, 411);
+        dc.setPenWidth(2);
+        dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(133, 389, 188, 44, 22);
+        dc.setPenWidth(3);
+        dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(147, 415, 154, 407);
+        dc.drawLine(154, 407, 161, 415);
+        dc.drawLine(293, 407, 300, 415);
+        dc.drawLine(300, 415, 307, 407);
+        dc.drawText(227, 411, Graphics.FONT_XTINY, choiceName(triedIndex),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+}
+
+// Up and down or a swipe tries the next one, START or a tap keeps it, BACK leaves everything as it was.
+class PreviewDelegate extends WatchUi.BehaviorDelegate {
+    private var _view as PreviewView;
+    private var _setting as MenuItem;
+
+    function initialize(view as PreviewView, setting as MenuItem) {
+        BehaviorDelegate.initialize();
+        _view = view;
+        _setting = setting;
+    }
+
+    function onNextPage() as Boolean {
+        return move(1);
+    }
+
+    function onPreviousPage() as Boolean {
+        return move(-1);
+    }
+
+    function onSelect() as Boolean {
+        choose(_setting, triedValue);
+        return true;
+    }
+
+    private function move(step as Number) as Boolean {
+        var count = choiceNames(triedIndex).size();
+        triedValue = (triedValue + step + count) % count;
+        _view.onShow();
+        WatchUi.requestUpdate();
+        return true;
     }
 }

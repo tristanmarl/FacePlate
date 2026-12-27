@@ -8,9 +8,9 @@ Version 0.1.0 builds strict without errors or warnings and was checked in the fr
 
 Simulator numbers (`docs/simulator.png` shows the four looks):
 
-- Memory: about 32 of 123.8 kB on the face, a few kB more with the field menu open.
+- Memory: about 32 of 123.8 kB on the face, about 50 with the settings preview open.
 - A redraw takes about 28 ms (26 ms before the segments and the gradient), 128 ms when an arc has changed. Simulator time without the profiler, not watch time.
-- Light awake: 11.0 % of full white with the gradient, 10.6 % without, 11.4 % with the former colored icons.
+- Light awake: 11.0 % of full white with the gradient, 10.6 % without, 11.4 % before with colored icons and full arcs.
 - Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). Dimmed and made smaller after that run: at 10:08 it lights 7.6 % of the round screen instead of 9.1 %, with 38 % less light (computed from screenshots).
 
 ## Next: on the watch (Tristan)
@@ -28,7 +28,8 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - The time is centered on the screen in both modes, as a whole and not on the colon. Seconds only awake.
 - The battery is not fixed any more: below 20 % its icon and value replace the label of the top arc, unless the bottom arc shows the battery.
 - Each arc has an icon and its exact value (`drawArcLabel`), Tristan wants the numbers at a glance.
-- One accent for the minutes, the day and both arcs; icons are gray (`ICON`). Red only for a battery below 20 %. The arcs are segments. Tristan chose this over colored icons.
+- One accent for the minutes, the day and both arcs. Icons are neutral (`ICON`, default) or colored, a setting: Tristan missed the colors for weather and sunset. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. The arcs are segments.
+- Eleven accents. Amp yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values).
 - A subtle gradient above and below the black plate, as long as it stays cheap. Depth also comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
 - Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.
@@ -38,8 +39,12 @@ Icons readable at a glance, fields without a subscription stay current, press an
 ## How it works
 
 - `onShow` reads the settings, `load()` reads all data once per wake-up (`onShow`, `onExitSleep`). Only the heart rate is read on every redraw. No complication subscription, so nothing wakes the code while asleep.
-- `setting(index)`: 0 to 3 are the fields (a complication type), 4 is the accent (index in `ACCENTS`), 5 the always-on digits (0 filled, 1 outlined), 6 and 7 the top and bottom arc (a complication type from `ARCS`). `arcValue()` returns percent; `COMPLICATION_TYPE_SUNRISE` as an arc means daylight, empty at night.
-- `FaceDelegate.onPress` maps the touch point to the top arc (y up to 85), a field (y 302 to 385, split at 345 and x 227) or the bottom arc (below) and calls `Complications.exitTo`. While a low battery replaces the top label, the top arc opens the battery. The rows follow the positions in `onUpdate`; change both together. All six positions were checked in the simulator by calling `onPress` with test points; date and time do nothing.
+- `setting(index)`: 0 to 3 are the fields (a complication type), 4 is the accent (index in `ACCENTS`), 5 the always-on digits (0 filled, 1 outlined), 6 and 7 the top and bottom arc (a complication type from `ARCS`), 8 the icons (0 neutral, 1 colored). `arcValue()` returns percent; `COMPLICATION_TYPE_SUNRISE` as an arc means daylight, empty at night.
+- `FaceDelegate.onPress` maps the touch point to the top arc (y up to 85), the date (y 86 to 158, calendar), a field (y 302 to 385, split at 345 and x 227) or the bottom arc (below) and calls `Complications.exitTo`. While a low battery replaces the top label, the top arc opens the battery. The rows follow the positions in `onUpdate`; change both together. All positions were checked in the simulator by calling `onPress` with test points; the time does nothing.
+- Values from 10000 are short in the fields, 12840 is 12.8k, rounded down (`shorten()`): five digits touch the next icon. The arc label shows the exact steps.
+- The menu shows the current choice below each setting (`choiceName()`).
+- A look (no complication types in `choiceTypes()`) is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. START or a tap stores it, BACK does not. Data is chosen from a list.
+- The menu order is in `getSettingsView()`: looks first, then the data as on the face, rarely used things last. The setting numbers are stored on the watch, never renumber them; new ones go to the end. The same holds for `ACCENTS`. Both apps use the same order and names.
 - Units: Garmin's complications deliver metric values, `fieldValue()` converts temperature and altitude to the watch's units. `hourText()` follows the 12/24 hour setting, without AM/PM.
 - `_asleep` selects the always-on drawing: date and time, shifted one step a minute through 16 places within 4 px.
 - Scalable fonts on the fr965: `RobotoCondensedBold`, `RobotoCondensedRegular`, `RobotoRegular`, `RobotoItalic`. There is no lighter weight, which is why always-on uses smaller text.

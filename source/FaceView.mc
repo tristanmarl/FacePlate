@@ -61,7 +61,7 @@ class FaceView extends WatchUi.WatchFace {
         [2, -18, -2, -9], [-2, -9, 5, -5], [5, -5, 3, 1], [-2, -9, -6, -3], [-6, -3, -13, -4],
         [2, -18, -7, -16], [-7, -16, -10, -11], [2, -17, 7, -12], [7, -12, 12, -14]
     ] as Array<Array<Number> >;
-    private const ARROW_BACK = [[4, -14], [16, -14], [10, -6]] as Array<Point2D>;
+    private const ARROW_BACK = [[-15, -14], [-4, -14], [-10, -6]] as Array<Point2D>;
 
     private const SHOE = [
         [-16, -19], [-12, -17], [-8, -21], [-6, -21], [2, -14], [13, -10], [16, -6], [-16, -6]
@@ -493,9 +493,12 @@ class FaceView extends WatchUi.WatchFace {
                 break;
             case Complications.COMPLICATION_TYPE_RECOVERY_TIME:
                 tint(dc, 0xA8E34B, ICON);
-                dc.setPenWidth(4);
-                dc.drawArc(x, y - 12, 10, Graphics.ARC_COUNTER_CLOCKWISE, 60, 20);
+                // A clock running backwards: the time that is left.
+                dc.setPenWidth(3);
+                dc.drawArc(x + 2, y - 13, 12, Graphics.ARC_CLOCKWISE, 130, 180);
                 polygon(dc, x, y, ARROW_BACK);
+                dc.drawLine(x + 2, y - 20, x + 2, y - 12);
+                dc.drawLine(x + 2, y - 12, x + 8, y - 10);
                 break;
             case Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE:
                 tint(dc, 0xA8E34B, ICON);

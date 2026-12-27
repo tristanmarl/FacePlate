@@ -14,7 +14,7 @@ Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, B
 
 MADE FOR THE WRIST
 - Seconds while the watch is awake
-- Eleven accent colors, with a live preview
+- Sixteen accent colors, with a live preview
 - Icons: neutral or colored
 - Always-on display with time and date, digits filled or outlined
 - Press and hold on a field, an arc or the date opens the matching Garmin app

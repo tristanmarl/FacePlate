@@ -8,7 +8,7 @@ Version 0.1.0 builds strict without errors or warnings and was checked in the fr
 
 Simulator numbers (`docs/simulator.png` shows the four looks):
 
-- Memory: about 36 of 123.8 kB on the face, more with the settings preview open (50 when the face took 32).
+- Memory: about 36 of 123.8 kB on the face, about 53 with the settings preview open.
 - A redraw takes about 28 ms (26 ms before the segments and the gradient), 128 ms when an arc has changed. Simulator time without the profiler, not watch time.
 - Light awake: 11.0 % of full white with the gradient, 10.6 % without, 11.4 % before with colored icons and full arcs.
 - Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). Dimmed and made smaller after that run: at 10:08 it lights 7.6 % of the round screen instead of 9.1 %, with 38 % less light (computed from screenshots).
@@ -29,7 +29,7 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - The battery is not fixed any more: below 20 % the top arc shows it in red with icon and value (`topArc()`), unless the bottom arc or a field shows it already. Always-on then has a small dim red battery below the time.
 - Each arc has an icon and its exact value (`drawArcLabel`), Tristan wants the numbers at a glance.
 - One accent for the minutes, the day and both arcs. Icons are neutral (`ICON`, default) or colored, a setting: Tristan missed the colors for weather and sunset. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. The arcs are segments.
-- Eleven accents. Neon yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values).
+- Sixteen accents. Lume green is measured from a photo of a glowing dial that Tristan sent, lume blue and orange are just as pale. Alpine green and olive follow the stone Alpengrün by Strasser and its veins, lighter and more colorful, because the real tone looks gray on black: every accent has a contrast of at least 7 on black. Red is kept for the low battery. Neon yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values).
 - A subtle gradient above and below the black plate, as long as it stays cheap. Depth also comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
 - Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.

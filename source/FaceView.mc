@@ -82,6 +82,8 @@ class FaceView extends WatchUi.WatchFace {
     // Null if there is no graphics memory, then it is drawn every time.
     private var _face as BufferedBitmap? = null;
     private var _faceDay as Number = 0;
+    // The date window while a hand is over it.
+    private var _window as BufferedBitmap? = null;
 
     // 0 sweeping, 1 ticking, 2 off.
     private var _secondHand as Number = 0;
@@ -122,6 +124,7 @@ class FaceView extends WatchUi.WatchFace {
         }
         try {
             _face = Graphics.createBufferedBitmap({:width => 454, :height => 454}).get() as BufferedBitmap;
+            _window = Graphics.createBufferedBitmap({:width => 116, :height => 42}).get() as BufferedBitmap;
         } catch (e instanceof Lang.Exception) {
             _face = null;
         }
@@ -238,7 +241,7 @@ class FaceView extends WatchUi.WatchFace {
 
     function onUpdate(dc as Dc) as Void {
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        var minuteAngle = today.min * Math.PI / 30;
+        var minuteAngle = (today.min * 60 + today.sec) * Math.PI / 1800;
         var hourAngle = (today.hour % 12 * 60 + today.min) * Math.PI / 360;
 
         var day = DAYS[today.day_of_week as Number - 1] + " ";
@@ -262,10 +265,21 @@ class FaceView extends WatchUi.WatchFace {
             text(dc, x, y + 176, _aodFont, "6", Graphics.TEXT_JUSTIFY_CENTER);
             text(dc, x - 176, y, _aodFont, "9", Graphics.TEXT_JUSTIFY_CENTER);
             dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
-            text(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
-            outline(dc, turn(HOUR, hourAngle, x, y), 3);
-            outline(dc, turn(MINUTE, minuteAngle, x, y), 3);
+            var hour = turn(HOUR, hourAngle, x, y);
+            var minute = turn(MINUTE, minuteAngle, x, y);
+            outline(dc, hour, 5);
+            outline(dc, minute, 5);
             dc.fillCircle(x, y, 6);
+            // Behind the date the hands are dark.
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.setClip(x + 78, y - 19, 120, 38);
+            dc.clear();
+            dc.setColor(0x484848, Graphics.COLOR_TRANSPARENT);
+            outline(dc, hour, 5);
+            outline(dc, minute, 5);
+            dc.clearClip();
+            dc.setColor(0xB4B4B4, Graphics.COLOR_TRANSPARENT);
+            text(dc, x + 138, y, _aodDateFont, day + number, Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
 
@@ -291,6 +305,21 @@ class FaceView extends WatchUi.WatchFace {
 
         drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C));
         drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C));
+
+        // Hands near 3 pass behind the date as a gray shadow. Off-screen, so setFill() cannot reach the text.
+        var window = _window;
+        if (window != null && ((today.min - 15).abs() < 5 || (today.hour % 12 * 60 + today.min - 180).abs() < 50)) {
+            var windowDc = window.getDc();
+            windowDc.setAntiAlias(true);
+            windowDc.setColor(WHITE, WHITE);
+            windowDc.clear();
+            windowDc.setColor(0xC4CBD2, Graphics.COLOR_TRANSPARENT);
+            windowDc.fillPolygon(turn(HOUR, hourAngle, C - 306, C - 206));
+            windowDc.fillPolygon(turn(MINUTE, minuteAngle, C - 306, C - 206));
+            drawDate(windowDc, 58, C - 206, day, number);
+            dc.drawBitmap(306, 206, window);
+        }
+
         // After the hands' setFill() fills ignore setColor(). 0xFFFFFFFF would be COLOR_TRANSPARENT.
         dc.setFill(0xFFFEFEFE);
         dc.fillCircle(C, C, 14);
@@ -361,19 +390,23 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(306, 206, 116, 42, 4);
-        var left = 364 - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
-        dc.setColor(0x121518, Graphics.COLOR_TRANSPARENT);
-        text(dc, left, C, _dateFont, day, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.setColor(0xC02A2A, Graphics.COLOR_TRANSPARENT);
-        text(dc, left + dc.getTextWidthInPixels(day, _dateFont), C, _dateFont, number,
-            Graphics.TEXT_JUSTIFY_LEFT);
+        dc.fillRectangle(306, 206, 116, 42);
+        drawDate(dc, 364, C, day, number);
 
         for (var i = 0; i < 3; i++) {
             if (_fields[i] != Complications.COMPLICATION_TYPE_HEART_RATE) {
                 drawField(dc, i, _values[i]);
             }
         }
+    }
+
+    private function drawDate(dc as Dc, x as Number, y as Number, day as String, number as String) as Void {
+        var left = x - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
+        dc.setColor(0x121518, Graphics.COLOR_TRANSPARENT);
+        text(dc, left, y, _dateFont, day, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.setColor(0xC02A2A, Graphics.COLOR_TRANSPARENT);
+        text(dc, left + dc.getTextWidthInPixels(day, _dateFont), y, _dateFont, number,
+            Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function drawField(dc as Dc, index as Number, value as String) as Void {

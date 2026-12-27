@@ -24,7 +24,7 @@ const ICONS = 7;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
-    Complications.COMPLICATION_TYPE_CALORIES,
+    Complications.COMPLICATION_TYPE_STEPS,
     0,
     0,
     Complications.COMPLICATION_TYPE_STEPS,
@@ -285,7 +285,8 @@ class PreviewView extends WatchUi.View {
     }
 }
 
-// Up and down or a swipe tries the next one, START or a tap keeps it, BACK leaves everything as it was.
+// Up and down, a swipe or the arrows try the next one, START or a tap elsewhere keeps it,
+// BACK leaves everything as it was.
 class PreviewDelegate extends WatchUi.BehaviorDelegate {
     private var _view as PreviewView;
     private var _setting as MenuItem;
@@ -304,7 +305,20 @@ class PreviewDelegate extends WatchUi.BehaviorDelegate {
         return move(-1);
     }
 
-    function onSelect() as Boolean {
+    // Not onSelect(), that does not tell where a tap was: the arrows beside the name work as buttons.
+    function onTap(clickEvent as ClickEvent) as Boolean {
+        var point = clickEvent.getCoordinates();
+        if (point[1] > 360 && (point[0] - 227).abs() > 40) {
+            return move(point[0] < 227 ? -1 : 1);
+        }
+        return keep();
+    }
+
+    function onKey(keyEvent as KeyEvent) as Boolean {
+        return keyEvent.getKey() == WatchUi.KEY_ENTER && keep();
+    }
+
+    private function keep() as Boolean {
         choose(_setting, triedValue);
         return true;
     }

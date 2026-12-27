@@ -325,11 +325,11 @@ class FaceView extends WatchUi.WatchFace {
             // Burn-in protection: a loop of 16 places within 4 px of the center, one step a minute.
             var x = C + (today.min % 16 - 8).abs() - 4;
             var y = C + ((today.min + 4) % 16 - 8).abs() - 4;
-            dc.setColor(0x70767C, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(4);
             for (var i = 0; i < 60; i += 5) {
                 var mark = _marks[i];
-                // 12 is longer, to see which way is up.
+                // 12 is longer, to see which way is up, and red with a low battery.
+                dc.setColor(i == 0 && _battery < 20 ? 0xB23F42 : 0x70767C, Graphics.COLOR_TRANSPARENT);
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
             }
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);

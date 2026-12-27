@@ -167,13 +167,14 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     function onPress(clickEvent as ClickEvent) as Boolean {
         var point = clickEvent.getCoordinates();
         var y = point[1];
-        // The rows follow the positions in FaceView.onUpdate(): top arc, date and time, fields, bottom arc.
+        // The rows follow the positions in FaceView.onUpdate(): top arc, date, fields, bottom arc. The date and the
+        // upper fields reach into the time, which has no app: their own rows are too low for a finger.
         var index = TOP_ARC;
-        if (y > 385) {
+        if (y > 395) {
             index = BOTTOM_ARC;
-        } else if (y >= 302) {
+        } else if (y >= 230) {
             index = (y < 345 ? 0 : 2) + (point[0] < 227 ? 0 : 1);
-        } else if (y > 158) {
+        } else if (y > 190) {
             return false;
         } else if (y > 85) {
             return open(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number);

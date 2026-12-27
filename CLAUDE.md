@@ -4,17 +4,17 @@ FacePlate is a Monkey C Connect IQ watch face for one device, the Forerunner 965
 
 ## State
 
-Version 0.1.0 has **never been compiled**. It was written against the API docs without the SDK; only the syntax was checked, and the drawing code was run in a JavaScript stand-in for `Dc`. `docs/target.png` is that output and the look to match: active, always-on, other fields, night with low battery.
+Version 0.1.0 builds strict without errors or warnings and was checked in the fr965 simulator on 2026-12-27 (settings, all 14 fields, always-on). The looks match `docs/target.png` except where Tristan changed it later: English date, icons instead of short names, black instead of the shaded surfaces. **Nothing has been checked on a watch yet.**
 
-## First tasks, in this order
+Simulator numbers (`docs/simulator.png` shows the four looks):
 
-1. Build strict and fix every error and warning. If the key is missing, create it as in `README.md`; never overwrite an existing one.
-2. Run in the simulator and compare with `docs/target.png`. Most likely to be off: glyph size of the scalable fonts (`:size` in `FaceView.initialize`) and with it the fit on the plate (y 128 to 272).
-3. Check the settings: Customize > field or accent > choice is stored, applied on return, and the current choice has the focus.
-4. Try all 14 entries of `FIELDS`: value, long name in the menu, short name next to the value (meant to be up to five characters; must not overlap the neighbor field).
-5. Always-on: burn-in heat map over 24 h without a warning; at most 10 % of the pixels lit (00:00 is the worst case, about 9 % in the stand-in).
-6. Record memory use and profiler numbers in this file.
-7. On the watch (Tristan): German day and month names, fields without a subscription stay current, two full days of battery use.
+- Memory: 22.5 of 123.8 kB on the face, a few kB more with the field menu open.
+- Profiler: `onUpdate` 67 ms on average over 19 redraws (74 ms with the former gradient), most of it text; `load()` 0.2 ms per wake-up. Simulator time, not watch time.
+- Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). At 00:00 about 9.8 % of the round screen is lit.
+
+## Next: on the watch (Tristan)
+
+Icons readable at a glance, fields without a subscription stay current, press and hold opens an app for every field type in use, the battery and the steps, two full days of battery use.
 
 ## Decisions by Tristan, do not reopen
 
@@ -24,18 +24,26 @@ Version 0.1.0 has **never been compiled**. It was written against the API docs w
 - Draw in code. No images except the launcher icon, no bundled fonts, no network, no background service, no timers.
 - Settings on the watch only. No `settings.xml`, nothing on the phone.
 - Four configurable fields, only native SDK data. Battery and steps stay fixed because their arcs need a maximum.
-- Depth comes from the raised plate and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
+- No gradient: black background. Depth comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
+- English only, no localization: menu, field names and date (`NAMES`, `DAYS`, `MONTHS`).
+- Every field has an icon, no text labels.
 
 ## How it works
 
-- `onShow` reads the settings and field names, `load()` reads all data once per wake-up (`onShow`, `onExitSleep`). Only the heart rate is read on every redraw. No complication subscription, so nothing wakes the code while asleep.
+- `onShow` reads the settings, `load()` reads all data once per wake-up (`onShow`, `onExitSleep`). Only the heart rate is read on every redraw. No complication subscription, so nothing wakes the code while asleep.
 - `setting(index)`: 0 to 3 are the fields (a complication type), 4 is the accent (index in `ACCENTS`).
+- `FaceDelegate.onPress` maps the touch point to the battery (y up to 72), a field (y 272 to 362, split at 317 and x 227) or the steps (below) and calls `Complications.exitTo`. The rows follow the positions in `onUpdate`; change both together. All six positions were checked in the simulator; date and time do nothing.
+- Units: Garmin's complications deliver metric values, `fieldValue()` converts temperature and altitude to the watch's units. `hourText()` follows the 12/24 hour setting, without AM/PM.
 - `_asleep` selects the always-on drawing: four texts, shifted one step a minute through 16 places within 4 px.
 - Scalable fonts on the fr965: `RobotoCondensedBold`, `RobotoCondensedRegular`, `RobotoRegular`, `RobotoItalic`. There is no lighter weight, which is why always-on uses smaller text.
 
 ## Known facts
 
+- `:size` of `getVectorFont` is the line height, not the em size: 1.172 times the em size for Roboto.
+- Garmin's labels follow the watch language and `getIcon()` is null for native complications, hence `NAMES` (same order as `FIELDS`) and the drawn icons.
+- Burn-in rule on the fr965: always-on must stay below 10 % luminance (File > View Screen Heat Map).
+- Never run two `monkeyc` at once: they crash or swap their outputs. Restart the simulator before loading another build, a stale one keeps showing the old one.
 - `WatchFaceConfig` (Garmin's own watch face editor) does not support the fr965.
 - `drawArc` draws a full circle when both angles are equal; `drawArc` in `FaceView` skips empty parts.
 - The simulator reports intensity minutes for the day, the watch for the week.

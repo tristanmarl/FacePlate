@@ -33,6 +33,13 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_ALTITUDE
 ] as Array<Number>;
 
+// Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
+const NAMES = [
+    "Weather", "Sunrise / sunset", "Heart rate", "Calories", "Body Battery", "Stress",
+    "Intensity minutes", "Floors climbed", "Notifications", "Next event", "VO2 max",
+    "Respiration", "Pulse Ox", "Altitude"
+] as Array<String>;
+
 function setting(index as Number) as Number {
     var value = Application.Storage.getValue(index) as Number?;
     return value == null ? DEFAULTS[index] : value;
@@ -52,7 +59,7 @@ class FacePlateApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new FaceView()];
+        return [new FaceView(), new FaceDelegate()];
     }
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
@@ -63,6 +70,34 @@ class FacePlateApp extends Application.AppBase {
             menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
         }
         return [menu, new SettingsDelegate()];
+    }
+}
+
+// Press and hold on a field, the battery or the steps opens Garmin's app for it.
+class FaceDelegate extends WatchUi.WatchFaceDelegate {
+    function initialize() {
+        WatchFaceDelegate.initialize();
+    }
+
+    function onPress(clickEvent as ClickEvent) as Boolean {
+        var point = clickEvent.getCoordinates();
+        var y = point[1];
+        // The rows follow the positions in FaceView.onUpdate(): battery, date and time, fields, steps.
+        var type = Complications.COMPLICATION_TYPE_BATTERY as Number;
+        if (y > 362) {
+            type = Complications.COMPLICATION_TYPE_STEPS as Number;
+        } else if (y >= 272) {
+            type = setting((y < 317 ? 0 : 2) + (point[0] < 227 ? 0 : 1));
+        } else if (y > 72) {
+            return false;
+        }
+        try {
+            Complications.exitTo(new Complications.Id(type as Complications.Type));
+        } catch (e instanceof Lang.Exception) {
+            // Not every type has an app.
+            return false;
+        }
+        return true;
     }
 }
 
@@ -81,11 +116,7 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
             }
         } else {
             for (var i = 0; i < FIELDS.size(); i++) {
-                var complication = complicationOf(FIELDS[i]);
-                var label = complication == null ? null : complication.longLabel;
-                if (label != null) {
-                    menu.addItem(new WatchUi.MenuItem(label, null, FIELDS[i], null));
-                }
+                menu.addItem(new WatchUi.MenuItem(NAMES[i], null, FIELDS[i], null));
             }
         }
         menu.setFocus(menu.findItemById(setting(index)));

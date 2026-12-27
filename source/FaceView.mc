@@ -3,6 +3,7 @@ import Toybox.ActivityMonitor;
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -13,21 +14,11 @@ import Toybox.Weather;
 class FaceView extends WatchUi.WatchFace {
     private const C = 227;
 
-    // Shade steps of the tilted surfaces: height, color, height, color, ...
-    private const TOP = [
-        9, 0x080A0C, 9, 0x0B0E11, 9, 0x0E1216, 15, 0x13181C, 7, 0x171D22,
-        8, 0x1A2026, 10, 0x1D252C, 6, 0x232A32, 5, 0x262E37, 6, 0x29323B,
-        5, 0x2D3640, 5, 0x2F3942, 5, 0x2A323A, 5, 0x232A30, 2, 0x1D2329
-    ] as Array<Number>;
-    private const LOW = [
-        22, 0x010202, 5, 0x07090B, 5, 0x0A0D0F, 8, 0x0D1215, 5, 0x11161A,
-        6, 0x141A1E, 5, 0x171D22, 5, 0x1A2026, 30, 0x1E252B, 13, 0x181E23,
-        12, 0x151A1F, 13, 0x12161A, 13, 0x0E1215, 12, 0x0B0E10, 8, 0x090B0D
-    ] as Array<Number>;
-    private const PLATE = [
-        2, 0xAEB8C1, 14, 0x14191D, 14, 0x0E1215, 106, 0x080B0E,
-        2, 0x7A8792, 6, 0x2A323A
-    ] as Array<Number>;
+    // Fixed English, FORMAT_MEDIUM would follow the watch language.
+    private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
+    private const MONTHS = [
+        "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+    ] as Array<String>;
 
     // Field icons, relative to the icon's center and the text baseline.
     private const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
@@ -39,6 +30,24 @@ class FaceView extends WatchUi.WatchFace {
     private const ARROW_UP = [[-5, -20], [0, -26], [5, -20]] as Array<Point2D>;
     private const ARROW_DOWN = [[-5, -26], [5, -26], [0, -20]] as Array<Point2D>;
 
+    private const STAIRS = [
+        [-14, 0], [-14, -7], [-7, -7], [-7, -13], [0, -13], [0, -19], [7, -19], [7, -25], [14, -25], [14, 0]
+    ] as Array<Point2D>;
+    private const BELL = [
+        [-3, -26], [3, -26], [8, -21], [9, -10], [13, -5], [-13, -5], [-9, -10], [-8, -21]
+    ] as Array<Point2D>;
+    private const LUNG_LEFT = [
+        [-3, -16], [-6, -21], [-9, -19], [-13, -9], [-13, 0], [-3, -4]
+    ] as Array<Point2D>;
+    private const LUNG_RIGHT = [
+        [3, -16], [6, -21], [9, -19], [13, -9], [13, 0], [3, -4]
+    ] as Array<Point2D>;
+    private const DROP = [[0, -27], [8, -13], [-8, -13]] as Array<Point2D>;
+    private const MOUNTAIN = [
+        [-15, 0], [-4, -24], [3, -11], [6, -16], [15, 0]
+    ] as Array<Point2D>;
+    private const SNOW = [[-4, -24], [0, -16], [-4, -13], [-8, -16]] as Array<Point2D>;
+
     private const SHOE = [
         [163, 381], [168, 383], [172, 378], [174, 378], [184, 387], [198, 392], [201, 396], [163, 396]
     ] as Array<Point2D>;
@@ -47,7 +56,6 @@ class FaceView extends WatchUi.WatchFace {
     private var _timeFont as FontType;
     private var _dateFont as FontType;
     private var _dataFont as FontType;
-    private var _labelFont as FontType;
     private var _aodTimeFont as FontType;
     private var _aodDateFont as FontType;
 
@@ -60,6 +68,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _asleep as Boolean = false;
 
     // Read once per wake-up in load().
+    private var _is24Hour as Boolean = true;
     private var _battery as Number = 0;
     private var _steps as Number = 0;
     private var _stepArc as Number = 0;
@@ -68,26 +77,21 @@ class FaceView extends WatchUi.WatchFace {
     private var _sunRises as Boolean = false;
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
 
-    // Complication types and short names of the four fields, set in onShow().
+    // Complication types of the four fields, set in onShow().
     private var _fields as Array<Number> = [0, 0, 0, 0] as Array<Number>;
-    private var _labels as Array<String> = ["", "", "", ""] as Array<String>;
 
     function initialize() {
         WatchFace.initialize();
-        _timeFont = font("RobotoCondensedBold", 157);
-        _dateFont = font("RobotoCondensedBold", 57);
-        _dataFont = font("RobotoCondensedBold", 36);
-        _labelFont = font("RobotoCondensedBold", 20);
-        _aodTimeFont = font("RobotoCondensedRegular", 140);
-        _aodDateFont = font("RobotoCondensedRegular", 50);
+        _timeFont = font("RobotoCondensedBold", 184);
+        _dateFont = font("RobotoCondensedBold", 67);
+        _dataFont = font("RobotoCondensedBold", 42);
+        _aodTimeFont = font("RobotoCondensedRegular", 164);
+        _aodDateFont = font("RobotoCondensedRegular", 59);
     }
 
     function onShow() as Void {
         for (var i = 0; i < 4; i++) {
             _fields[i] = setting(i);
-            var complication = complicationOf(_fields[i]);
-            var label = complication == null ? null : complication.shortLabel;
-            _labels[i] = label == null ? "" : label.toString();
         }
         _accent = ACCENTS[setting(ACCENT)];
         _accentEdge = mix(_accent, 0x000000, 55);
@@ -107,6 +111,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function load() as Void {
+        _is24Hour = System.getDeviceSettings().is24Hour;
         _battery = System.getSystemStats().battery.toNumber();
 
         var activity = ActivityMonitor.getInfo();
@@ -127,7 +132,7 @@ class FaceView extends WatchUi.WatchFace {
             // Both are seconds since local midnight; the next one counts.
             _sunRises = now < sunrise || now >= sunset;
             var next = _sunRises ? sunrise : sunset;
-            _sun = (next / 3600).format("%02d") + ":" + (next / 60 % 60).format("%02d");
+            _sun = hourText(next / 3600) + ":" + (next / 60 % 60).format("%02d");
         }
 
         for (var i = 0; i < 4; i++) {
@@ -139,28 +144,41 @@ class FaceView extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_SUNRISE) {
             return _sun;
         }
+        // Garmin delivers metric values only.
+        var settings = System.getDeviceSettings();
         var value = read(type);
+        var unit = "";
         if (type == Complications.COMPLICATION_TYPE_CURRENT_WEATHER) {
             _condition = value == null ? Weather.CONDITION_UNKNOWN : value as Number;
             value = read(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE);
-            return value == null ? "--" : value + "°";
+            unit = "°";
+            if (value != null && settings.temperatureUnits == System.UNIT_STATUTE) {
+                value = value as Float * 1.8 + 32;
+            }
+        } else if (type == Complications.COMPLICATION_TYPE_ALTITUDE && value != null
+                && settings.elevationUnits == System.UNIT_STATUTE) {
+            value = value as Float / 0.3048;
         }
-        return value == null ? "--" : value.toString();
+        if (value == null) {
+            return "--";
+        }
+        return value instanceof String ? value : Math.round(value).toNumber() + unit;
     }
 
-    private function read(type as Number) as Number or String or Null {
+    private function hourText(hour as Number) as String {
+        return _is24Hour ? hour.format("%02d") : ((hour + 11) % 12 + 1).toString();
+    }
+
+    private function read(type as Number) as Complications.Value? {
         var complication = complicationOf(type);
-        var value = complication == null ? null : complication.value;
-        if (value == null || value instanceof String) {
-            return value;
-        }
-        return value.toNumber();
+        return complication == null ? null : complication.value;
     }
 
     function onUpdate(dc as Dc) as Void {
-        var today = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
-        var date = Lang.format("$1$ $2$. $3$", [today.day_of_week, today.day, today.month]).toUpper();
-        var hour = today.hour.format("%02d");
+        var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var date = DAYS[today.day_of_week as Number - 1] + " " + today.day + " "
+            + MONTHS[today.month as Number - 1];
+        var hour = hourText(today.hour);
         var minute = today.min.format("%02d");
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
@@ -180,13 +198,6 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
 
-        drawSurface(dc, 22, TOP);
-        drawSurface(dc, 272, LOW);
-
-        // Black channel around the surfaces, the two arcs run in it.
-        dc.setPenWidth(24);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(C, C, 217);
         dc.setPenWidth(2);
         dc.setColor(0x39434C, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(C, C, 205);
@@ -196,7 +207,15 @@ class FaceView extends WatchUi.WatchFace {
         drawArc(dc, 152, 124 * _battery / 100, 124, Graphics.ARC_CLOCKWISE, batteryColor);
         drawArc(dc, 194, _stepArc, 152, Graphics.ARC_COUNTER_CLOCKWISE, _accent);
 
-        drawSurface(dc, 128, PLATE);
+        // The raised plate: black, it only shows by its edges and cuts off the arcs.
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, 130, 454, 134);
+        dc.setColor(0xAEB8C1, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, 128, 454, 2);
+        dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, 264, 454, 2);
+        dc.setColor(0x2A323A, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, 266, 454, 6);
 
         // Twice below in darker shades: the edge of the raised digits.
         drawTime(dc, 5, hour, 0x262C32, minute, _accentShadow);
@@ -220,8 +239,7 @@ class FaceView extends WatchUi.WatchFace {
         text(dc, 211, 60, _dataFont, _battery + " %", Graphics.TEXT_JUSTIFY_LEFT);
 
         for (var i = 0; i < 4; i++) {
-            drawField(dc, i % 2 == 0 ? 110 : 256, i < 2 ? 306 : 349, _fields[i], _labels[i],
-                _values[i]);
+            drawField(dc, i % 2 == 0 ? 110 : 256, i < 2 ? 306 : 349, _fields[i], _values[i]);
         }
     }
 
@@ -237,14 +255,6 @@ class FaceView extends WatchUi.WatchFace {
         text(dc, 206, 253 + drop, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
         dc.setColor(minuteColor, Graphics.COLOR_TRANSPARENT);
         text(dc, 248, 253 + drop, _timeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
-    }
-
-    private function drawSurface(dc as Dc, y as Number, steps as Array<Number>) as Void {
-        for (var i = 0; i < steps.size(); i += 2) {
-            dc.setColor(steps[i + 1], Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(0, y, 454, steps[i]);
-            y += steps[i];
-        }
     }
 
     // Equal angles would draw a full circle, so empty parts are skipped.
@@ -263,7 +273,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // x is the icon's center, y the text baseline.
-    private function drawField(dc as Dc, x as Number, y as Number, type as Number, label as String,
+    private function drawField(dc as Dc, x as Number, y as Number, type as Number,
             value as String) as Void {
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
@@ -284,17 +294,85 @@ class FaceView extends WatchUi.WatchFace {
                 polygon(dc, x, y, HEART);
                 // The only value that is read on every redraw.
                 var activity = Activity.getActivityInfo();
-                var pulse = activity == null ? null : activity.currentHeartRate;
+                var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
                 value = pulse == null ? "--" : pulse.toString();
                 break;
             case Complications.COMPLICATION_TYPE_CALORIES:
                 dc.setColor(0xFF8A3D, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, FLAME);
                 break;
-            default:
-                // No icon of its own: Garmin's short label (up to five characters).
-                dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-                text(dc, x + 21, y - 6, _labelFont, label, Graphics.TEXT_JUSTIFY_RIGHT);
+            case Complications.COMPLICATION_TYPE_BODY_BATTERY:
+                dc.setColor(0x5CC4FF, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x, y - 22, 5);
+                dc.fillRoundedRectangle(x - 10, y - 16, 20, 18, 6);
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                polygon(dc, x, y - 8, BOLT);
+                break;
+            case Complications.COMPLICATION_TYPE_STRESS:
+                // A tense face.
+                dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x, y - 12, 13);
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x - 5, y - 16, 2);
+                dc.fillCircle(x + 5, y - 16, 2);
+                dc.setPenWidth(2);
+                dc.drawLine(x - 7, y - 5, x - 3, y - 9);
+                dc.drawLine(x - 3, y - 9, x, y - 5);
+                dc.drawLine(x, y - 5, x + 3, y - 9);
+                dc.drawLine(x + 3, y - 9, x + 7, y - 5);
+                break;
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+                dc.setColor(0xA8E34B, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(x - 4, y - 27, 8, 3);
+                dc.setPenWidth(3);
+                dc.drawCircle(x, y - 11, 11);
+                dc.drawLine(x, y - 11, x, y - 18);
+                dc.drawLine(x, y - 11, x + 5, y - 11);
+                break;
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
+                dc.setColor(0xB79BFF, Graphics.COLOR_TRANSPARENT);
+                polygon(dc, x, y, STAIRS);
+                break;
+            case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
+                dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
+                polygon(dc, x, y, BELL);
+                dc.fillCircle(x, y - 2, 3);
+                break;
+            case Complications.COMPLICATION_TYPE_CALENDAR_EVENTS:
+                dc.setColor(0x5CC4FF, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(x - 8, y - 27, 3, 5);
+                dc.fillRectangle(x + 5, y - 27, 3, 5);
+                dc.fillRoundedRectangle(x - 13, y - 24, 26, 25, 4);
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(x - 10, y - 17, 20, 2);
+                dc.fillRectangle(x + 2, y - 10, 6, 6);
+                break;
+            case Complications.COMPLICATION_TYPE_VO2MAX_RUN:
+                // A gauge.
+                dc.setColor(0xA8E34B, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(5);
+                dc.drawArc(x, y - 9, 12, Graphics.ARC_CLOCKWISE, 210, 330);
+                dc.setPenWidth(3);
+                dc.drawLine(x, y - 9, x + 5, y - 16);
+                dc.fillCircle(x, y - 9, 3);
+                break;
+            case Complications.COMPLICATION_TYPE_RESPIRATION_RATE:
+                dc.setColor(0x5CC4FF, Graphics.COLOR_TRANSPARENT);
+                dc.fillRectangle(x - 1, y - 27, 3, 13);
+                polygon(dc, x, y, LUNG_LEFT);
+                polygon(dc, x, y, LUNG_RIGHT);
+                break;
+            case Complications.COMPLICATION_TYPE_PULSE_OX:
+                dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
+                dc.fillCircle(x, y - 9, 9);
+                polygon(dc, x, y, DROP);
+                break;
+            case Complications.COMPLICATION_TYPE_ALTITUDE:
+                dc.setColor(0x8A96A1, Graphics.COLOR_TRANSPARENT);
+                polygon(dc, x, y, MOUNTAIN);
+                dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
+                polygon(dc, x, y, SNOW);
+                break;
         }
         dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
         text(dc, x + 27, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);

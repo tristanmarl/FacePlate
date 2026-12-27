@@ -4,12 +4,13 @@ FacePlate is a Monkey C Connect IQ watch face for one device, the Forerunner 965
 
 ## State
 
-Version 0.1.0 builds strict without errors or warnings and was checked in the fr965 simulator on 2026-12-27 (settings, fields, arcs, always-on). The looks match `docs/target.png` except where Tristan changed it later: English date, icons instead of short names, black instead of the shaded surfaces, time in the center, seconds, configurable arcs. **Nothing has been checked on a watch yet.**
+Version 0.1.0 builds strict without errors or warnings and was checked in the fr965 simulator on 2026-12-27 (settings, fields, arcs, always-on). The looks match `docs/target.png` except where Tristan changed it later: English date, icons instead of short names, time in the center, seconds, configurable arcs in segments, one accent. **Nothing has been checked on a watch yet.**
 
 Simulator numbers (`docs/simulator.png` shows the four looks):
 
-- Memory: about 25 of 123.8 kB on the face, a few kB more with the field menu open.
-- Profiler: `onUpdate` 67 ms on average over 19 redraws (74 ms with the former gradient), most of it text; `load()` 0.2 ms per wake-up. Simulator time, not watch time.
+- Memory: about 32 of 123.8 kB on the face, a few kB more with the field menu open.
+- A redraw takes about 28 ms (26 ms before the segments and the gradient), 128 ms when an arc has changed. Simulator time without the profiler, not watch time.
+- Light awake: 11.0 % of full white with the gradient, 10.6 % without, 11.4 % with the former colored icons.
 - Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). Dimmed and made smaller after that run: at 10:08 it lights 7.6 % of the round screen instead of 9.1 %, with 38 % less light (computed from screenshots).
 
 ## Next: on the watch (Tristan)
@@ -27,7 +28,8 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - The time is centered on the screen in both modes, as a whole and not on the colon. Seconds only awake.
 - The battery is not fixed any more: below 20 % its icon and value replace the label of the top arc, unless the bottom arc shows the battery.
 - Each arc has an icon and its exact value (`drawArcLabel`), Tristan wants the numbers at a glance.
-- No gradient: black background. Depth comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
+- One accent for the minutes, the day and both arcs; icons are gray (`ICON`). Red only for a battery below 20 %. The arcs are segments. Tristan chose this over colored icons.
+- A subtle gradient above and below the black plate, as long as it stays cheap. Depth also comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
 - Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.
 - English only, no localization: menu, field names and date (`NAMES`, `DAYS`, `MONTHS`).
@@ -44,6 +46,8 @@ Icons readable at a glance, fields without a subscription stay current, press an
 
 ## Known facts
 
+- `_back` keeps the background with the arcs until a segment or a color changes. Text stays out of it: drawing text into a bitmap is slow (the whole face took 106 ms instead of 32).
+- The display has 16 bit colors, dark gradients show steps. `DITHER` hides them.
 - `:size` of `getVectorFont` is the line height, not the em size: 1.172 times the em size for Roboto.
 - Garmin's labels follow the watch language and `getIcon()` is null for native complications, hence `NAMES` (same order as `FIELDS`) and the drawn icons.
 - The compiler accepts constants the watch does not know, and the app then crashes at start: `COMPLICATION_TYPE_SLEEP_SCORE` needs API 6.0.2. The simulator writes the reason to `$TMPDIR/com.garmin.connectiq/GARMIN/APPS/LOGS/CIQ_LOG.YML`.

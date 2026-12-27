@@ -9,7 +9,7 @@ Watch face for the Garmin Forerunner 965. Time and date first, then two configur
 - The four fields, the two arcs, the accent color and the always-on digits (filled or outlined) are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose.
 - English only, whatever the watch language is: menu, field names, date.
 - Fields are Garmin's native complications (`FIELDS` in `FacePlateApp.mc`); values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
-- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
+- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). It is made of segments and lights up in the accent color. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
 - Press and hold on a field or an arc opens Garmin's app for it.
 - 12/24 hours, °C/°F and meters/feet follow the watch settings.
 - Always-on moves one pixel a minute through a loop within 4 px of the center (burn-in protection). The active view lasts about ten seconds and stays put.

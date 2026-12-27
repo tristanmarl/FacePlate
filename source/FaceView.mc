@@ -369,6 +369,10 @@ class FaceView extends WatchUi.WatchFace {
         // The only value that is read on every redraw.
         var activity = Activity.getActivityInfo();
         var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
+        if (pulse == null) {
+            // Garmin's own field may still have one.
+            pulse = read(Complications.COMPLICATION_TYPE_HEART_RATE) as Number?;
+        }
         for (var i = 0; i < 3; i++) {
             if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
                 _values[i] = pulse == null ? "--" : pulse.toString();

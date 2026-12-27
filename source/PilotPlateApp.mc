@@ -149,7 +149,8 @@ class PilotPlateApp extends Application.AppBase {
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data, then the hands.
-        var names = ["Color", "Icons", "Top", "Left", "Bottom", "Minute ring", "Second hand", "Hands"];
+        var names = ["Color", "Icons", "Top field", "Left field", "Bottom field", "Minute ring", "Second hand",
+            "Hands"];
         var indexes = [ACCENT, ICONS, 0, 1, 2, RING, SECOND_HAND, HANDS];
         var menu = new WatchUi.Menu2({:title => "PilotPlate"});
         for (var i = 0; i < names.size(); i++) {

@@ -16,13 +16,15 @@ class FaceView extends WatchUi.WatchFace {
     private const C = 227;
     private const WHITE = 0xEEF1F3;
     private const RED = 0xFF4A3D;
+    // Dimmer than the hands, the time comes first.
+    private const PLATE = 0xAEB6BE;
 
     // Fixed English, FORMAT_MEDIUM would follow the watch language.
     private const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
 
-    // The triangle is at 12, the date at 3, fields are at 6 and 9.
+    // The triangle is at 12, the date at 3, a field at 9.
     private const NUMERALS = [
-        [1, 313, 78], [2, 376, 141], [4, 376, 313], [5, 313, 376],
+        [1, 313, 78], [2, 376, 141], [4, 376, 313], [5, 313, 376], [6, 227, 399],
         [7, 141, 376], [8, 78, 313], [10, 78, 141], [11, 141, 78]
     ] as Array<Array<Number> >;
 
@@ -35,6 +37,9 @@ class FaceView extends WatchUi.WatchFace {
     private const MINUTE_ROOT = [[-5, 0], [-7, -72], [7, -72], [5, 0]] as Array<Array<Number> >;
 
     private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
+
+    // In the order of FIELDS.
+    private const ICON_WIDTHS = [32, 30, 30, 22, 32, 20, 26, 22, 28, 26, 26, 28, 26, 18, 30] as Array<Number>;
 
     // Field icons, relative to the icon's center and the text baseline.
     private const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
@@ -311,9 +316,9 @@ class FaceView extends WatchUi.WatchFace {
         if (window != null && ((today.min - 15).abs() < 5 || (today.hour % 12 * 60 + today.min - 180).abs() < 50)) {
             var windowDc = window.getDc();
             windowDc.setAntiAlias(true);
-            windowDc.setColor(WHITE, WHITE);
+            windowDc.setColor(PLATE, PLATE);
             windowDc.clear();
-            windowDc.setColor(0xC4CBD2, Graphics.COLOR_TRANSPARENT);
+            windowDc.setColor(0xD6DCE1, Graphics.COLOR_TRANSPARENT);
             windowDc.fillPolygon(turn(HOUR, hourAngle, C - 306, C - 206));
             windowDc.fillPolygon(turn(MINUTE, minuteAngle, C - 306, C - 206));
             drawDate(windowDc, 58, C - 206, day, number);
@@ -381,15 +386,15 @@ class FaceView extends WatchUi.WatchFace {
         // The next sunrise or sunset, where the hour hand will be.
         var sunAngle = _sunAngle;
         if (sunAngle != null) {
-            var sunX = C + 214 * Math.sin(sunAngle).toFloat();
-            var sunY = C - 214 * Math.cos(sunAngle).toFloat();
+            var sunX = C + 215 * Math.sin(sunAngle).toFloat();
+            var sunY = C - 215 * Math.cos(sunAngle).toFloat();
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(sunX, sunY, 12);
+            dc.fillCircle(sunX, sunY, 10);
             dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(sunX, sunY, 8);
+            dc.fillCircle(sunX, sunY, 7);
         }
 
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(PLATE, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(306, 206, 116, 42);
         drawDate(dc, 364, C, day, number);
 
@@ -404,19 +409,20 @@ class FaceView extends WatchUi.WatchFace {
         var left = x - dc.getTextWidthInPixels(day + number, _dateFont) / 2;
         dc.setColor(0x121518, Graphics.COLOR_TRANSPARENT);
         text(dc, left, y, _dateFont, day, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.setColor(0xC02A2A, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0x9C1414, Graphics.COLOR_TRANSPARENT);
         text(dc, left + dc.getTextWidthInPixels(day, _dateFont), y, _dateFont, number,
             Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function drawField(dc as Dc, index as Number, value as String) as Void {
-        var x = SPOTS[index][0] - (dc.getTextWidthInPixels(value, _dataFont) + 36) / 2;
+        var icon = ICON_WIDTHS[FIELDS.indexOf(_fields[index])] + 8;
+        var x = SPOTS[index][0] - (dc.getTextWidthInPixels(value, _dataFont) + icon) / 2;
         var y = SPOTS[index][1];
         // Five digits at 9 would run into the hour mark.
-        x = x < 34 ? 34 : x;
-        drawIcon(dc, x + 14, y + 13, _fields[index]);
+        x = x < 32 ? 32 : x;
+        drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
-        text(dc, x + 36, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+        text(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // y is the middle of the capitals, which is the middle of Roboto's line.
@@ -450,7 +456,7 @@ class FaceView extends WatchUi.WatchFace {
     private function drawHand(dc as Dc, points as Array<Point2D>, root as Array<Point2D>) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
-        dc.setFill(0x5CFFFFFF);
+        dc.setFill(0x80FFFFFF);
         dc.fillPolygon(points);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 4);

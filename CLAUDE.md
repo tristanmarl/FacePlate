@@ -19,7 +19,7 @@ Icons readable at a glance, fields without a subscription stay current, press an
 ## Decisions by Tristan, do not reopen
 
 - Time first, date second: both must read at a glance.
-- Total calories, not active calories.
+- Active calories, not total calories. The calories complication showed 0 on the watch with 0 active and 603 resting in Garmin Connect; the total would be `ActivityMonitor.getInfo().calories`.
 - Heavily optimized, YAGNI: use a built-in SDK method instead of writing one; no unused options, no abstraction for other devices.
 - Draw in code. No images except the launcher icon, no bundled fonts, no network, no background service, no timers.
 - Settings on the watch only. No `settings.xml`, nothing on the phone.

@@ -15,7 +15,7 @@ const DEFAULTS = [
     0
 ] as Array<Number>;
 
-// Everything a field can show. Only types whose value reads well without a unit conversion.
+// Everything a field can show. Only types whose value reads well without a unit label.
 const FIELDS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,

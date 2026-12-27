@@ -1,15 +1,16 @@
 # FacePlate
 
-Watch face for the Garmin Forerunner 965. Time and date first, then battery (upper arc), steps toward the daily goal (lower arc) and four configurable fields. Default: weather, next sunrise or sunset, heart rate, active calories.
+Watch face for the Garmin Forerunner 965. Time and date first, then two configurable arcs and four configurable fields. Default: Body Battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
 
 ## Rules
 
 - Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
 - Data is read once per wake-up; only the heart rate is read on every redraw. Always-on draws only date and time and reads no other data.
-- The four fields, the accent color and the always-on digits (filled or outlined) are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose.
+- The four fields, the two arcs, the accent color and the always-on digits (filled or outlined) are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose.
 - English only, whatever the watch language is: menu, field names, date.
-- Fields are Garmin's native complications (`FIELDS` in `FacePlateApp.mc`); values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawField`.
-- Press and hold on a field, the battery or the steps opens Garmin's app for it.
+- Fields are Garmin's native complications (`FIELDS` in `FacePlateApp.mc`); values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
+- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
+- Press and hold on a field or an arc opens Garmin's app for it.
 - 12/24 hours, °C/°F and meters/feet follow the watch settings.
 - Always-on moves one pixel a minute through a loop within 4 px of the center (burn-in protection). The active view lasts about ten seconds and stays put.
 - One product (`fr965`), so coordinates are absolute pixels.

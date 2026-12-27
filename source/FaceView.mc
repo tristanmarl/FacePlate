@@ -49,7 +49,7 @@ class FaceView extends WatchUi.WatchFace {
     private const SNOW = [[-4, -24], [0, -16], [-4, -13], [-8, -16]] as Array<Point2D>;
 
     private const SHOE = [
-        [163, 381], [168, 383], [172, 378], [174, 378], [184, 387], [198, 392], [201, 396], [163, 396]
+        [-16, -19], [-12, -17], [-8, -21], [-6, -21], [2, -14], [13, -10], [16, -6], [-16, -6]
     ] as Array<Point2D>;
 
     // Steps around a circle of 3 px.
@@ -78,20 +78,25 @@ class FaceView extends WatchUi.WatchFace {
     private var _is24Hour as Boolean = true;
     private var _battery as Number = 0;
     private var _steps as Number = 0;
-    private var _stepArc as Number = 0;
     private var _condition as Number = Weather.CONDITION_UNKNOWN;
     private var _sun as String = "--";
     private var _sunRises as Boolean = false;
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
 
-    // Complication types of the four fields, set in onShow().
+    // Percent of the top and the bottom arc.
+    private var _arcs as Array<Number> = [0, 0] as Array<Number>;
+    private var _arcValues as Array<String> = ["", ""] as Array<String>;
+    private var _daylight as Number = 0;
+
+    // Complication types of the two arcs and the four fields, set in onShow().
+    private var _arcTypes as Array<Number> = [0, 0] as Array<Number>;
     private var _fields as Array<Number> = [0, 0, 0, 0] as Array<Number>;
 
     function initialize() {
         WatchFace.initialize();
-        _timeFont = font("RobotoCondensedBold", 184);
-        _dateFont = font("RobotoCondensedBold", 67);
-        _dataFont = font("RobotoCondensedBold", 42);
+        _timeFont = font("RobotoCondensedBold", 172);
+        _dateFont = font("RobotoCondensedBold", 72);
+        _dataFont = font("RobotoCondensedBold", 44);
         _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
     }
@@ -100,6 +105,7 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 4; i++) {
             _fields[i] = setting(i);
         }
+        _arcTypes = [setting(TOP_ARC), setting(BOTTOM_ARC)] as Array<Number>;
         _accent = ACCENTS[setting(ACCENT)];
         _accentEdge = mix(_accent, 0x000000, 55);
         _accentShadow = mix(_accent, 0x000000, 82);
@@ -122,23 +128,21 @@ class FaceView extends WatchUi.WatchFace {
         _is24Hour = System.getDeviceSettings().is24Hour;
         _battery = System.getSystemStats().battery.toNumber();
 
-        var activity = ActivityMonitor.getInfo();
-        var steps = activity.steps;
-        var goal = activity.stepGoal;
+        var steps = ActivityMonitor.getInfo().steps;
         _steps = steps == null ? 0 : steps;
-        _stepArc = goal == null || goal == 0 ? 0 : 152 * _steps / goal;
-        if (_stepArc > 152) {
-            _stepArc = 152;
-        }
 
         var clock = System.getClockTime();
         var now = clock.hour * 3600 + clock.min * 60;
         var sunrise = read(Complications.COMPLICATION_TYPE_SUNRISE) as Number?;
         var sunset = read(Complications.COMPLICATION_TYPE_SUNSET) as Number?;
         _sun = "--";
+        _daylight = 0;
         if (sunrise != null && sunset != null) {
             // Both are seconds since local midnight; the next one counts.
             _sunRises = now < sunrise || now >= sunset;
+            if (sunset > sunrise) {
+                _daylight = 100 * (now - sunrise) / (sunset - sunrise);
+            }
             var next = _sunRises ? sunrise : sunset;
             _sun = hourText(next / 3600) + ":" + (next / 60 % 60).format("%02d");
         }
@@ -146,9 +150,45 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 4; i++) {
             _values[i] = fieldValue(_fields[i]);
         }
+        for (var i = 0; i < 2; i++) {
+            var part = arcValue(_arcTypes[i]);
+            _arcs[i] = part < 0 ? 0 : (part > 100 ? 100 : part);
+            _arcValues[i] = fieldValue(_arcTypes[i]);
+        }
+    }
+
+    // In percent, not limited yet.
+    private function arcValue(type as Number) as Number {
+        var activity = ActivityMonitor.getInfo();
+        switch (type) {
+            case Complications.COMPLICATION_TYPE_BATTERY:
+                return _battery;
+            case Complications.COMPLICATION_TYPE_SUNRISE:
+                return _daylight;
+            case Complications.COMPLICATION_TYPE_STEPS:
+                return percent(_steps, activity.stepGoal);
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
+                return percent(activity.floorsClimbed, activity.floorsClimbedGoal);
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+                var minutes = activity.activeMinutesWeek;
+                return percent(minutes == null ? null : minutes.total, activity.activeMinutesWeekGoal);
+        }
+        // Body Battery and stress run from 0 to 100.
+        var value = read(type);
+        return value instanceof Number ? value : 0;
+    }
+
+    private function percent(value as Number?, goal as Number?) as Number {
+        return value == null || goal == null || goal == 0 ? 0 : 100 * value / goal;
     }
 
     private function fieldValue(type as Number) as String {
+        if (type == Complications.COMPLICATION_TYPE_STEPS) {
+            return _steps.toString();
+        }
+        if (type == Complications.COMPLICATION_TYPE_BATTERY) {
+            return _battery + "%";
+        }
         if (type == Complications.COMPLICATION_TYPE_SUNRISE) {
             return _sun;
         }
@@ -198,10 +238,11 @@ class FaceView extends WatchUi.WatchFace {
             var x = (today.min % 16 - 8).abs() - 4;
             var y = ((today.min + 4) % 16 - 8).abs() - 4;
             dc.setColor(0x9C9C9C, Graphics.COLOR_TRANSPARENT);
-            text(dc, C + x, 118 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
-            drawDimTime(dc, C + x, 250 + y, ":", Graphics.TEXT_JUSTIFY_CENTER, 0x9C9C9C);
-            drawDimTime(dc, 209 + x, 250 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT, 0x9C9C9C);
-            drawDimTime(dc, 245 + x, 250 + y, minute, Graphics.TEXT_JUSTIFY_LEFT, _accentDim);
+            text(dc, C + x, 138 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
+            var middle = C + x + timeShift(dc, _aodTimeFont, hour, minute);
+            drawDimTime(dc, middle, 272 + y, ":", Graphics.TEXT_JUSTIFY_CENTER, 0x9C9C9C);
+            drawDimTime(dc, middle - 18, 272 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT, 0x9C9C9C);
+            drawDimTime(dc, middle + 18, 272 + y, minute, Graphics.TEXT_JUSTIFY_LEFT, _accentDim);
             return;
         }
 
@@ -210,43 +251,44 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawCircle(C, C, 205);
 
         dc.setPenWidth(9);
-        var batteryColor = _battery < 20 ? 0xFF5A5F : 0xA8E34B;
-        drawArc(dc, 152, 124 * _battery / 100, 124, Graphics.ARC_CLOCKWISE, batteryColor);
-        drawArc(dc, 194, _stepArc, 152, Graphics.ARC_COUNTER_CLOCKWISE, _accent);
+        drawArc(dc, 152, 124 * _arcs[0] / 100, 124, Graphics.ARC_CLOCKWISE, arcColor(_arcTypes[0]));
+        drawArc(dc, 194, 152 * _arcs[1] / 100, 152, Graphics.ARC_COUNTER_CLOCKWISE, arcColor(_arcTypes[1]));
 
         // The raised plate: black, it only shows by its edges and cuts off the arcs.
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 130, 454, 134);
+        dc.fillRectangle(0, 160, 454, 134);
         dc.setColor(0xAEB8C1, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 128, 454, 2);
+        dc.fillRectangle(0, 158, 454, 2);
         dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 264, 454, 2);
+        dc.fillRectangle(0, 294, 454, 2);
         dc.setColor(0x2A323A, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 266, 454, 6);
+        dc.fillRectangle(0, 296, 454, 6);
 
+        var middle = C + timeShift(dc, _timeFont, hour, minute);
         // Twice below in darker shades: the edge of the raised digits.
-        drawTime(dc, 5, hour, 0x262C32, minute, _accentShadow);
-        drawTime(dc, 3, hour, 0x5A646D, minute, _accentEdge);
-        drawTime(dc, 0, hour, 0xEEF1F3, minute, _accent);
+        drawTime(dc, middle, 5, hour, 0x262C32, minute, _accentShadow);
+        drawTime(dc, middle, 3, hour, 0x5A646D, minute, _accentEdge);
+        drawTime(dc, middle, 0, hour, 0xEEF1F3, minute, _accent);
 
-        dc.setColor(batteryColor, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(170, 39, 28, 16, 4);
-        dc.fillRectangle(200, 44, 3, 6);
-
-        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon(SHOE);
-        dc.fillRectangle(163, 398, 38, 5);
+        // A low battery takes the place of the top arc's label, unless the bottom arc shows it already.
+        var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
+        if (_battery < 20 && _arcTypes[1] != battery) {
+            drawArcLabel(dc, 70, battery, _battery + "%");
+        } else {
+            drawArcLabel(dc, 70, _arcTypes[0], _arcValues[0]);
+        }
+        drawArcLabel(dc, 420, _arcTypes[1], _arcValues[1]);
 
         dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
-        text(dc, C, 118, _dateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
-        text(dc, 209, 406, _dataFont, _steps.toString(), Graphics.TEXT_JUSTIFY_LEFT);
+        text(dc, C, 138, _dateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-        text(dc, C, 253, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
-        text(dc, 211, 60, _dataFont, _battery + " %", Graphics.TEXT_JUSTIFY_LEFT);
+        text(dc, middle, 279, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
+        text(dc, middle + 29 + dc.getTextWidthInPixels(minute, _timeFont), 279, _dataFont,
+            today.sec.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
 
         for (var i = 0; i < 4; i++) {
-            drawField(dc, i % 2 == 0 ? 110 : 256, i < 2 ? 306 : 349, _fields[i], _values[i]);
+            drawField(dc, i % 2 == 0 ? 106 : 246, i < 2 ? 337 : 378, _fields[i], _values[i]);
         }
     }
 
@@ -270,12 +312,17 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(x, y - Graphics.getFontAscent(font), font, value, justify);
     }
 
-    private function drawTime(dc as Dc, drop as Number, hour as String, hourColor as Number,
+    // From the center to the colon, so that the whole time is centered. Zero for two-digit hours.
+    private function timeShift(dc as Dc, font as FontType, hour as String, minute as String) as Number {
+        return (dc.getTextWidthInPixels(hour, font) - dc.getTextWidthInPixels(minute, font)) / 2;
+    }
+
+    private function drawTime(dc as Dc, x as Number, drop as Number, hour as String, hourColor as Number,
             minute as String, minuteColor as Number) as Void {
         dc.setColor(hourColor, Graphics.COLOR_TRANSPARENT);
-        text(dc, 206, 253 + drop, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
+        text(dc, x - 21, 279 + drop, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
         dc.setColor(minuteColor, Graphics.COLOR_TRANSPARENT);
-        text(dc, 248, 253 + drop, _timeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
+        text(dc, x + 21, 279 + drop, _timeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // Equal angles would draw a full circle, so empty parts are skipped.
@@ -293,9 +340,49 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    // x is the icon's center, y the text baseline.
     private function drawField(dc as Dc, x as Number, y as Number, type as Number,
             value as String) as Void {
+        drawIcon(dc, x, y, type);
+        if (type == Complications.COMPLICATION_TYPE_HEART_RATE) {
+            // The only value that is read on every redraw.
+            var activity = Activity.getActivityInfo();
+            var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
+            value = pulse == null ? "--" : pulse.toString();
+        }
+        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
+        text(dc, x + 25, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // The icon says what an arc shows, the value is exact. Icon (32 px), gap (8 px) and value are
+    // centered as one.
+    private function drawArcLabel(dc as Dc, y as Number, type as Number, value as String) as Void {
+        var left = C - (40 + dc.getTextWidthInPixels(value, _dataFont)) / 2;
+        drawIcon(dc, left + 16, y, type);
+        dc.setColor(type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : 0xEEF1F3,
+            Graphics.COLOR_TRANSPARENT);
+        text(dc, left + 40, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // The arcs have the colors of their icons.
+    private function arcColor(type as Number) as Number {
+        switch (type) {
+            case Complications.COMPLICATION_TYPE_BATTERY:
+                return _battery < 20 ? 0xFF5A5F : 0xA8E34B;
+            case Complications.COMPLICATION_TYPE_BODY_BATTERY:
+                return 0x5CC4FF;
+            case Complications.COMPLICATION_TYPE_STEPS:
+                return _accent;
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+                return 0xA8E34B;
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
+                return 0xB79BFF;
+        }
+        // Stress and daylight.
+        return 0xFFB020;
+    }
+
+    // x is the icon's center, y the text baseline.
+    private function drawIcon(dc as Dc, x as Number, y as Number, type as Number) as Void {
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
                 drawWeather(dc, x, y);
@@ -313,10 +400,6 @@ class FaceView extends WatchUi.WatchFace {
                 dc.fillCircle(x - 7, y - 18, 8);
                 dc.fillCircle(x + 7, y - 18, 8);
                 polygon(dc, x, y, HEART);
-                // The only value that is read on every redraw.
-                var activity = Activity.getActivityInfo();
-                var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
-                value = pulse == null ? "--" : pulse.toString();
                 break;
             case Complications.COMPLICATION_TYPE_CALORIES:
                 dc.setColor(0xFF8A3D, Graphics.COLOR_TRANSPARENT);
@@ -394,9 +477,17 @@ class FaceView extends WatchUi.WatchFace {
                 dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, SNOW);
                 break;
+            case Complications.COMPLICATION_TYPE_STEPS:
+                dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+                polygon(dc, x, y, SHOE);
+                dc.fillRectangle(x - 16, y - 4, 32, 4);
+                break;
+            case Complications.COMPLICATION_TYPE_BATTERY:
+                dc.setColor(arcColor(type), Graphics.COLOR_TRANSPARENT);
+                dc.fillRoundedRectangle(x - 16, y - 21, 28, 16, 4);
+                dc.fillRectangle(x + 14, y - 16, 3, 6);
+                break;
         }
-        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-        text(dc, x + 27, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     private function polygon(dc as Dc, x as Number, y as Number, points as Array<Point2D>) as Void {

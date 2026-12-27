@@ -5,15 +5,18 @@ import Toybox.WatchUi;
 
 const ACCENTS = [0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF8040, 0xFFB020] as Array<Number>;
 
-// Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand.
+// Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
+// 5 the minute ring.
 const ACCENT = 3;
 const SECOND_HAND = 4;
+const RING = 5;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_CALORIES,
     0,
-    0
+    0,
+    Complications.COMPLICATION_TYPE_STEPS
 ] as Array<Number>;
 
 // Everything a field can show. Only types whose value reads well without a unit label.
@@ -32,14 +35,29 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_VO2MAX_RUN,
     Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
     Complications.COMPLICATION_TYPE_PULSE_OX,
-    Complications.COMPLICATION_TYPE_ALTITUDE
+    Complications.COMPLICATION_TYPE_ALTITUDE,
+    Complications.COMPLICATION_TYPE_BATTERY
 ] as Array<Number>;
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
     "Weather", "Sunrise / sunset", "Heart rate", "Calories", "Steps", "Body Battery",
     "Stress", "Intensity minutes", "Floors climbed", "Notifications", "Next event", "VO2 max",
-    "Respiration", "Pulse Ox", "Altitude"
+    "Respiration", "Pulse Ox", "Altitude", "Battery"
+] as Array<String>;
+
+// Everything the minute ring can show: values up to a goal or up to 100.
+const RINGS = [
+    Complications.COMPLICATION_TYPE_STEPS,
+    Complications.COMPLICATION_TYPE_BODY_BATTERY,
+    Complications.COMPLICATION_TYPE_BATTERY,
+    Complications.COMPLICATION_TYPE_STRESS,
+    Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
+    Complications.COMPLICATION_TYPE_INTENSITY_MINUTES
+] as Array<Number>;
+
+const RING_NAMES = [
+    "Steps", "Body Battery", "Battery", "Stress", "Floors climbed", "Intensity minutes"
 ] as Array<String>;
 
 function setting(index as Number) as Number {
@@ -69,7 +87,7 @@ class PilotPlateApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        var names = ["Top", "Left", "Bottom", "Accent", "Second hand"];
+        var names = ["Top", "Left", "Bottom", "Accent", "Second hand", "Minute ring"];
         var menu = new WatchUi.Menu2({:title => "PilotPlate"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
@@ -121,7 +139,7 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
         var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        if (index >= ACCENT) {
+        if (index == ACCENT || index == SECOND_HAND) {
             var names = index == ACCENT
                 ? ["Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber"]
                 : ["Sweeping", "Ticking", "Off"];
@@ -129,8 +147,10 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
                 menu.addItem(new WatchUi.MenuItem(names[i], null, i, null));
             }
         } else {
-            for (var i = 0; i < FIELDS.size(); i++) {
-                menu.addItem(new WatchUi.MenuItem(NAMES[i], null, FIELDS[i], null));
+            var types = index == RING ? RINGS : FIELDS;
+            var names = index == RING ? RING_NAMES : NAMES;
+            for (var i = 0; i < types.size(); i++) {
+                menu.addItem(new WatchUi.MenuItem(names[i], null, types[i], null));
             }
         }
         menu.setFocus(menu.findItemById(setting(index)));

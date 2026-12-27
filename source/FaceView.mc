@@ -41,7 +41,7 @@ class FaceView extends WatchUi.WatchFace {
     private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
 
     // In the order of FIELDS.
-    private const ICON_WIDTHS = [32, 30, 30, 22, 32, 20, 26, 22, 28, 26, 26, 28, 26, 18, 30] as Array<Number>;
+    private const ICON_WIDTHS = [32, 30, 30, 22, 32, 20, 26, 22, 28, 26, 26, 28, 26, 18, 30, 33] as Array<Number>;
 
     // Field icons, relative to the icon's center and the text baseline.
     private const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
@@ -105,14 +105,16 @@ class FaceView extends WatchUi.WatchFace {
     private var _is24Hour as Boolean = true;
     private var _battery as Number = 0;
     private var _steps as Number = 0;
-    private var _stepPart as Number = 0;
+    // Complication type and percent of the minute ring.
+    private var _ring as Number = 0;
+    private var _ringPart as Number = 0;
     private var _condition as Number = Weather.CONDITION_UNKNOWN;
     private var _sun as String = "--";
     private var _sunAngle as Decimal? = null;
     private var _sunRises as Boolean = false;
     private var _values as Array<String> = ["", "", ""] as Array<String>;
 
-    // Complication types of the three fields, set in onShow().
+    // Complication types of the three fields.
     private var _fields as Array<Number> = [0, 0, 0] as Array<Number>;
 
     function initialize() {
@@ -136,9 +138,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     function onShow() as Void {
-        for (var i = 0; i < 3; i++) {
-            _fields[i] = setting(i);
-        }
+        _ring = setting(RING);
         _accent = ACCENTS[setting(ACCENT)];
         _secondHand = setting(SECOND_HAND);
         load();
@@ -181,11 +181,9 @@ class FaceView extends WatchUi.WatchFace {
         _is24Hour = System.getDeviceSettings().is24Hour;
         _battery = System.getSystemStats().battery.toNumber();
 
-        var activity = ActivityMonitor.getInfo();
-        var steps = activity.steps;
-        var goal = activity.stepGoal;
+        var steps = ActivityMonitor.getInfo().steps;
         _steps = steps == null ? 0 : steps;
-        _stepPart = goal == null || goal == 0 ? 0 : 100 * _steps / goal;
+        _ringPart = ringValue();
 
         var clock = System.getClockTime();
         var now = clock.hour * 3600 + clock.min * 60;
@@ -203,8 +201,56 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         for (var i = 0; i < 3; i++) {
+            _fields[i] = setting(i);
+        }
+        // A low battery takes the top field, unless a field shows it already.
+        var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
+        if (_battery < 20 && _fields.indexOf(battery) < 0) {
+            _fields[0] = battery;
+        }
+        for (var i = 0; i < 3; i++) {
             _values[i] = fieldValue(_fields[i]);
         }
+    }
+
+    // In percent, more than 100 beyond a goal.
+    private function ringValue() as Number {
+        var activity = ActivityMonitor.getInfo();
+        switch (_ring) {
+            case Complications.COMPLICATION_TYPE_BATTERY:
+                return _battery;
+            case Complications.COMPLICATION_TYPE_STEPS:
+                return percent(_steps, activity.stepGoal);
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
+                return percent(activity.floorsClimbed, activity.floorsClimbedGoal);
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+                var minutes = activity.activeMinutesWeek;
+                return percent(minutes == null ? null : minutes.total, activity.activeMinutesWeekGoal);
+        }
+        // Body Battery and stress run from 0 to 100.
+        var value = read(_ring);
+        return value instanceof Number ? value : 0;
+    }
+
+    private function percent(value as Number?, goal as Number?) as Number {
+        return value == null || goal == null || goal == 0 ? 0 : 100 * value / goal;
+    }
+
+    // The ring has the color of the icon for the same value.
+    private function ringColor() as Number {
+        switch (_ring) {
+            case Complications.COMPLICATION_TYPE_BATTERY:
+                return _battery < 20 ? 0xFF5A5F : 0xA8E34B;
+            case Complications.COMPLICATION_TYPE_BODY_BATTERY:
+                return 0x5CC4FF;
+            case Complications.COMPLICATION_TYPE_STRESS:
+                return 0xFFB020;
+            case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
+                return 0xB79BFF;
+            case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+                return 0xA8E34B;
+        }
+        return _accent;
     }
 
     private function fieldValue(type as Number) as String {
@@ -213,6 +259,9 @@ class FaceView extends WatchUi.WatchFace {
         }
         if (type == Complications.COMPLICATION_TYPE_STEPS) {
             return _steps.toString();
+        }
+        if (type == Complications.COMPLICATION_TYPE_BATTERY) {
+            return _battery + "%";
         }
         // Garmin delivers metric values only.
         var settings = System.getDeviceSettings();
@@ -347,11 +396,12 @@ class FaceView extends WatchUi.WatchFace {
         dc.clear();
         dc.setAntiAlias(true);
 
-        // The minute marks light up clockwise toward the step goal.
+        // The minute ring lights up clockwise.
+        var ringColor = ringColor();
         for (var i = 0; i < 60; i++) {
             if (i % 5 != 0) {
-                var lit = i * 100 <= _stepPart * 60;
-                dc.setColor(lit ? _accent : 0x8A939B, Graphics.COLOR_TRANSPARENT);
+                var lit = i * 100 <= _ringPart * 60;
+                dc.setColor(lit ? ringColor : 0x8A939B, Graphics.COLOR_TRANSPARENT);
                 dc.setPenWidth(lit ? 4 : 3);
                 dc.drawLine(_marks[i][0], _marks[i][1], _marks[i][2], _marks[i][3]);
             }
@@ -419,7 +469,8 @@ class FaceView extends WatchUi.WatchFace {
         // Five digits at 9 would run into the hour mark.
         x = x < 32 ? 32 : x;
         drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+        var low = _battery < 20 && _fields[index] == Complications.COMPLICATION_TYPE_BATTERY;
+        dc.setColor(low ? 0xFF5A5F : WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
@@ -574,6 +625,11 @@ class FaceView extends WatchUi.WatchFace {
                 polygon(dc, x, y, MOUNTAIN);
                 dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, SNOW);
+                break;
+            case Complications.COMPLICATION_TYPE_BATTERY:
+                dc.setColor(_battery < 20 ? 0xFF5A5F : 0xA8E34B, Graphics.COLOR_TRANSPARENT);
+                dc.fillRoundedRectangle(x - 16, y - 20, 28, 16, 4);
+                dc.fillRectangle(x + 14, y - 15, 3, 6);
                 break;
         }
     }

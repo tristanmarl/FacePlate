@@ -7,13 +7,13 @@ Description:
 An analog watch face for the Forerunner 965 in the style of a classic pilot's watch. Large numerals, wide hands and a clear dial: time first, data second.
 
 THE DIAL SHOWS YOUR DAY
-- Triangle at 12: battery level, red below 20 %
-- Minute marks: progress toward your daily step goal
+- Triangle at 12: battery level, red and with the exact value below 20 %
+- Minute ring: steps toward your daily goal, or Body Battery, battery, stress, floors or intensity minutes
 - Amber dot: the next sunrise or sunset, where the hour hand will be
 - Window at 3: day and date, readable even under the hands
 
 THREE FIELDS OF YOUR CHOICE
-Weather, sunrise / sunset, heart rate, active calories, steps, Body Battery, stress, intensity minutes, floors climbed, notifications, next event, VO2 max, respiration, Pulse Ox or altitude.
+Weather, sunrise / sunset, heart rate, active calories, steps, Body Battery, stress, intensity minutes, floors climbed, notifications, next event, VO2 max, respiration, Pulse Ox, altitude or battery.
 
 MADE FOR THE WRIST
 - Second hand: sweeping like an automatic watch, ticking or off

@@ -113,6 +113,20 @@ function setting(index as Number) as Number {
     return value == null ? DEFAULTS[index] : value;
 }
 
+// What the top arc shows: a low battery, unless the bottom arc or a field shows it already.
+function topArc() as Number {
+    var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
+    if (System.getSystemStats().battery.toNumber() >= 20 || setting(BOTTOM_ARC) == battery) {
+        return setting(TOP_ARC);
+    }
+    for (var i = 0; i < 4; i++) {
+        if (setting(i) == battery) {
+            return setting(TOP_ARC);
+        }
+    }
+    return battery;
+}
+
 function complicationOf(type as Number) as Complication? {
     try {
         return Complications.getComplication(new Complications.Id(type as Complications.Type));
@@ -164,13 +178,7 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         } else if (y > 85) {
             return open(Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number);
         }
-        var type = setting(index);
-        // A low battery takes the place of the top arc's label.
-        if (index == TOP_ARC && System.getSystemStats().battery.toNumber() < 20
-                && setting(BOTTOM_ARC) != Complications.COMPLICATION_TYPE_BATTERY) {
-            type = Complications.COMPLICATION_TYPE_BATTERY as Number;
-        }
-        return open(type);
+        return open(index == TOP_ARC ? topArc() : setting(index));
     }
 
     private function open(type as Number) as Boolean {
@@ -258,22 +266,23 @@ class PreviewView extends WatchUi.View {
         // At the bottom, so that the icons stay visible.
         dc.setPenWidth(40);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(141, 411, 313, 411);
+        dc.drawLine(119, 411, 335, 411);
         dc.setPenWidth(2);
         dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
-        dc.drawRoundedRectangle(133, 389, 188, 44, 22);
+        dc.drawRoundedRectangle(111, 389, 232, 44, 22);
         dc.setPenWidth(3);
         dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(147, 415, 154, 407);
-        dc.drawLine(154, 407, 161, 415);
-        dc.drawLine(293, 407, 300, 415);
-        dc.drawLine(300, 415, 307, 407);
+        dc.drawLine(125, 415, 132, 407);
+        dc.drawLine(132, 407, 139, 415);
+        dc.drawLine(315, 407, 322, 415);
+        dc.drawLine(322, 415, 329, 407);
         dc.drawText(227, 411, Graphics.FONT_XTINY, choiceName(triedIndex),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }
 
-// Up and down or a swipe tries the next one, START or a tap keeps it, BACK leaves everything as it was.
+// Up and down, a swipe or the arrows try the next one, START or a tap elsewhere keeps it,
+// BACK leaves everything as it was.
 class PreviewDelegate extends WatchUi.BehaviorDelegate {
     private var _view as PreviewView;
     private var _setting as MenuItem;
@@ -292,7 +301,20 @@ class PreviewDelegate extends WatchUi.BehaviorDelegate {
         return move(-1);
     }
 
-    function onSelect() as Boolean {
+    // Not onSelect(), that does not tell where a tap was: the arrows beside the name work as buttons.
+    function onTap(clickEvent as ClickEvent) as Boolean {
+        var point = clickEvent.getCoordinates();
+        if (point[1] > 360 && (point[0] - 227).abs() > 40) {
+            return move(point[0] < 227 ? -1 : 1);
+        }
+        return keep();
+    }
+
+    function onKey(keyEvent as KeyEvent) as Boolean {
+        return keyEvent.getKey() == WatchUi.KEY_ENTER && keep();
+    }
+
+    private function keep() as Boolean {
         choose(_setting, triedValue);
         return true;
     }

@@ -133,7 +133,6 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 4; i++) {
             _fields[i] = setting(i);
         }
-        _arcTypes = [setting(TOP_ARC), setting(BOTTOM_ARC)] as Array<Number>;
         _accent = ACCENTS[setting(ACCENT)];
         _colored = setting(ICONS) == 1;
         _accentEdge = mix(_accent, 0x000000, 55);
@@ -180,6 +179,8 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 4; i++) {
             _values[i] = fieldValue(_fields[i]);
         }
+        // Here and not in onShow(), so that a low battery goes away after charging.
+        _arcTypes = [topArc(), setting(BOTTOM_ARC)] as Array<Number>;
         for (var i = 0; i < 2; i++) {
             var part = arcValue(_arcTypes[i]);
             _arcs[i] = part < 0 ? 0 : (part > 100 ? 100 : part);
@@ -280,6 +281,9 @@ class FaceView extends WatchUi.WatchFace {
             drawDimTime(dc, middle, 272 + y, ":", Graphics.TEXT_JUSTIFY_CENTER, 0x9C9C9C);
             drawDimTime(dc, middle - 18, 272 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT, 0x9C9C9C);
             drawDimTime(dc, middle + 18, 272 + y, minute, Graphics.TEXT_JUSTIFY_LEFT, _accentDim);
+            if (_battery < 20) {
+                drawIcon(dc, C + x, 330 + y, Complications.COMPLICATION_TYPE_BATTERY as Number);
+            }
             return;
         }
 
@@ -304,13 +308,7 @@ class FaceView extends WatchUi.WatchFace {
         drawTime(dc, middle, 3, hour, 0x5A646D, minute, _accentEdge);
         drawTime(dc, middle, 0, hour, 0xEEF1F3, minute, _accent);
 
-        // A low battery takes the place of the top arc's label, unless the bottom arc shows it already.
-        var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
-        if (_battery < 20 && _arcTypes[1] != battery) {
-            drawArcLabel(dc, 70, battery, _battery + "%");
-        } else {
-            drawArcLabel(dc, 70, _arcTypes[0], _arcValues[0]);
-        }
+        drawArcLabel(dc, 70, _arcTypes[0], _arcValues[0]);
         drawArcLabel(dc, 420, _arcTypes[1], _arcValues[1]);
 
         dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
@@ -553,7 +551,7 @@ class FaceView extends WatchUi.WatchFace {
                 break;
             case Complications.COMPLICATION_TYPE_BATTERY:
                 if (_battery < 20) {
-                    dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(_asleep ? 0xB23F42 : 0xFF5A5F, Graphics.COLOR_TRANSPARENT);
                 }
                 dc.fillRoundedRectangle(x - 16, y - 21, 28, 16, 4);
                 dc.fillRectangle(x + 14, y - 16, 3, 6);

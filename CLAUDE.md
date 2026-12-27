@@ -26,7 +26,7 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - Settings on the watch only. No `settings.xml`, nothing on the phone.
 - Four configurable fields and two configurable arcs, only native SDK data. An arc needs a maximum: 0 to 100, a goal, or the day.
 - The time is centered on the screen in both modes, as a whole and not on the colon. Seconds only awake.
-- The battery is not fixed any more: below 20 % its icon and value replace the label of the top arc, unless the bottom arc shows the battery.
+- The battery is not fixed any more: below 20 % the top arc shows it in red with icon and value (`topArc()`), unless the bottom arc or a field shows it already. Always-on then has a small dim red battery below the time.
 - Each arc has an icon and its exact value (`drawArcLabel`), Tristan wants the numbers at a glance.
 - One accent for the minutes, the day and both arcs. Icons are neutral (`ICON`, default) or colored, a setting: Tristan missed the colors for weather and sunset. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. The arcs are segments.
 - Eleven accents. Amp yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values).
@@ -40,10 +40,10 @@ Icons readable at a glance, fields without a subscription stay current, press an
 
 - `onShow` reads the settings, `load()` reads all data once per wake-up (`onShow`, `onExitSleep`). Only the heart rate is read on every redraw. No complication subscription, so nothing wakes the code while asleep.
 - `setting(index)`: 0 to 3 are the fields (a complication type), 4 is the accent (index in `ACCENTS`), 5 the always-on digits (0 filled, 1 outlined), 6 and 7 the top and bottom arc (a complication type from `ARCS`), 8 the icons (0 neutral, 1 colored). `arcValue()` returns percent; `COMPLICATION_TYPE_SUNRISE` as an arc means daylight, empty at night.
-- `FaceDelegate.onPress` maps the touch point to the top arc (y up to 85), the date (y 86 to 158, calendar), a field (y 302 to 385, split at 345 and x 227) or the bottom arc (below) and calls `Complications.exitTo`. While a low battery replaces the top label, the top arc opens the battery. The rows follow the positions in `onUpdate`; change both together. All positions were checked in the simulator by calling `onPress` with test points; the time does nothing.
+- `FaceDelegate.onPress` maps the touch point to the top arc (y up to 85), the date (y 86 to 158, calendar), a field (y 302 to 385, split at 345 and x 227) or the bottom arc (below) and calls `Complications.exitTo`. While the top arc shows a low battery, it opens the battery. The rows follow the positions in `onUpdate`; change both together. All positions were checked in the simulator by calling `onPress` with test points; the time does nothing.
 - Values from 10000 are short in the fields, 12840 is 12.8k, rounded down (`shorten()`): five digits touch the next icon. The arc label shows the exact steps.
 - The menu shows the current choice below each setting (`choiceName()`).
-- A look (no complication types in `choiceTypes()`) is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. START or a tap stores it, BACK does not. Data is chosen from a list.
+- A look (no complication types in `choiceTypes()`) is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. A tap on the arrows tries the next one (`onTap`, `onSelect` does not tell where a tap was), START or a tap elsewhere stores it, BACK does not. Data is chosen from a list.
 - The menu order is in `getSettingsView()`: looks first, then the data as on the face, rarely used things last. The setting numbers are stored on the watch, never renumber them; new ones go to the end. The same holds for `ACCENTS`. Both apps use the same order and names.
 - Units: Garmin's complications deliver metric values, `fieldValue()` converts temperature and altitude to the watch's units. `hourText()` follows the 12/24 hour setting, without AM/PM.
 - `_asleep` selects the always-on drawing: date and time, shifted one step a minute through 16 places within 4 px.

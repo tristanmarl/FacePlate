@@ -8,7 +8,7 @@ Version 0.1.0 builds strict without errors or warnings and was checked in the fr
 
 Simulator numbers (`docs/simulator.png` shows the four looks):
 
-- Memory: about 32 of 123.8 kB on the face, about 50 with the settings preview open.
+- Memory: about 36 of 123.8 kB on the face, more with the settings preview open (50 when the face took 32).
 - A redraw takes about 28 ms (26 ms before the segments and the gradient), 128 ms when an arc has changed. Simulator time without the profiler, not watch time.
 - Light awake: 11.0 % of full white with the gradient, 10.6 % without, 11.4 % before with colored icons and full arcs.
 - Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). Dimmed and made smaller after that run: at 10:08 it lights 7.6 % of the round screen instead of 9.1 %, with 38 % less light (computed from screenshots).
@@ -29,12 +29,13 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - The battery is not fixed any more: below 20 % the top arc shows it in red with icon and value (`topArc()`), unless the bottom arc or a field shows it already. Always-on then has a small dim red battery below the time.
 - Each arc has an icon and its exact value (`drawArcLabel`), Tristan wants the numbers at a glance.
 - One accent for the minutes, the day and both arcs. Icons are neutral (`ICON`, default) or colored, a setting: Tristan missed the colors for weather and sunset. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. The arcs are segments.
-- Eleven accents. Amp yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values).
+- Eleven accents. Neon yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values).
 - A subtle gradient above and below the black plate, as long as it stays cheap. Depth also comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
 - Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.
 - English only, no localization: menu, field names and date (`NAMES`, `DAYS`, `MONTHS`).
-- Every field has an icon, no text labels.
+- Every field has an icon, no text labels. A field can be empty.
+- MIT license, as in NextSet.
 
 ## How it works
 
@@ -45,7 +46,9 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - The menu shows the current choice below each setting (`choiceName()`).
 - A look (no complication types in `choiceTypes()`) is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. A tap on the arrows tries the next one (`onTap`, `onSelect` does not tell where a tap was), START or a tap elsewhere stores it, BACK does not. Data is chosen from a list.
 - The menu order is in `getSettingsView()`: looks first, then the data as on the face, rarely used things last. The setting numbers are stored on the watch, never renumber them; new ones go to the end. The same holds for `ACCENTS`. Both apps use the same order and names.
-- Units: Garmin's complications deliver metric values, `fieldValue()` converts temperature and altitude to the watch's units. `hourText()` follows the 12/24 hour setting, without AM/PM.
+- Two fields are not complications: `EMPTY` (Garmin's invalid type) and `RAIN` (own number 1000, from `Weather`). `fieldValue()` handles them and the recovery time (hours, from `ActivityMonitor`) before it asks for a complication, `open()` sends rain to the weather and ignores an empty field.
+- `FIELDS` and `NAMES` can be reordered freely, the watch stores the type.
+- Units: Garmin's complications deliver metric values, `fieldValue()` converts temperature, altitude and run distance to the watch's units. `hourText()` follows the 12/24 hour setting, without AM/PM.
 - `_asleep` selects the always-on drawing: date and time, shifted one step a minute through 16 places within 4 px.
 - Scalable fonts on the fr965: `RobotoCondensedBold`, `RobotoCondensedRegular`, `RobotoRegular`, `RobotoItalic`. There is no lighter weight, which is why always-on uses smaller text.
 
@@ -61,6 +64,7 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - `WatchFaceConfig` (Garmin's own watch face editor) does not support the fr965.
 - `drawArc` draws a full circle when both angles are equal; `drawArc` in `FaceView` skips empty parts.
 - The simulator reports intensity minutes for the day, the watch for the week.
+- The simulator invents a new Body Battery and stress value on every read, so an arc and its number differ there.
 - If a field stays stale without a subscription, subscribe to that type only.
 
 ## Rules

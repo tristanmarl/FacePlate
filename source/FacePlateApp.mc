@@ -5,12 +5,12 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// In the order of COLORS. Amp yellow is the Forerunner 970's band, orange the fenix 9's.
+// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's.
 const ACCENTS = [
     0x2FE0C8, 0x5CC4FF, 0xB79BFF, 0xFF7AC0, 0xFF6A1F, 0xFFB020, 0xFFE04A, 0xE8F53C, 0xA6E22E, 0x4CD964, 0xB4C0CC
 ] as Array<Number>;
 const COLORS = [
-    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Amp yellow", "Lime", "Green", "Silver"
+    "Teal", "Ice blue", "Violet", "Pink", "Orange", "Amber", "Yellow", "Neon yellow", "Lime", "Green", "Silver"
 ] as Array<String>;
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
@@ -33,17 +33,24 @@ const DEFAULTS = [
     0
 ] as Array<Number>;
 
+// Fields that are not a complication: nothing, and the chance of rain, a number that Garmin does not use.
+const EMPTY = Complications.COMPLICATION_TYPE_INVALID as Number;
+const RAIN = 1000;
+
 // Everything a field can show: outside, body, activity, the rest. Only types whose value reads
 // well without a unit label.
 const FIELDS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
+    RAIN,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_STEPS,
     Complications.COMPLICATION_TYPE_CALORIES,
     Complications.COMPLICATION_TYPE_BODY_BATTERY,
     Complications.COMPLICATION_TYPE_STRESS,
+    Complications.COMPLICATION_TYPE_RECOVERY_TIME,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
+    Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
@@ -51,14 +58,15 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_ALTITUDE,
     Complications.COMPLICATION_TYPE_VO2MAX_RUN,
     Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
-    Complications.COMPLICATION_TYPE_PULSE_OX
+    Complications.COMPLICATION_TYPE_PULSE_OX,
+    EMPTY
 ] as Array<Number>;
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Sunrise / sunset", "Heart rate", "Steps", "Calories", "Body Battery", "Stress",
-    "Intensity minutes", "Floors climbed", "Battery", "Notifications", "Next event", "Altitude",
-    "VO2 max", "Respiration", "Pulse Ox"
+    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Calories", "Body Battery",
+    "Stress", "Recovery time", "Intensity minutes", "Weekly run distance", "Floors climbed", "Battery",
+    "Notifications", "Next event", "Altitude", "VO2 max", "Respiration", "Pulse Ox", "Empty"
 ] as Array<String>;
 
 // Everything an arc can show: values up to 100, up to a goal, and the day from sunrise to sunset.
@@ -183,6 +191,12 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     }
 
     private function open(type as Number) as Boolean {
+        if (type == EMPTY) {
+            return false;
+        }
+        if (type == RAIN) {
+            type = Complications.COMPLICATION_TYPE_CURRENT_WEATHER as Number;
+        }
         try {
             Complications.exitTo(new Complications.Id(type as Complications.Type));
         } catch (e instanceof Lang.Exception) {

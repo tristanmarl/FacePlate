@@ -6,6 +6,8 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 1.0.0 (0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
 
+Submitted to the store on 2026-12-28, approval pending. Store limits: see `../FacePlate/CLAUDE.md`.
+
 ## Decisions by Tristan
 
 - The fields that make way for the hands are the point of this face, next to the clean pilot look (Tristan, 2026-12-28). They come first in the store text and have their own GIF: a simulator capture without hands, plus the hands and the positions `place()` calculates for each minute from 10:08 to 11:08.

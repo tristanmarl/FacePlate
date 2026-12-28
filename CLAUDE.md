@@ -21,7 +21,9 @@ Normal wearing, no battery protocol: Tristan finds such numbers arbitrary. What 
 
 ## Store
 
-`docs/store/listing.md` has the texts, the order of the pictures and the answers for the form. The faces are captures of the fr965 simulator with a fixed time and fixed values. Convert screenshots from the display's color profile to sRGB, otherwise the colors are too pale. Limits: cover 500 x 500 and 300 kB, screen images 150 kB each, hero 1440 x 720 and 2 MB, title 50 characters. No claims about battery life or efficiency compared with other faces, nothing was measured on a watch.
+Tristan submitted 1.0.0 of both apps on 2026-12-28, Garmin's approval is pending (up to 3 days). From now on the list of fixed things below counts. App Migration is off: a new watch is viewed in the simulator first and comes with an update.
+
+`docs/store/listing.md` has the texts, the order of the pictures and the answers for the form. The faces are captures of the fr965 simulator with a fixed time and fixed values. Convert screenshots from the display's color profile to sRGB, otherwise the colors are too pale. Limits: cover 500 x 500 and 300 kB, screen images 150 kB each, hero 1440 x 720 and 2 MB, title 50 characters. The 64 color device icon must be a PNG with a color table: saved as RGB like the 24 bit icon, the store takes it for the same icon and stops half way, with the app already submitted. No claims about battery life or efficiency compared with other faces, nothing was measured on a watch.
 
 ## Decisions by Tristan, do not reopen
 

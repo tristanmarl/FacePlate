@@ -23,7 +23,7 @@ So far checked in the simulator only.
 - The four fields, the two arcs, the color, the icons (neutral or colored) and the always-on digits (filled or outlined) are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - English only, whatever the watch language is: menu, field names, date.
 - Fields are Garmin's native complications (`FIELDS` in `FacePlateApp.mc`), the chance of rain or empty; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
-- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). It is made of segments and lights up in the accent color. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
+- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). It is made of segments in the accent color, lighter toward the full end. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
 - Press and hold on a field or an arc opens Garmin's app for it, on the date the calendar.
 - Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
 - 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.

@@ -9,6 +9,10 @@ import Toybox.WatchUi;
 const ACCENTS = [
     0x5CC4FF, 0x78FFA2, 0xA6E22E, 0xE8F53C, 0xFF6A1F, 0xFF7AC0, 0xB79BFF, 0xB4C0CC
 ] as Array<Number>;
+// The lighter shade that each accent reaches at the full end of an arc.
+const ARC_TIPS = [
+    0xA6F0FF, 0xD6FF9E, 0xF0F46A, 0xF6FF8C, 0xFFC23C, 0xFFBE96, 0x8CC8FF, 0xF2F6F9
+] as Array<Number>;
 const COLORS = [
     "Ice blue", "Lume green", "Lime", "Neon yellow", "Orange", "Pink", "Violet", "Silver"
 ] as Array<String>;

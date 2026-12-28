@@ -72,6 +72,9 @@ class FaceView extends WatchUi.WatchFace {
         [3, 0], [2, 2], [0, 3], [-2, 2], [-3, 0], [-2, -2], [0, -3], [2, -2]
     ] as Array<Array<Number> >;
 
+    // Of the top and the bottom arc.
+    private const SEGMENTS = [31, 38] as Array<Number>;
+
     private const DITHER = [0x000000, 0x040404, 0x020202, 0x060606] as Array<Number>;
 
     // Garmin's scalable system fonts, nothing is bundled.
@@ -88,12 +91,10 @@ class FaceView extends WatchUi.WatchFace {
     private var _accentShadow as Number = 0;
     private var _accentDim as Number = 0;
 
-    // The gaps between the segments of the arcs, every 4 degrees.
-    private var _gaps as Array<Array<Float> > = [] as Array<Array<Float> >;
-
-    // The background with the arcs, kept until an arc changes. Text is not part of it, that is slow in a bitmap.
+    // The background with the arcs and the time, each redrawn only when it changes.
     private var _back as BufferedBitmap? = null;
-    private var _shown as String = "";
+    private var _shownArcs as String = "";
+    private var _shownTime as String = "";
 
     private var _asleep as Boolean = false;
     // The time in always-on as outlines only.
@@ -108,7 +109,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _sunRises as Boolean = false;
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
 
-    // Percent of the top and the bottom arc.
+    // Lit segments of the top and the bottom arc.
     private var _arcs as Array<Number> = [0, 0] as Array<Number>;
     private var _arcValues as Array<String> = ["", ""] as Array<String>;
     private var _daylight as Number = 0;
@@ -124,14 +125,11 @@ class FaceView extends WatchUi.WatchFace {
         _dataFont = font("RobotoCondensedBold", 44);
         _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
-        for (var angle = 28; angle <= 346; angle += angle == 152 ? 42 : 4) {
-            var x = Math.cos(Math.toRadians(angle)).toFloat();
-            var y = Math.sin(Math.toRadians(angle)).toFloat();
-            _gaps.add([C + 211 * x, C - 211 * y, C + 224 * x, C - 224 * y] as Array<Float>);
-        }
         try {
-            _back = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
+            var back = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
                 as BufferedBitmap;
+            drawBack(canvas(back.getDc()));
+            _back = back;
         } catch (e instanceof Lang.Exception) {
             _back = null;
         }
@@ -191,7 +189,8 @@ class FaceView extends WatchUi.WatchFace {
         _arcTypes = [topArc(), setting(BOTTOM_ARC)] as Array<Number>;
         for (var i = 0; i < 2; i++) {
             var part = arcValue(_arcTypes[i]);
-            _arcs[i] = part < 0 ? 0 : (part > 100 ? 100 : part);
+            // Whole segments only, the last one lights up when the goal is reached.
+            _arcs[i] = SEGMENTS[i] * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
             // Next to an arc there is room for the exact steps.
             _arcValues[i] = _arcTypes[i] == Complications.COMPLICATION_TYPE_STEPS ? _steps.toString()
                 : fieldValue(_arcTypes[i]);
@@ -313,25 +312,26 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var middle = C + timeShift(dc, _timeFont, hour, minute);
-        // Whole segments only, the last one lights up when the goal is reached.
-        var top = 31 * _arcs[0] / 100 * 4;
-        var bottom = 38 * _arcs[1] / 100 * 4;
         var back = _back;
         if (back == null) {
-            drawBack(dc, top, bottom);
+            drawBack(dc);
+            drawArcs(dc);
+            drawPlate(dc, middle, hour, minute);
         } else {
-            var shown = [top, bottom, arcColor(_arcTypes[0]), arcColor(_arcTypes[1])].toString();
-            if (!shown.equals(_shown)) {
-                _shown = shown;
-                drawBack(canvas(back.getDc()), top, bottom);
+            var backDc = canvas(back.getDc());
+            backDc.setAntiAlias(true);
+            var arcs = [_accent, alert(_arcTypes[0], 0), _arcs[0], alert(_arcTypes[1], 0), _arcs[1]].toString();
+            if (!arcs.equals(_shownArcs)) {
+                _shownArcs = arcs;
+                _shownTime = "";
+                drawArcs(backDc);
+            }
+            if (!_shownTime.equals(hour + minute)) {
+                _shownTime = hour + minute;
+                drawPlate(backDc, middle, hour, minute);
             }
             dc.drawBitmap(0, 0, back);
         }
-
-        // Twice below in darker shades: the edge of the raised digits.
-        drawTime(dc, middle, 5, hour, 0x262C32, minute, _accentShadow);
-        drawTime(dc, middle, 3, hour, 0x5A646D, minute, _accentEdge);
-        drawTime(dc, middle, 0, hour, 0xEEF1F3, minute, _accent);
 
         drawArcLabel(dc, 70, _arcTypes[0], _arcValues[0]);
         drawArcLabel(dc, 420, _arcTypes[1], _arcValues[1]);
@@ -345,26 +345,29 @@ class FaceView extends WatchUi.WatchFace {
         text(dc, left, 138, _dateFont, today.day.toString(), Graphics.TEXT_JUSTIFY_LEFT);
 
         dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-        text(dc, middle, 279, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
         text(dc, middle + 29 + dc.getTextWidthInPixels(minute, _timeFont), 279, _dataFont,
             today.sec.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
 
-        // The only value that is read on every redraw.
+        for (var i = 0; i < 4; i++) {
+            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
+                _values[i] = pulse();
+            }
+            drawField(dc, i);
+        }
+    }
+
+    // The only value that is read on every redraw.
+    private function pulse() as String {
         var activity = Activity.getActivityInfo();
         var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
         if (pulse == null) {
             // Garmin's own field may still have one.
             pulse = read(Complications.COMPLICATION_TYPE_HEART_RATE) as Number?;
         }
-        for (var i = 0; i < 4; i++) {
-            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
-                _values[i] = pulse == null ? "--" : pulse.toString();
-            }
-            drawField(dc, i);
-        }
+        return pulse == null ? "--" : pulse.toString();
     }
 
-    private function drawBack(dc as Canvas, top as Number, bottom as Number) as Void {
+    private function drawBack(dc as Canvas) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
         dc.setAntiAlias(true);
@@ -384,17 +387,19 @@ class FaceView extends WatchUi.WatchFace {
         dc.setPenWidth(2);
         dc.setColor(0x39434C, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(C, C, 205);
+    }
 
-        dc.setPenWidth(9);
-        drawArc(dc, 152, top, 124, Graphics.ARC_CLOCKWISE, arcColor(_arcTypes[0]));
-        drawArc(dc, 194, bottom, 152, Graphics.ARC_COUNTER_CLOCKWISE, arcColor(_arcTypes[1]));
-        dc.setPenWidth(4);
+    private function drawArcs(dc as Canvas) as Void {
+        dc.setPenWidth(14);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        for (var i = 0; i < _gaps.size(); i++) {
-            dc.drawLine(_gaps[i][0], _gaps[i][1], _gaps[i][2], _gaps[i][3]);
-        }
+        dc.drawCircle(C, C, 217);
+        dc.setPenWidth(9);
+        drawArc(dc, 0, 149, -4);
+        drawArc(dc, 1, 194, 4);
+    }
 
-        // The raised plate: black, it only shows by its edges and cuts off the arcs.
+    // The raised plate with the time: black, it only shows by its edges and cuts off the arcs.
+    private function drawPlate(dc as Canvas, x as Number, hour as String, minute as String) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, 160, 454, 134);
         dc.setColor(0xAEB8C1, Graphics.COLOR_TRANSPARENT);
@@ -403,6 +408,13 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillRectangle(0, 294, 454, 2);
         dc.setColor(0x2A323A, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, 296, 454, 6);
+
+        // Twice below in darker shades: the edge of the raised digits.
+        drawTime(dc, x, 5, hour, 0x262C32, minute, _accentShadow);
+        drawTime(dc, x, 3, hour, 0x5A646D, minute, _accentEdge);
+        drawTime(dc, x, 0, hour, 0xEEF1F3, minute, _accent);
+        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
+        text(dc, x, 279, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Part of the time in always-on. The SDK has no outlined text: the outline is the text drawn
@@ -438,18 +450,15 @@ class FaceView extends WatchUi.WatchFace {
         text(dc, x + 21, 279 + drop, _timeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
-    // Equal angles would draw a full circle, so empty parts are skipped.
-    private function drawArc(dc as Canvas, start as Number, filled as Number, length as Number,
-            direction as ArcDirection, color as Number) as Void {
-        var sign = direction == Graphics.ARC_CLOCKWISE ? -1 : 1;
-        var split = start + sign * filled;
-        if (filled < length) {
-            dc.setColor(0x303236, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(C, C, 217, direction, split, start + sign * length);
-        }
-        if (filled > 0) {
-            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(C, C, 217, direction, start, split);
+    // Segments of 3 degrees every 4 degrees, drawArc() takes whole degrees only. The accent gets lighter from one to
+    // the next, the red of a low battery does not.
+    private function drawArc(dc as Canvas, index as Number, start as Number, step as Number) as Void {
+        var color = alert(_arcTypes[index], _accent);
+        var tip = color == _accent ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
+        for (var i = 0; i < SEGMENTS[index]; i++) {
+            dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS[index]) : 0x303236,
+                Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(C, C, 217, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);
         }
     }
 
@@ -466,14 +475,13 @@ class FaceView extends WatchUi.WatchFace {
     private function drawArcLabel(dc as Canvas, y as Number, type as Number, value as String) as Void {
         var left = C - (40 + dc.getTextWidthInPixels(value, _dataFont)) / 2;
         drawIcon(dc, left + 16, y, type);
-        dc.setColor(type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : 0xEEF1F3,
-            Graphics.COLOR_TRANSPARENT);
+        dc.setColor(alert(type, 0xEEF1F3), Graphics.COLOR_TRANSPARENT);
         text(dc, left + 40, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
-    // The arcs have the colors of their icons.
-    private function arcColor(type as Number) as Number {
-        return type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : _accent;
+    // The color, or red for a low battery.
+    private function alert(type as Number, color as Number) as Number {
+        return type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : color;
     }
 
     // x is the icon's center, y the text baseline.

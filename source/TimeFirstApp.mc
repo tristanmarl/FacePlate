@@ -5,7 +5,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's.
+// In the order of COLORS. Yellow is the Forerunner 970's band, orange the fenix 9's.
 const ACCENTS = [
     0x5CC4FF, 0x78FFA2, 0xA6E22E, 0xE8F53C, 0xFF6A1F, 0xFF7AC0, 0xB79BFF, 0xB4C0CC
 ] as Array<Number>;
@@ -14,7 +14,7 @@ const ARC_TIPS = [
     0xA6F0FF, 0xD6FF9E, 0xF0F46A, 0xF6FF8C, 0xFFC23C, 0xFFBE96, 0x8CC8FF, 0xF2F6F9
 ] as Array<Number>;
 const COLORS = [
-    "Ice blue", "Lume green", "Lime", "Neon yellow", "Orange", "Pink", "Violet", "Silver"
+    "Blue", "Green", "Lime", "Yellow", "Orange", "Pink", "Violet", "Silver"
 ] as Array<String>;
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
@@ -152,7 +152,7 @@ function complicationOf(type as Number) as Complication? {
     }
 }
 
-class FacePlateApp extends Application.AppBase {
+class TimeFirstApp extends Application.AppBase {
     function initialize() {
         AppBase.initialize();
     }
@@ -167,7 +167,7 @@ class FacePlateApp extends Application.AppBase {
         var names = ["Color", "Icons", "Top arc", "Top left", "Top right", "Bottom left", "Bottom right",
             "Bottom arc", "Always-on"];
         var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, ALWAYS_ON];
-        var menu = new WatchUi.Menu2({:title => "FacePlate"});
+        var menu = new WatchUi.Menu2({:title => "TimeFirst"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
         }

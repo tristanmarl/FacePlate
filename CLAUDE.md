@@ -1,10 +1,12 @@
 # CLAUDE.md
 
-FacePlate is a Monkey C Connect IQ watch face for round AMOLED watches with API 5.2 or newer and a watch face memory limit of 128 KB: 32 device ids, 360 to 466 px, `README.md` lists the watches. Tristan's watch is the Forerunner 965 (`fr965`, 454 x 454, API 5.2). Build commands are in `README.md`. Toolchain and style follow the sibling repos NextSet and coldstart (SDK 9.2.0, four spaces, typed parameters and returns, strict type check, one signing key per app).
+TimeFirst is a Monkey C Connect IQ watch face for round AMOLED watches with API 5.2 or newer and a watch face memory limit of 128 KB: 32 device ids, 360 to 466 px, `README.md` lists the watches. Tristan's watch is the Forerunner 965 (`fr965`, 454 x 454, API 5.2). Build commands are in `README.md`. Toolchain and style follow the sibling repos NextSet and coldstart (SDK 9.2.0, four spaces, typed parameters and returns, strict type check, one signing key per app).
+
+Until 2026-12-28 the apps were called FacePlate and PilotPlate. Tristan renamed them to TimeFirst and TimeFirst Pilot before the first release. The folders on the Mac (`FacePlate`, `PilotPlate`) and the signing keys (`FacePlateDeveloperKey.der`, `PilotPlateDeveloperKey.der`) keep their old names: **never create new keys for the new names.**
 
 ## State
 
-Version 0.1.0 builds strict without errors (warnings only for the launcher icon, which is scaled from 65 to 60 or 54 px for some watches) and was checked in the fr965 simulator on 2026-12-27 (settings, fields, arcs, always-on). The looks match `docs/target.png` except where Tristan changed it later: English date, icons instead of short names, time in the center, seconds, configurable arcs in segments, one accent. Both apps build for all 32 watches. On the same day they were viewed in the simulator on every 454 px watch and, for the other sizes, on fenix 9 Pro 51 mm (466), Forerunner 265 and fenix 8 43 mm (416), Forerunner 165 (390) and 265S (360), FacePlate also on Venu 4 41 mm. Always-on was viewed on every size, press and hold gives the same result for 15 points on every size. A redraw takes about as long on the fr265 as on the fr965. **Nothing has been checked on a watch yet.**
+Version 1.0.0 (0.1.0 was the beta) builds strict without errors (warnings only for the launcher icon, which is scaled from 65 to 60 or 54 px for some watches) and was checked in the fr965 simulator on 2026-12-27 (settings, fields, arcs, always-on). The looks match `docs/target.png` except where Tristan changed it later: English date, icons instead of short names, time in the center, seconds, configurable arcs in segments, one accent. Both apps build for all 32 watches. On the same day they were viewed in the simulator on every 454 px watch and, for the other sizes, on fenix 9 Pro 51 mm (466), Forerunner 265 and fenix 8 43 mm (416), Forerunner 165 (390) and 265S (360), FacePlate also on Venu 4 41 mm. Always-on was viewed on every size, press and hold gives the same result for 15 points on every size. A redraw takes about as long on the fr265 as on the fr965. Both betas run on Tristan's fr965 since 2026-12-28 (Tristan), without results so far; no other watch was tried.
 
 Simulator numbers (`docs/simulator.png` shows the four looks):
 
@@ -15,7 +17,11 @@ Simulator numbers (`docs/simulator.png` shows the four looks):
 
 ## Next: on the watch (Tristan)
 
-Icons readable at a glance, fields without a subscription stay current, press and hold opens an app for every field type in use, the arcs, two full days of battery use.
+Normal wearing, no battery protocol: Tristan finds such numbers arbitrary. What counts is a crash, a stale or wrong value, something hard to read, a battery that is clearly empty sooner. All options and defaults stay as they are (Tristan, 2026-12-28).
+
+## Store
+
+`docs/store/listing.md` has the texts, the order of the pictures and the answers for the form. The faces are captures of the fr965 simulator with a fixed time and fixed values. Convert screenshots from the display's color profile to sRGB, otherwise the colors are too pale. Limits: cover 500 x 500 and 300 kB, screen images 150 kB each, hero 1440 x 720 and 2 MB, title 50 characters. No claims about battery life or efficiency compared with other faces, nothing was measured on a watch.
 
 ## Decisions by Tristan, do not reopen
 
@@ -28,8 +34,8 @@ Icons readable at a glance, fields without a subscription stay current, press an
 - The time is centered on the screen in both modes, as a whole and not on the colon. Seconds only awake.
 - The battery is not fixed any more: below 20 % the top arc shows it in red with icon and value (`topArc()`), unless the bottom arc or a field shows it already. Always-on then has a small dim red battery below the time.
 - Each arc has an icon and its exact value (`drawArcLabel`), Tristan wants the numbers at a glance.
-- One accent for the minutes, the day and both arcs. Icons are neutral (`ICON`, default) or colored, a setting: Tristan missed the colors for weather and sunset. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. The arcs are segments and get lighter toward the full end (`ARC_TIPS`), except a red one. The digits stay one color (Tristan, after trying gradients in them): the minutes would come closer to the off-white hour. No gradient from yellow to cyan as on Garmin's own face. PilotPlate's ring stays plain, its marks are too thin to show it.
-- Eight accents, ice blue is the default. There were sixteen, Tristan found that too many: teal, lume blue, amber, yellow, lume orange and green were too close to others, alpine green and olive looked gray. Lume green is measured from a photo of a glowing dial that Tristan sent. Neon yellow is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values). Every accent has a contrast of at least 7 on black. Red is kept for the low battery.
+- One accent for the minutes, the day and both arcs. Icons are neutral (`ICON`, default) or colored, a setting: Tristan missed the colors for weather and sunset. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. The arcs are segments and get lighter toward the full end (`ARC_TIPS`), except a red one. The digits stay one color (Tristan, after trying gradients in them): the minutes would come closer to the off-white hour. No gradient from yellow to cyan as on Garmin's own face. The ring of TimeFirst Pilot stays plain, its marks are too thin to show it.
+- Eight accents with plain names (Tristan, they were called ice blue, lume green and neon yellow before), blue is the default. There were sixteen, Tristan found that too many: teal, lume blue, amber, a second yellow and green and lume orange were too close to others, alpine green and olive looked gray. Green (0x78FFA2) is measured from a photo of a glowing dial that Tristan sent. Yellow (0xE8F53C) is the band of the Forerunner 970, orange the fenix 9's band, brighter (both by eye from product photos, Garmin gives no values). Every accent has a contrast of at least 7 on black. Red is kept for the low battery.
 - A subtle gradient above and below the black plate, as long as it stays cheap. Depth also comes from the plate's edge lines and the digits' edge. The hour is off-white and the minutes take the accent; no pure white areas.
 - Pixel shift in always-on.
 - Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.

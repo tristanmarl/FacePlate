@@ -1,4 +1,4 @@
-# FacePlate
+# TimeFirst
 
 Watch face for Garmin watches with a round AMOLED display, such as the Forerunner 965 and 265 or the fēnix 8. Time and date first, then two configurable arcs and four configurable fields. Default: Body Battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
 
@@ -14,15 +14,15 @@ Round AMOLED watches with Connect IQ 5.2 or newer:
 
 Not the Solar and other 64-color models: they would need their own colors and always-on.
 
-So far checked in the simulator only.
+Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
 ## Rules
 
 - Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
 - Data is read once per wake-up; only the heart rate is read on every redraw. Always-on draws only date and time and reads no other data.
-- The four fields, the two arcs, the color, the icons (neutral or colored) and the always-on digits (filled or outlined) are set on the watch only: watch face list > FacePlate > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The four fields, the two arcs, the color, the icons (neutral or colored) and the always-on digits (filled or outlined) are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - English only, whatever the watch language is: menu, field names, date.
-- Fields are Garmin's native complications (`FIELDS` in `FacePlateApp.mc`), the chance of rain or empty; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
+- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain or empty; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
 - An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). It is made of segments in the accent color, lighter toward the full end. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
 - Press and hold on a field or an arc opens Garmin's app for it, on the date the calendar.
 - Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
@@ -39,13 +39,13 @@ mkdir -p bin
 KEY="$HOME/.garmin-keys/FacePlateDeveloperKey.der"
 # Only if there is none yet. Keep a backup: without this key the published app can never be updated.
 [ -e "$KEY" ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"
-monkeyc -f monkey.jungle -d fr965 -o bin/FacePlate.prg -y "$KEY"
-connectiq && monkeydo bin/FacePlate.prg fr965
-monkeyc -e -r -w -f monkey.jungle -o bin/FacePlate.iq -y "$KEY"             # store package
-monkeyc -e -r -w -f monkey.beta.jungle -o bin/FacePlate-beta.iq -y "$KEY"   # beta package
+monkeyc -f monkey.jungle -d fr965 -o bin/TimeFirst.prg -y "$KEY"
+connectiq && monkeydo bin/TimeFirst.prg fr965
+monkeyc -e -r -w -f monkey.jungle -o bin/TimeFirst.iq -y "$KEY"             # store package
+monkeyc -e -r -w -f monkey.beta.jungle -o bin/TimeFirst-beta.iq -y "$KEY"   # beta package
 ```
 
-To run it on the watch, copy `bin/FacePlate.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
+To run it on the watch, copy `bin/TimeFirst.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
 
 The beta has its own app ID (`manifest.beta.xml`); keep its version and permissions the same as in `manifest.xml`. Upload it with "Beta App" checked, it is then visible to your own account only. Text and images for the store are in `docs/store`.
 

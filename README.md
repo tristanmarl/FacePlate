@@ -1,6 +1,6 @@
 # TimeFirst
 
-Watch face for Garmin watches with a round AMOLED display, such as the Forerunner 965 and 265 or the fēnix 8. Time and date first, then two configurable arcs and four configurable fields. Default: Body Battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
+Watch face for Garmin watches with a round AMOLED display, such as the Forerunner 965 and 265 or the fēnix 8. Time and date first, then two configurable arcs and four configurable fields. Default: battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
 
 ## Watches
 

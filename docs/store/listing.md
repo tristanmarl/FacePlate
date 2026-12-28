@@ -11,7 +11,7 @@ The time, big and clear. Then the date. Then your data.
 TimeFirst is a digital watch face for round AMOLED Garmin watches, made to be read at a glance: large digits, high contrast, one accent color, and every value with an icon and its exact number.
 
 TWO ARCS WITH THEIR EXACT VALUE
-Body Battery at the top and steps toward your goal at the bottom. Or choose battery, stress, floors, intensity minutes or daylight. Below 20 % the battery always shows, in red.
+Battery at the top and steps toward your goal at the bottom. Or choose Body Battery, stress, floors, intensity minutes or daylight. Below 20 % the battery always shows, in red.
 
 FOUR FIELDS OF YOUR CHOICE
 Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or empty.
@@ -44,7 +44,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.0.0. What's new: First release.
+- Version: 1.0.1. What's new: New default look: yellow, colored icons, battery in the top arc. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`

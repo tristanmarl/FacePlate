@@ -30,11 +30,11 @@ const DEFAULTS = [
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_CALORIES,
-    0x5CC4FF,
+    0xE8F53C,
     0,
-    Complications.COMPLICATION_TYPE_BODY_BATTERY,
+    Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_STEPS,
-    0
+    1
 ] as Array<Number>;
 
 // Fields that are not a complication: nothing, and the chance of rain, a number that Garmin does not use.

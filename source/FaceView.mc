@@ -42,7 +42,7 @@ class FaceView extends WatchUi.WatchFace {
 
     // Where the fields (top, left, bottom) and the date may move to: left, top, width, height.
     private const BANDS = [
-        [106, 105, 253, 40], [30, 177, 135, 100], [95, 309, 264, 40], [302, 172, 124, 110]
+        [106, 105, 253, 40], [30, 177, 200, 100], [95, 309, 264, 40], [302, 172, 124, 110]
     ] as Array<Array<Number> >;
 
     private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
@@ -103,12 +103,13 @@ class FaceView extends WatchUi.WatchFace {
     // Ends of the 60 minute marks.
     private var _marks as Array<Array<Float> > = [] as Array<Array<Float> >;
 
-    // Everything but the hands and the heart rate, redrawn only with new data and at midnight.
-    // Null if there is no graphics memory, then it is drawn every time.
+    // Everything but the hands, only what changes is redrawn. Null if there is no graphics memory, then
+    // everything is drawn every time.
     private var _face as BufferedBitmap? = null;
-    private var _faceDay as Number = 0;
-    // What it shows, to notice new data.
+    // What it shows: the fixed parts, the lit marks of the ring (-99 is none drawn yet), fields and date.
     private var _shown as String = "";
+    private var _shownLit as Number = -99;
+    private var _shownSpots as Array<String> = ["", "", "", ""] as Array<String>;
     // The minute for which the fields and the date were moved out of the way of the hands.
     private var _placedMinute as Number = -1;
     // Fields that have room beside the hands only without their icon.
@@ -231,14 +232,6 @@ class FaceView extends WatchUi.WatchFace {
         }
         for (var i = 0; i < 3; i++) {
             _values[i] = fieldValue(_fields[i]);
-        }
-
-        // Waking up is much faster if the face can stay as it is.
-        var shown = [_battery, _ring, _ringPart, _accent, _colored, _condition, _sun, _sunRises, _fields,
-            _values].toString();
-        if (!shown.equals(_shown)) {
-            _shown = shown;
-            _faceDay = 0;
         }
         _placedMinute = -1;
     }
@@ -370,41 +363,30 @@ class FaceView extends WatchUi.WatchFace {
             return;
         }
 
-        var face = _face;
-        if (_placedMinute != today.min) {
+        // Also after load().
+        var changed = _placedMinute != today.min;
+        if (changed) {
             _placedMinute = today.min;
             for (var i = 0; i < 4; i++) {
-                if (place(dc, i, hourAngle, today.min) && face != null && _faceDay == today.day) {
-                    var faceDc = canvas(face.getDc());
-                    var band = BANDS[i];
-                    faceDc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                    faceDc.fillRectangle(band[0], band[1], band[2], band[3]);
-                    drawSpot(faceDc, i, day, number);
-                }
+                place(dc, i, hourAngle, today.min);
             }
-        }
-        if (face == null) {
-            drawFace(dc, day, number);
-        } else {
-            if (_faceDay != today.day) {
-                _faceDay = today.day as Number;
-                drawFace(canvas(face.getDc()), day, number);
-            }
-            dc.drawBitmap(0, 0, face);
-        }
-
-        // The only value that is read on every redraw.
-        var activity = Activity.getActivityInfo();
-        var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
-        if (pulse == null) {
-            // Garmin's own field may still have one.
-            pulse = read(Complications.COMPLICATION_TYPE_HEART_RATE) as Number?;
         }
         for (var i = 0; i < 3; i++) {
             if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE) {
-                _values[i] = pulse == null ? "--" : pulse.toString();
-                drawField(dc, i);
+                var value = pulse();
+                changed = changed || !value.equals(_values[i]);
+                _values[i] = value;
             }
+        }
+        var face = _face;
+        if (face == null) {
+            _shown = "";
+            updateFace(dc, day, number);
+        } else {
+            if (changed) {
+                updateFace(canvas(face.getDc()), day, number);
+            }
+            dc.drawBitmap(0, 0, face);
         }
 
         drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C), LIGHT, 0x808080);
@@ -427,23 +409,86 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(C, C, _secondHand < 2 ? 2 : 5);
     }
 
-    private function drawFace(dc as Canvas, day as String, number as String) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        dc.setAntiAlias(true);
+    // The only value that is read on every redraw.
+    private function pulse() as String {
+        var activity = Activity.getActivityInfo();
+        var pulse = (activity == null ? null : activity.currentHeartRate) as Number?;
+        if (pulse == null) {
+            // Garmin's own field may still have one.
+            pulse = read(Complications.COMPLICATION_TYPE_HEART_RATE) as Number?;
+        }
+        return pulse == null ? "--" : pulse.toString();
+    }
 
-        // The minute ring lights up clockwise.
-        var ringColor = ringColor();
-        // Darker next to silver.
-        var unlit = _accent == 0xB4C0CC ? 0x50575E : 0x8A939B;
-        for (var i = 0; i < 60; i++) {
-            if (i % 5 != 0) {
-                var lit = i * 100 <= _ringPart * 60;
-                dc.setColor(lit ? ringColor : unlit, Graphics.COLOR_TRANSPARENT);
-                dc.setPenWidth(lit ? 4 : 3);
-                dc.drawLine(_marks[i][0], _marks[i][1], _marks[i][2], _marks[i][3]);
+    private function updateFace(dc as Canvas, day as String, number as String) as Void {
+        dc.setAntiAlias(true);
+        var shown = [_accent, ringColor(), _colored, _battery, _sunAngle].toString();
+        if (!shown.equals(_shown)) {
+            _shown = shown;
+            _shownLit = -99;
+            _shownSpots = ["", "", "", ""] as Array<String>;
+            drawFace(dc);
+        }
+        var lit = _ringPart * 60 / 100;
+        if (lit != _shownLit) {
+            drawRing(dc, lit);
+            _shownLit = lit;
+        }
+        for (var i = 0; i < 4; i++) {
+            var spot = (i == 3 ? [day, number, shifts[3]]
+                : [_fields[i], _values[i], shifts[i], _bare[i], _condition, _sunRises]).toString();
+            if (!spot.equals(_shownSpots[i])) {
+                _shownSpots[i] = spot;
+                var band = BANDS[i];
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                // Rain and snow fall 5 pixels out of the band.
+                dc.fillRectangle(band[0], band[1], band[2], band[3] + 5);
+                if (i == 3) {
+                    drawDate(dc, day, number);
+                } else {
+                    drawField(dc, i);
+                }
             }
         }
+    }
+
+    // The minute ring lights up clockwise. Only the marks that change, then the sun on top.
+    private function drawRing(dc as Canvas, lit as Number) as Void {
+        // Darker next to silver.
+        var unlit = _accent == 0xB4C0CC ? 0x50575E : 0x8A939B;
+        for (var i = 1; i < 60; i++) {
+            var on = i <= lit;
+            var was = i <= _shownLit;
+            if (i % 5 != 0 && (on != was || _shownLit == -99)) {
+                if (was) {
+                    drawMark(dc, i, Graphics.COLOR_BLACK, 7);
+                }
+                drawMark(dc, i, on ? ringColor() : unlit, on ? 4 : 3);
+            }
+        }
+
+        // The next sunrise or sunset, where the hour hand will be.
+        var sunAngle = _sunAngle;
+        if (sunAngle != null) {
+            var sunX = C + 215 * Math.sin(sunAngle).toFloat();
+            var sunY = C - 215 * Math.cos(sunAngle).toFloat();
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(sunX, sunY, 10);
+            dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(sunX, sunY, 7);
+        }
+    }
+
+    private function drawMark(dc as Canvas, index as Number, color as Number, width as Number) as Void {
+        var mark = _marks[index];
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(width);
+        dc.drawLine(mark[0], mark[1], mark[2], mark[3]);
+    }
+
+    private function drawFace(dc as Canvas) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 12; i++) {
             dc.fillPolygon(turn(HOUR_MARK, i * Math.PI / 6, C, C));
@@ -468,31 +513,9 @@ class FaceView extends WatchUi.WatchFace {
             text(dc, numeral[1], numeral[2], _numeralFont, numeral[0].toString(),
                 Graphics.TEXT_JUSTIFY_CENTER);
         }
-
-        // The next sunrise or sunset, where the hour hand will be.
-        var sunAngle = _sunAngle;
-        if (sunAngle != null) {
-            var sunX = C + 215 * Math.sin(sunAngle).toFloat();
-            var sunY = C - 215 * Math.cos(sunAngle).toFloat();
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(sunX, sunY, 10);
-            dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(sunX, sunY, 7);
-        }
-
-        for (var i = 0; i < 4; i++) {
-            drawSpot(dc, i, day, number);
-        }
     }
 
-    // A field (not the heart rate, which is not part of the face) or the date.
-    private function drawSpot(dc as Canvas, index as Number, day as String, number as String) as Void {
-        if (index < 3) {
-            if (_fields[index] != Complications.COMPLICATION_TYPE_HEART_RATE) {
-                drawField(dc, index);
-            }
-            return;
-        }
+    private function drawDate(dc as Canvas, day as String, number as String) as Void {
         var y = C + shifts[3];
         var left = 364 - dc.getTextWidthInPixels(day + number, _dataFont) / 2;
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
@@ -518,14 +541,12 @@ class FaceView extends WatchUi.WatchFace {
         return dc.getTextWidthInPixels(value, _dataFont) + iconWidth(index);
     }
 
-    // Finds the place of a field or the date (3) for this minute. True if it has changed.
-    private function place(dc as Canvas, index as Number, hourAngle as Decimal, minute as Number) as Boolean {
-        var bare = false;
+    // Finds the place of a field or the date (3) for this minute.
+    private function place(dc as Canvas, index as Number, hourAngle as Decimal, minute as Number) as Void {
         var shift = null as Number?;
         if (index == 3) {
             shift = freeShift(3, 364, 120, hourAngle, minute);
         } else {
-            bare = _bare[index];
             // The heart rate changes within the minute.
             var pulse = _fields[index] == Complications.COMPLICATION_TYPE_HEART_RATE;
             for (var i = 0; i < 2 && shift == null; i++) {
@@ -535,11 +556,8 @@ class FaceView extends WatchUi.WatchFace {
             }
             // No room at all: in the middle and with its icon.
             _bare[index] = _bare[index] && shift != null;
-            bare = bare != _bare[index];
         }
-        var last = shifts[index];
         shifts[index] = shift == null ? 0 : shift;
-        return bare || last != shifts[index];
     }
 
     // The shortest way out of the hands' reach within this minute: sideways at 12 and 6, up or down at 9

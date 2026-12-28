@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="1">
     <iq:application
-        entry="PilotPlateApp"
+        entry="TimeFirstPilotApp"
         id="F71DAB1054AE481DAC66F410BB819C04"
         launcherIcon="@Drawables.LauncherIcon"
         minSdkVersion="5.2.0"
-        version="0.1.0"
+        version="1.0.0"
         name="@Strings.AppName"
         type="watchface">
         <iq:products>

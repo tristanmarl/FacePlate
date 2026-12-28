@@ -1,4 +1,6 @@
-# PilotPlate
+# TimeFirst Pilot
+
+![The fields and the date move out of the way of the hands](docs/makes-way.gif)
 
 Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED display such as the Forerunner 965 and 265 or the fēnix 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
 
@@ -11,7 +13,7 @@ More:
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.
 - The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or choose see-through hands, then nothing moves.
-- The fields, the minute ring, the color, the icons (neutral or colored), the second hand and the hands are set on the watch only: watch face list > PilotPlate > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The fields, the minute ring, the color, the icons (neutral or colored), the second hand and the hands are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet, km/miles and 12/24 hours (sunrise, sunset) follow the watch settings.
 - Always-on shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).
@@ -29,7 +31,7 @@ Round AMOLED watches with Connect IQ 5.2 or newer:
 
 Not the Solar and other 64-color models: they would need their own colors and always-on.
 
-So far checked in the simulator only.
+Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
 ## Build
 
@@ -40,13 +42,13 @@ mkdir -p bin
 KEY="$HOME/.garmin-keys/PilotPlateDeveloperKey.der"
 # Only if there is none yet. Keep a backup: without this key the published app can never be updated.
 [ -e "$KEY" ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"
-monkeyc -r -w -f monkey.jungle -d fr965 -o bin/PilotPlate.prg -y "$KEY"
-monkeyc -e -r -w -f monkey.jungle -o bin/PilotPlate.iq -y "$KEY"             # store package
-monkeyc -e -r -w -f monkey.beta.jungle -o bin/PilotPlate-beta.iq -y "$KEY"   # beta package
-connectiq && monkeydo bin/PilotPlate.prg fr965
+monkeyc -r -w -f monkey.jungle -d fr965 -o bin/TimeFirstPilot.prg -y "$KEY"
+monkeyc -e -r -w -f monkey.jungle -o bin/TimeFirstPilot.iq -y "$KEY"             # store package
+monkeyc -e -r -w -f monkey.beta.jungle -o bin/TimeFirstPilot-beta.iq -y "$KEY"   # beta package
+connectiq && monkeydo bin/TimeFirstPilot.prg fr965
 ```
 
-To run it on the watch, copy `bin/PilotPlate.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
+To run it on the watch, copy `bin/TimeFirstPilot.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
 
 The beta has its own app ID (`manifest.beta.xml`); keep its version and permissions the same as in `manifest.xml`. Upload it with "Beta App" checked, it is then visible to your own account only. Text and images for the store are in `docs/store`.
 

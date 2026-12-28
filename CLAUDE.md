@@ -1,13 +1,14 @@
 # CLAUDE.md
 
-PilotPlate is the analog sibling of `../FacePlate`: the same watches and `Canvas.mc`, same toolchain, style, data code and icons. The rules and known facts in `../FacePlate/CLAUDE.md` apply here too. A fix in the shared code (`load`, `fieldValue`, icons, settings) belongs in both.
+TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders keep the old names): the same watches and `Canvas.mc`, same toolchain, style, data code and icons. The rules and known facts in `../FacePlate/CLAUDE.md` apply here too. A fix in the shared code (`load`, `fieldValue`, icons, settings) belongs in both.
 
 ## State
 
-0.1.0 builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. **Nothing has been checked on a watch yet.** About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
+1.0.0 (0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
 
 ## Decisions by Tristan
 
+- The fields that make way for the hands are the point of this face, next to the clean pilot look (Tristan, 2026-12-28). They come first in the store text and have their own GIF: a simulator capture without hands, plus the hands and the positions `place()` calculates for each minute from 10:08 to 11:08.
 - Readability first. Inspired by a pilot's watch: triangle at 12, large numerals, wide hands. No brand name or logo anywhere.
 - One value per axis: fields at 12, 9 and 6 (each can be empty), the date at 3. No sub-dials, no second row.
 - What the dial can show itself gets no field: battery in the triangle, one value of choice in the minute ring (steps by default, with the number in the field at 6, so that ring and field explain each other), next sunrise or sunset as a dot. The numbers are available as fields.
@@ -26,7 +27,7 @@ PilotPlate is the analog sibling of `../FacePlate`: the same watches and `Canvas
 
 - `ICON_WIDTHS` follows the order of `FIELDS`, so every icon has the same gap to its value.
 - `RINGS` lists what the ring can show, `ringValue()` returns percent. The fields are set in `load()`, so the low battery value goes away after charging. `shownField()` has that rule for drawing and for press and hold.
-- Values from 10000 are short, 12840 is 12.8k, rounded down (`shorten()`). FacePlate does the same in its fields and shows the exact steps next to an arc.
+- Values from 10000 are short, 12840 is 12.8k, rounded down (`shorten()`). TimeFirst does the same in its fields and shows the exact steps next to an arc.
 - `SPOTS` has the centers of all data for drawing and for `onPress`, `shifts` how far each has moved, so press and hold follows. The date opens the calendar.
 - The menu shows the current choice below each setting (`choiceName()`).
 - A look is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. A tap on the arrows tries the next one (`onTap`, `onSelect` does not tell where a tap was), START or a tap elsewhere stores it, BACK does not. Data is chosen from a list.

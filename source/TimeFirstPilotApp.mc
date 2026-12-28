@@ -5,12 +5,12 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// In the order of COLORS. Neon yellow is the Forerunner 970's band, orange the fenix 9's.
+// In the order of COLORS. Yellow is the Forerunner 970's band, orange the fenix 9's.
 const ACCENTS = [
     0x5CC4FF, 0x78FFA2, 0xA6E22E, 0xE8F53C, 0xFF6A1F, 0xFF7AC0, 0xB79BFF, 0xB4C0CC
 ] as Array<Number>;
 const COLORS = [
-    "Ice blue", "Lume green", "Lime", "Neon yellow", "Orange", "Pink", "Violet", "Silver"
+    "Blue", "Green", "Lime", "Yellow", "Orange", "Pink", "Violet", "Silver"
 ] as Array<String>;
 
 // Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
@@ -155,7 +155,7 @@ const SPOTS = [[227, 125], [90, 227], [227, 329], [227, 47]] as Array<Array<Numb
 // the date up or down.
 var shifts as Array<Number> = [0, 0, 0, 0] as Array<Number>;
 
-class PilotPlateApp extends Application.AppBase {
+class TimeFirstPilotApp extends Application.AppBase {
     function initialize() {
         AppBase.initialize();
     }
@@ -170,7 +170,7 @@ class PilotPlateApp extends Application.AppBase {
         var names = ["Color", "Icons", "Top field", "Left field", "Bottom field", "Minute ring", "Second hand",
             "Hands"];
         var indexes = [ACCENT, ICONS, 0, 1, 2, RING, SECOND_HAND, HANDS];
-        var menu = new WatchUi.Menu2({:title => "PilotPlate"});
+        var menu = new WatchUi.Menu2({:title => "TimeFirst Pilot"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
         }

@@ -1,6 +1,6 @@
 # TimeFirst
 
-**[Get TimeFirst in the Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542)**, free. Prefer hands? [TimeFirst Pilot](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362) is the analog version.
+**[Get TimeFirst in the Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542)**, free. Prefer hands? TimeFirst Pilot is the analog version: [GitHub](https://github.com/tristanmarl/TimeFirst-Pilot), [Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362).
 
 <p align="center"><img src="docs/store/screen-01-time-first.jpg" width="480" alt="TimeFirst: large time in the center, date above, battery and steps as arcs, four fields"></p>
 

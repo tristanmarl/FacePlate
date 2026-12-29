@@ -43,7 +43,7 @@ Tristan submitted 1.0.0 of both apps on 2026-12-28, Garmin approved them the sam
 - Filled digits in always-on; outlined digits are an option. They save another 36 % of the light but fade at a glance.
 - English only, no localization: menu, field names and date (`NAMES`, `DAYS`, `MONTHS`).
 - Every field has an icon, no text labels. A field can be empty.
-- License of both apps: AGPL-3.0 since 2026-12-29 (Tristan), as in Liftosaur; MIT before, copies from then stay MIT. NextSet is still MIT. Take code from others only if its license fits.
+- License of both apps: AGPL-3.0 since 2026-12-29 (Tristan), as in Liftosaur, NextSet and coldstart; MIT before, copies from then stay MIT. Take code from others only if its license fits.
 
 ## How it works
 

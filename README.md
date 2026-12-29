@@ -10,26 +10,30 @@
   <img src="docs/store/screen-05-keep-it-clean.jpg" width="32%" alt="A clean dial without fields, ring and dot, and the always-on display">
 </p>
 
-Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED display such as the Forerunner 965 and 265 or the fēnix 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
+Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED or MIP display such as the Forerunner 965 and 265 or the fēnix 7 and 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
 
-- The triangle at 12 is the battery. It is white, empties from the top and turns red below 20 %. Then the top field also shows the exact value, unless a field shows it already, and in always-on the mark at 12 is red.
-- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
+- The triangle at 12 is the battery and empties from the top. It can show any value of the minute ring instead, or be plain. A battery below 20 % turns it red, the top field then shows the exact value, unless a field shows it already, and in always-on the mark at 12 is red.
+- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, sleep score, battery, stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
 - The amber dot sits where the hour hand will be at the next sunrise or sunset. It can be off.
 
 More:
 
+- A field can also show the digital time, the UTC time or the ISO week. The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
+- A crossed out phone below the triangle means that the phone is out of reach.
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.
 - The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or let nothing move: the hands are then see-through, or they cover the data like on a real watch.
-- The fields, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand and what happens to data under the hands are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The fields, the triangle, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand, what happens to data under the hands and the language of the weekday are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet, km/miles and 12/24 hours (sunrise, sunset) follow the watch settings.
-- Always-on shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).
-- English only, no images except the launcher icon, no bundled fonts, no network, no background service.
+- Always-on (AMOLED) shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).
+- The menu is in English. The weekday can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
+- `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` are the same in [TimeFirst](https://github.com/tristanmarl/TimeFirst). `tools/watch.py` compares them if both folders are next to each other.
+- No images except the launcher icon, no bundled fonts, no network, no background service.
 
 ## Watches
 
-Round AMOLED watches with Connect IQ 5.2 or newer:
+Round watches with Connect IQ 5.2 or newer. AMOLED:
 
 - Forerunner 70, 165, 170, 265, 265S, 570, 965, 970
 - fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 and 8 Pro (AMOLED)
@@ -37,7 +41,14 @@ Round AMOLED watches with Connect IQ 5.2 or newer:
 - Venu 4, vívoactive 6
 - D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro, Air X15
 
-Not the Solar and other 64-color models: they would need their own colors and always-on.
+MIP (64 colors, always visible):
+
+- fēnix 7, 7S, 7X and their Pro models
+- fēnix 8 Solar, fēnix 9 Pro Solar
+- Enduro 2 and 3, tactix 7, tactix 8 Solar, quatix 7 and 7X Solar
+- Forerunner 955
+
+There the colors are the closest of the 64, without gradients and shades, and the face stays complete while the watch sleeps, only without seconds, with new data every minute. Not the older or smaller ones without Connect IQ 5.2 or without scalable fonts, such as fēnix 6, Forerunner 245, 255, 945 and Instinct.
 
 Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
@@ -55,6 +66,8 @@ monkeyc -e -r -w -f monkey.jungle -o bin/TimeFirstPilot.iq -y "$KEY"            
 monkeyc -e -r -w -f monkey.beta.jungle -o bin/TimeFirstPilot-beta.iq -y "$KEY"   # beta package
 connectiq && monkeydo bin/TimeFirstPilot.prg fr965
 ```
+
+`tools/watch.py` does the same and more: `build` and `package` as above but several at a time, `test` runs the unit tests in the simulator, `show fenix7s` opens the face on any watch, with other settings, a fixed time or another language if you like. Without arguments it lists everything. It is written for a Mac.
 
 To run it on the watch, copy `bin/TimeFirstPilot.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
 

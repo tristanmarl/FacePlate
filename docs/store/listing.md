@@ -11,13 +11,14 @@ A clean pilot's watch, with data that makes way for the hands.
 On many analog faces the hands cover the data. On TimeFirst Pilot the fields and the date move aside, every minute, so you can read them at almost any time of day. Large numerals, wide hands, a clear dial: time first, data second.
 
 THE DIAL SHOWS YOUR DAY
-- Triangle at 12: battery level, red and with the exact value below 20 %
-- Minute ring: steps toward your goal, or Body Battery, battery, stress, floors or intensity minutes
+- Triangle at 12: battery level, or Body Battery, sleep score, stress, steps, floors or intensity minutes
+- Minute ring: steps toward your goal, or any of the other values
+- Battery below 20 %: always shown in red with its exact value
 - Amber dot: the next sunrise or sunset, where the hour hand will be
 - Day and date at 3
 
 THREE FIELDS OF YOUR CHOICE
-Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or none.
+Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, digital time, UTC time, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
 
 PRESS AND HOLD
 Hold a field, the triangle or the date to open the matching Garmin app.
@@ -27,11 +28,16 @@ YOUR LOOK
 - Data under the hands: moves aside, stays visible through see-through hands, or is covered like on a real watch
 - Eight colors: blue, green, lime, yellow, orange, pink, violet, silver
 - Gray or colored icons
-- A clean dial if you like: fields, minute ring and sun dot can be switched off
-- Always-on display with time, day and date
+- A clean dial if you like: fields, minute ring and sun dot can be switched off, the triangle can be plain
+- Weekday in English or in the language of your watch
+- AMOLED: always-on display with time, day and date
+- MIP: the whole face stays visible, updated every minute
+
+PHONE OUT OF REACH
+A small symbol below the triangle appears when your watch loses the connection to your phone.
 
 BUILT LIGHT
-Drawn entirely in code: no images, no background service. The dial is kept in memory and only what has changed is drawn again. While the watch sleeps, the display is dimmed, updates once a minute and moves by a few pixels to protect the screen.
+Drawn entirely in code: no images, no background service. The dial is kept in memory and only what has changed is drawn again. While the watch sleeps, the face updates once a minute. On AMOLED it is dimmed then and moves by a few pixels to protect the screen.
 
 SETTINGS
 Everything is set on the watch, there are no settings in the phone app: open the watch's menu (hold UP on watches with five buttons), choose Watch Face, then TimeFirst Pilot and Customize. Colors come with a live preview.
@@ -40,9 +46,9 @@ PRIVATE
 No account, no ads, no network access. Your data stays on the watch. The one permission it asks for lets it read the watch's own data and open the matching Garmin app.
 
 FOR THESE WATCHES
-Forerunner 70, 165, 170, 265, 265S, 570, 965 and 970, fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 AMOLED and 8 Pro, epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2), Venu 4, vívoactive 6, D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro and Air X15. Solar models are not supported.
+Forerunner 70, 165, 170, 265, 265S, 570, 965 and 970, fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 AMOLED and 8 Pro, epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2), Venu 4, vívoactive 6, D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro and Air X15. Also with MIP displays: fēnix 7, 7S, 7X and their Pro models, fēnix 8 Solar, fēnix 9 Pro Solar, Enduro 2 and 3, tactix 7, tactix 8 Solar, quatix 7 and 7X Solar, Forerunner 955.
 
-English only. Units and 12/24 hour format follow your watch settings.
+Menus are in English. The weekday can follow the language of your watch, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese. Units and 12/24 hour format follow your watch settings.
 
 Prefer digits? TimeFirst is the digital version.
 
@@ -50,7 +56,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.1.0. What's new: The minute ring and the sun dot can now be switched off, for a clean dial. New choice for data under the hands: Covered, like on a real watch. Clearer names in the settings. Settings you chose stay as they are.
+- Version: 1.2.0. What's new: Now also for watches with MIP displays: fēnix 7, 7 Pro, 8 Solar and 9 Pro Solar, Enduro 2 and 3, Forerunner 955. The triangle at 12 can now show Body Battery, sleep score, stress, steps, floors or intensity minutes instead of the battery, or stay plain. New fields: digital time, UTC time, week number and sleep score (on watches that offer it). The weekday can follow the language of your watch. A small symbol shows when your phone is out of reach. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`, the second one as `.gif`

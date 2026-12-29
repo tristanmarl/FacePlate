@@ -1,0 +1,225 @@
+import Toybox.Application;
+import Toybox.Complications;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.WatchUi;
+
+// How settings are stored, chosen and tried out. The same file in TimeFirst and TimeFirst Pilot. What there is to
+// choose is in the app's own file: DEFAULTS, FIELDS, choiceNames(), choiceValues(), isLook().
+
+// In the order of COLORS. Yellow is the Forerunner 970's band, orange the fenix 9's.
+const ACCENTS = [
+    0x5CC4FF, 0x78FFA2, 0xA6E22E, 0xE8F53C, 0xFF6A1F, 0xFF7AC0, 0xB79BFF, 0xB4C0CC
+] as Array<Number>;
+const COLORS = [
+    "Blue", "Green", "Lime", "Yellow", "Orange", "Pink", "Violet", "Silver"
+] as Array<String>;
+
+// Data that is not a complication: nothing (Garmin's COMPLICATION_TYPE_INVALID), and numbers that Garmin does not use.
+// Only Pilot offers the time. Plain numbers, because the lists in the other files need them at start.
+const EMPTY = 0;
+const RAIN = 1000;
+const WEEK = 1001;
+const UTC = 1002;
+const TIME = 1003;
+// COMPLICATION_TYPE_SLEEP_SCORE, which needs API 6.0.2: the name alone would crash older watches.
+const SLEEP_SCORE = 42;
+
+// The current choice, for the menu.
+function choiceName(index as Number) as String {
+    return choiceNames(index)[choiceValues(index).indexOf(setting(index))];
+}
+
+// A look being tried out in the preview, not stored yet.
+var triedIndex as Number = -1;
+var triedValue as Number = 0;
+
+// A stored value that is not offered any more counts as not set, so a choice can be removed.
+function setting(index as Number) as Number {
+    if (index == triedIndex) {
+        return triedValue;
+    }
+    var value = Application.Storage.getValue(index) as Number?;
+    return value == null || choiceValues(index).indexOf(value) < 0 ? DEFAULTS[index] : value;
+}
+
+function complicationOf(type as Number) as Complication? {
+    try {
+        return Complications.getComplication(new Complications.Id(type as Complications.Type));
+    } catch (e instanceof Complications.ComplicationNotFoundException) {
+        return null;
+    }
+}
+
+// The menu of the settings. names and indexes are in the order of the menu, the watch stores the index.
+function settingsMenu(title as String, names as Array<String>, indexes as Array<Number>) as Menu2 {
+    var menu = new WatchUi.Menu2({:title => title});
+    for (var i = 0; i < names.size(); i++) {
+        menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
+    }
+    return menu;
+}
+
+// Where a tap was, in the coordinates of the face.
+function pointOf(event as ClickEvent) as Array<Number> {
+    var tap = event.getCoordinates();
+    return [toFace(tap[0]), toFace(tap[1])] as Array<Number>;
+}
+
+// Garmin's app for a field, an arc or the date. False if there is none.
+function openApp(type as Number) as Boolean {
+    if (type == EMPTY || type == UTC || type == TIME) {
+        return false;
+    }
+    if (type == RAIN) {
+        type = Complications.COMPLICATION_TYPE_CURRENT_WEATHER as Number;
+    } else if (type == WEEK) {
+        type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number;
+    }
+    try {
+        Complications.exitTo(new Complications.Id(type as Complications.Type));
+    } catch (e instanceof Lang.Exception) {
+        // Not every type has an app.
+        return false;
+    }
+    return true;
+}
+
+class SettingsDelegate extends WatchUi.Menu2InputDelegate {
+    function initialize() {
+        Menu2InputDelegate.initialize();
+    }
+
+    function onSelect(item as MenuItem) as Void {
+        var index = item.getId() as Number;
+        if (isLook(index)) {
+            // A look: tried out on the face itself.
+            var view = new PreviewView(index);
+            WatchUi.pushView(view, new PreviewDelegate(view, item), WatchUi.SLIDE_LEFT);
+            return;
+        }
+        var names = choiceNames(index);
+        var values = choiceValues(index);
+        var menu = new WatchUi.Menu2({:title => item.getLabel()});
+        for (var i = 0; i < names.size(); i++) {
+            // Not every watch has a sleep score.
+            if (values[i] != SLEEP_SCORE || complicationOf(SLEEP_SCORE) != null) {
+                menu.addItem(new WatchUi.MenuItem(names[i], null, values[i], null));
+            }
+        }
+        menu.setFocus(menu.findItemById(setting(index)));
+        WatchUi.pushView(menu, new ChoiceDelegate(item), WatchUi.SLIDE_LEFT);
+    }
+}
+
+// Stores the choice, shows it in the menu before and goes back there.
+function choose(item as MenuItem, value as Number) as Void {
+    var index = item.getId() as Number;
+    Application.Storage.setValue(index, value);
+    item.setSubLabel(choiceName(index));
+    WatchUi.popView(WatchUi.SLIDE_RIGHT);
+}
+
+class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
+    // The setting in the menu before.
+    private var _setting as MenuItem;
+
+    function initialize(setting as MenuItem) {
+        Menu2InputDelegate.initialize();
+        _setting = setting;
+    }
+
+    function onSelect(item as MenuItem) as Void {
+        choose(_setting, item.getId() as Number);
+    }
+}
+
+// The face with the look that is being tried out and its name. A watch face cannot be pushed itself,
+// so a plain view draws it.
+class PreviewView extends WatchUi.View {
+    private var _face as FaceView;
+
+    function initialize(index as Number) {
+        View.initialize();
+        _face = new FaceView();
+        triedValue = setting(index);
+        triedIndex = index;
+    }
+
+    function onShow() as Void {
+        _face.onShow();
+    }
+
+    function onHide() as Void {
+        triedIndex = -1;
+        _face.onHide();
+    }
+
+    function onUpdate(screen as Dc) as Void {
+        _face.onUpdate(screen);
+        var dc = canvas(screen);
+        // Only lines, fills may be see-through (setFill in Pilot).
+        var y = PREVIEW_Y;
+        dc.setPenWidth(40);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(111, y, 343, y);
+        dc.setPenWidth(2);
+        dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
+        dc.drawRoundedRectangle(103, y - 22, 248, 44, 22);
+        dc.setPenWidth(3);
+        dc.setColor(0xEEF1F3, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(113, y + 4, 120, y - 4);
+        dc.drawLine(120, y - 4, 127, y + 4);
+        dc.drawLine(327, y - 4, 334, y + 4);
+        dc.drawLine(334, y + 4, 341, y - 4);
+        dc.drawText(227, y, Graphics.FONT_XTINY, choiceName(triedIndex),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+}
+
+// Up and down, a swipe or the arrows try the next one, START or a tap elsewhere keeps it,
+// BACK leaves everything as it was.
+class PreviewDelegate extends WatchUi.BehaviorDelegate {
+    private var _view as PreviewView;
+    private var _setting as MenuItem;
+
+    function initialize(view as PreviewView, setting as MenuItem) {
+        BehaviorDelegate.initialize();
+        _view = view;
+        _setting = setting;
+    }
+
+    function onNextPage() as Boolean {
+        return move(1);
+    }
+
+    function onPreviousPage() as Boolean {
+        return move(-1);
+    }
+
+    // Not onSelect(), that does not tell where a tap was: the arrows beside the name work as buttons.
+    function onTap(clickEvent as ClickEvent) as Boolean {
+        var point = pointOf(clickEvent);
+        if (point[1] > 360 && (point[0] - 227).abs() > 40) {
+            return move(point[0] < 227 ? -1 : 1);
+        }
+        return keep();
+    }
+
+    function onKey(keyEvent as KeyEvent) as Boolean {
+        return keyEvent.getKey() == WatchUi.KEY_ENTER && keep();
+    }
+
+    private function keep() as Boolean {
+        choose(_setting, triedValue);
+        return true;
+    }
+
+    private function move(step as Number) as Boolean {
+        var values = choiceValues(triedIndex);
+        triedValue = values[(values.indexOf(triedValue) + step + values.size()) % values.size()];
+        _view.onShow();
+        WatchUi.requestUpdate();
+        return true;
+    }
+}

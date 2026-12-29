@@ -35,7 +35,7 @@ class Canvas {
     }
 
     function setColor(foreground as ColorType, background as ColorType) as Void {
-        _dc.setColor(foreground, background);
+        _dc.setColor(tone(foreground as Number), background);
     }
 
     function setFill(color as ColorType) as Void {

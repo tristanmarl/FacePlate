@@ -62,4 +62,4 @@ The beta has its own app ID (`manifest.beta.xml`); keep its version and permissi
 
 ## License
 
-[MIT](LICENSE) © 2026 Tristan Marl
+[GNU AGPL v3.0](LICENSE) © 2026 Tristan Marl

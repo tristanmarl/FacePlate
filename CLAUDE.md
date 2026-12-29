@@ -4,13 +4,13 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
-1.3.0 (built 2026-12-29, not submitted): always-on can show the whole dial on AMOLED (`ALWAYS_ON` 1, off by default). Simulated 24 hours of burn-in on the fr965: no burn-in, peak luminance 4.07 % of the allowed 10 %. Computed from screenshots at 10:08: 2.0 % of full white instead of 1.2 %, so about 70 % more light. Drawing takes about 15 ms once a minute (10 ms with the hands only). Builds strict without warnings for all 46 watches. Viewed on fr965 (with a low battery too), fr265s and fenix9pro51mm; the menu also on fenix7, which does not offer it. The looks from before (awake, and the hands only in always-on) are the same to the pixel as in 1.2.0 on the fr965. Not on a watch.
+1.3.0 (submitted 2026-12-29): always-on can show the whole dial on AMOLED (`ALWAYS_ON` 1, off by default). Simulated 24 hours of burn-in on the fr965: no burn-in, peak luminance 4.07 % of the allowed 10 %. Computed from screenshots at 10:08: 2.0 % of full white instead of 1.2 %, so about 70 % more light. Drawing takes about 15 ms once a minute (10 ms with the hands only). Builds strict without warnings for all 46 watches. Viewed on fr965 (with a low battery too), fr265s and fenix9pro51mm; the menu also on fenix7, which does not offer it. The looks from before (awake, and the hands only in always-on) are the same to the pixel as in 1.2.0 on the fr965. Not on a watch.
 
 1.2.0 (submitted 2026-12-29): the triangle shows a value of choice, fields for digital time, UTC, week and sleep score, weekday in the watch's language, symbol when the phone is out of reach, 14 MIP watches. Builds strict without warnings for all 46 watches, viewed in the simulator on fr965, fr265s, fenix847mm, fenix7, fenix7s and enduro3, not on a watch. Drawing takes as long as before, about 44 kB on the face.
 
 1.1.0 (ring and sun dot can be off, hands can cover the data, viewed in the simulator on 2026-12-29 on fr965 and fr265s; 0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
 
-1.0.0 was submitted to the store on 2026-12-28 and approved the same day, 1.1.0 and 1.2.0 on 2026-12-29. Store limits: see `../FacePlate/CLAUDE.md`.
+1.0.0 was submitted to the store on 2026-12-28 and approved the same day, 1.1.0, 1.2.0 and 1.3.0 on 2026-12-29. Store limits: see `../FacePlate/CLAUDE.md`.
 
 ## Decisions by Tristan
 

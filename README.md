@@ -1,5 +1,7 @@
 # TimeFirst
 
+**[Get TimeFirst in the Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542)**, free. Prefer hands? [TimeFirst Pilot](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362) is the analog version.
+
 Watch face for Garmin watches with a round AMOLED display, such as the Forerunner 965 and 265 or the fēnix 8. Time and date first, then two configurable arcs and four configurable fields. Default: battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
 
 ## Watches
@@ -20,10 +22,10 @@ Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
 - Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
 - Data is read once per wake-up; only the heart rate is read on every redraw. Always-on draws only date and time and reads no other data.
-- The four fields, the two arcs, the color, the icons (neutral or colored) and the always-on digits (filled or outlined) are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The four fields, the two arcs, the color, the icons (gray or colored) and the always-on digits (filled or outlined) are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - English only, whatever the watch language is: menu, field names, date.
-- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain or empty; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
-- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals) or daylight (from sunrise to sunset). It is made of segments in the accent color, lighter toward the full end. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
+- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain or none; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
+- An arc can show Body Battery, battery, stress, steps, floors, intensity minutes (toward Garmin's goals), daylight (from sunrise to sunset) or none. It is made of segments in the accent color, lighter toward the full end. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
 - Press and hold on a field or an arc opens Garmin's app for it, on the date the calendar.
 - Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
 - 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.

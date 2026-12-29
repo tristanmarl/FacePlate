@@ -14,14 +14,15 @@ TWO ARCS WITH THEIR EXACT VALUE
 Battery at the top and steps toward your goal at the bottom. Or choose Body Battery, stress, floors, intensity minutes or daylight. Below 20 % the battery always shows, in red.
 
 FOUR FIELDS OF YOUR CHOICE
-Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or empty.
+Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or none.
 
 PRESS AND HOLD
 Hold a field, an arc or the date to open the matching Garmin app.
 
 YOUR LOOK
 - Eight colors: blue, green, lime, yellow, orange, pink, violet, silver
-- Neutral or colored icons
+- Gray or colored icons
+- As much or as little as you like: arcs and fields can be switched off, down to just time and date
 - Always-on display with time and date, digits filled or outlined
 
 BUILT LIGHT
@@ -44,7 +45,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.0.1. What's new: New default look: yellow, colored icons, battery in the top arc. Settings you chose stay as they are.
+- Version: 1.1.0. What's new: Each arc can now be switched off (None), down to just time and date. Clearer names in the settings. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`

@@ -19,7 +19,7 @@ const COLORS = [
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
 // 5 the digits in always-on (0 filled, 1 outlined), 6 the top arc, 7 the bottom arc, 8 the icons
-// (0 neutral, 1 colored). The numbers are stored on the watch, the menu has its own order.
+// (0 gray, 1 colored). The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 4;
 const ALWAYS_ON = 5;
 const TOP_ARC = 6;
@@ -37,7 +37,7 @@ const DEFAULTS = [
     1
 ] as Array<Number>;
 
-// Fields that are not a complication: nothing, and the chance of rain, a number that Garmin does not use.
+// Data that is not a complication: nothing, and the chance of rain, a number that Garmin does not use.
 const EMPTY = Complications.COMPLICATION_TYPE_INVALID as Number;
 const RAIN = 1000;
 
@@ -68,9 +68,10 @@ const FIELDS = [
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Calories", "Body Battery",
-    "Stress", "Recovery time", "Intensity minutes", "Weekly run distance", "Floors climbed", "Battery",
-    "Notifications", "Next event", "Altitude", "VO2 max", "Respiration", "Pulse Ox", "Empty"
+    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Active calories",
+    "Body Battery", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
+    "Floors climbed", "Battery", "Notifications", "Next event", "Altitude", "VO2 max", "Respiration",
+    "Pulse Ox", "None"
 ] as Array<String>;
 
 // Everything an arc can show: values up to 100, up to a goal, and the day from sunrise to sunset.
@@ -81,11 +82,13 @@ const ARCS = [
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
-    Complications.COMPLICATION_TYPE_SUNRISE
+    Complications.COMPLICATION_TYPE_SUNRISE,
+    EMPTY
 ] as Array<Number>;
 
 const ARC_NAMES = [
-    "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery", "Daylight"
+    "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery", "Daylight",
+    "None"
 ] as Array<String>;
 
 // What a setting offers, names and stored values in the same order.
@@ -97,7 +100,7 @@ function choiceNames(index as Number) as Array<String> {
         return ["Filled", "Outlined"] as Array<String>;
     }
     if (index == ICONS) {
-        return ["Neutral", "Colored"] as Array<String>;
+        return ["Gray", "Colored"] as Array<String>;
     }
     return index < 4 ? NAMES : ARC_NAMES;
 }
@@ -164,8 +167,8 @@ class TimeFirstApp extends Application.AppBase {
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the face from top to bottom.
-        var names = ["Color", "Icons", "Top arc", "Top left", "Top right", "Bottom left", "Bottom right",
-            "Bottom arc", "Always-on"];
+        var names = ["Color", "Icons", "Top arc", "Top left field", "Top right field", "Bottom left field",
+            "Bottom right field", "Bottom arc", "Always-on digits"];
         var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, ALWAYS_ON];
         var menu = new WatchUi.Menu2({:title => "TimeFirst"});
         for (var i = 0; i < names.size(); i++) {

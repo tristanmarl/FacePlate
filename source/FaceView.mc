@@ -14,7 +14,7 @@ import Toybox.Weather;
 class FaceView extends WatchUi.WatchFace {
     private const C = 227;
 
-    // Neutral icons, and the parts of them that stand back.
+    // Gray icons, and the parts of them that stand back.
     private const ICON = 0xB8C0C7;
     private const ICON_DIM = 0x7D868E;
 
@@ -109,7 +109,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _sunRises as Boolean = false;
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
 
-    // Lit segments of the top and the bottom arc.
+    // Lit segments of the top and the bottom arc, -1 for no arc.
     private var _arcs as Array<Number> = [0, 0] as Array<Number>;
     private var _arcValues as Array<String> = ["", ""] as Array<String>;
     private var _daylight as Number = 0;
@@ -188,9 +188,13 @@ class FaceView extends WatchUi.WatchFace {
         // Here and not in onShow(), so that a low battery goes away after charging.
         _arcTypes = [topArc(), setting(BOTTOM_ARC)] as Array<Number>;
         for (var i = 0; i < 2; i++) {
-            var part = arcValue(_arcTypes[i]);
-            // Whole segments only, the last one lights up when the goal is reached.
-            _arcs[i] = SEGMENTS[i] * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
+            if (_arcTypes[i] == EMPTY) {
+                _arcs[i] = -1;
+            } else {
+                var part = arcValue(_arcTypes[i]);
+                // Whole segments only, the last one lights up when the goal is reached.
+                _arcs[i] = SEGMENTS[i] * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
+            }
             // Next to an arc there is room for the exact steps.
             _arcValues[i] = _arcTypes[i] == Complications.COMPLICATION_TYPE_STEPS ? _steps.toString()
                 : fieldValue(_arcTypes[i]);
@@ -455,7 +459,7 @@ class FaceView extends WatchUi.WatchFace {
     private function drawArc(dc as Canvas, index as Number, start as Number, step as Number) as Void {
         var color = alert(_arcTypes[index], _accent);
         var tip = color == _accent ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
-        for (var i = 0; i < SEGMENTS[index]; i++) {
+        for (var i = 0; _arcs[index] >= 0 && i < SEGMENTS[index]; i++) {
             dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS[index]) : 0x303236,
                 Graphics.COLOR_TRANSPARENT);
             dc.drawArc(C, C, 217, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);

@@ -2,7 +2,13 @@
 
 **[Get TimeFirst Pilot in the Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362)**, free. Prefer digits? [TimeFirst](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542) is the digital version.
 
-![The fields and the date move out of the way of the hands](docs/makes-way.gif)
+<p align="center"><img src="docs/makes-way.gif" width="480" alt="The fields and the date move out of the way of the hands"></p>
+
+<p align="center">
+  <img src="docs/store/screen-03-read-the-dial.jpg" width="32%" alt="The triangle at 12 is the battery, the minute ring the step goal, the amber dot the next sunset">
+  <img src="docs/store/screen-04-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
+  <img src="docs/store/screen-05-keep-it-clean.jpg" width="32%" alt="A clean dial without fields, ring and dot, and the always-on display">
+</p>
 
 Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED display such as the Forerunner 965 and 265 or the fēnix 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
 

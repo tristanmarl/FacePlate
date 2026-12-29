@@ -1,19 +1,21 @@
 # TimeFirst Pilot
 
+**[Get TimeFirst Pilot in the Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362)**, free. Prefer digits? [TimeFirst](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542) is the digital version.
+
 ![The fields and the date move out of the way of the hands](docs/makes-way.gif)
 
 Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED display such as the Forerunner 965 and 265 or the fēnix 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
 
 - The triangle at 12 is the battery. It is white, empties from the top and turns red below 20 %. Then the top field also shows the exact value, unless a field shows it already, and in always-on the mark at 12 is red.
-- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, in the accent color.
-- The amber dot sits where the hour hand will be at the next sunrise or sunset.
+- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, battery, stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
+- The amber dot sits where the hour hand will be at the next sunrise or sunset. It can be off.
 
 More:
 
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.
-- The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or choose see-through hands, then nothing moves.
-- The fields, the minute ring, the color, the icons (neutral or colored), the second hand and the hands are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or let nothing move: the hands are then see-through, or they cover the data like on a real watch.
+- The fields, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand and what happens to data under the hands are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet, km/miles and 12/24 hours (sunrise, sunset) follow the watch settings.
 - Always-on shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).

@@ -17,16 +17,17 @@ THE DIAL SHOWS YOUR DAY
 - Day and date at 3
 
 THREE FIELDS OF YOUR CHOICE
-Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or empty.
+Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, altitude, VO2 max, respiration, Pulse Ox, or none.
 
 PRESS AND HOLD
 Hold a field, the triangle or the date to open the matching Garmin app.
 
 YOUR LOOK
 - Second hand: sweeping like an automatic watch, ticking or off
-- Hands: solid or see-through
+- Data under the hands: moves aside, stays visible through see-through hands, or is covered like on a real watch
 - Eight colors: blue, green, lime, yellow, orange, pink, violet, silver
-- Neutral or colored icons
+- Gray or colored icons
+- A clean dial if you like: fields, minute ring and sun dot can be switched off
 - Always-on display with time, day and date
 
 BUILT LIGHT
@@ -49,7 +50,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.0.0. What's new: First release.
+- Version: 1.1.0. What's new: The minute ring and the sun dot can now be switched off, for a clean dial. New choice for data under the hands: Covered, like on a real watch. Clearer names in the settings. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`, the second one as `.gif`

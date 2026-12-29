@@ -17,7 +17,7 @@ class FaceView extends WatchUi.WatchFace {
     private const WHITE = 0xEEF1F3;
     // The hands. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
     private const LIGHT = 0xFEFEFE;
-    // Neutral icons, and the parts of them that stand back.
+    // Gray icons, and the parts of them that stand back.
     private const ICON = 0xB8C0C7;
     private const ICON_DIM = 0x7D868E;
     // Hands and date in always-on.
@@ -117,8 +117,8 @@ class FaceView extends WatchUi.WatchFace {
 
     // 0 sweeping, 1 ticking, 2 off.
     private var _secondHand as Number = 0;
-    // See-through hands lie over the data, the data makes way for solid ones.
-    private var _seeThrough as Boolean = false;
+    // Setting HANDS: the data makes way only for 0, 1 is see-through.
+    private var _hands as Number = 0;
     // Moves the sweeping second hand while awake.
     private var _timer as Timer.Timer = new Timer.Timer();
     // Added to System.getTimer() this is the time within the minute in milliseconds.
@@ -168,7 +168,7 @@ class FaceView extends WatchUi.WatchFace {
         _accent = setting(ACCENT);
         _colored = setting(ICONS) == 1;
         _secondHand = setting(SECOND_HAND);
-        _seeThrough = setting(HANDS) == 1;
+        _hands = setting(HANDS);
         load();
         if (!_asleep) {
             sweep();
@@ -223,8 +223,10 @@ class FaceView extends WatchUi.WatchFace {
             _sunRises = now < sunrise || now >= sunset;
             var next = _sunRises ? sunrise : sunset;
             _sun = hourText(next / 3600) + ":" + (next / 60 % 60).format("%02d");
-            // Its place on the 12 hour dial.
-            _sunAngle = next * Math.PI / 21600;
+            if (setting(SUN) == 1) {
+                // Its place on the 12 hour dial.
+                _sunAngle = next * Math.PI / 21600;
+            }
         }
 
         for (var i = 0; i < 3; i++) {
@@ -240,6 +242,8 @@ class FaceView extends WatchUi.WatchFace {
     private function ringValue() as Number {
         var activity = ActivityMonitor.getInfo();
         switch (_ring) {
+            case EMPTY:
+                return 0;
             case Complications.COMPLICATION_TYPE_BATTERY:
                 return _battery;
             case Complications.COMPLICATION_TYPE_STEPS:
@@ -564,7 +568,7 @@ class FaceView extends WatchUi.WatchFace {
     // and 3. Null if there is no room.
     private function freeShift(index as Number, x as Number, width as Number, hourAngle as Decimal,
             minute as Number) as Number? {
-        if (_seeThrough) {
+        if (_hands > 0) {
             return 0;
         }
         var upright = index % 2 == 1;
@@ -660,7 +664,7 @@ class FaceView extends WatchUi.WatchFace {
 
     // setFill() overrides setColor() for all later fills, so it is used only with see-through hands.
     private function fillColor(dc as Canvas, color as Number) as Void {
-        if (_seeThrough) {
+        if (_hands == 1) {
             dc.setFill(0xFF000000 | color);
         } else {
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
@@ -672,7 +676,7 @@ class FaceView extends WatchUi.WatchFace {
             fill as Number) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
-        if (_seeThrough) {
+        if (_hands == 1) {
             dc.setFill(0x33000000 | frame);
         } else {
             dc.setColor(fill, Graphics.COLOR_TRANSPARENT);

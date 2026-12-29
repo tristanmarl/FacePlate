@@ -4,30 +4,31 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
-1.0.0 (0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
+1.1.0 (ring and sun dot can be off, hands can cover the data, viewed in the simulator on 2026-12-29 on fr965 and fr265s; 0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
 
-Submitted to the store on 2026-12-28, approval pending. Store limits: see `../FacePlate/CLAUDE.md`.
+1.0.0 was submitted to the store on 2026-12-28 and approved the same day, 1.1.0 on 2026-12-29. Store limits: see `../FacePlate/CLAUDE.md`.
 
 ## Decisions by Tristan
 
 - The fields that make way for the hands are the point of this face, next to the clean pilot look (Tristan, 2026-12-28). They come first in the store text and have their own GIF: a simulator capture without hands, plus the hands and the positions `place()` calculates for each minute from 10:08 to 11:08.
 - Readability first. Inspired by a pilot's watch: triangle at 12, large numerals, wide hands. No brand name or logo anywhere.
 - One value per axis: fields at 12, 9 and 6 (each can be empty), the date at 3. No sub-dials, no second row.
-- What the dial can show itself gets no field: battery in the triangle, one value of choice in the minute ring (steps by default, with the number in the field at 6, so that ring and field explain each other), next sunrise or sunset as a dot. The numbers are available as fields.
-- One accent for ring, day and second hand. Icons are neutral (`ICON`, default) or colored, a setting. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. Hour and minute hand stay white, Tristan finds colored hands awful.
+- What the dial can show itself gets no field: battery in the triangle, one value of choice in the minute ring (steps by default, with the number in the field at 6, so that ring and field explain each other), next sunrise or sunset as a dot. The numbers are available as fields. Ring and dot can be switched off (Tristan, 2026-12-29): without a value the ring is a plain minute track.
+- One accent for ring, day and second hand. Icons are gray (`ICON`, default) or colored, a setting. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. Hour and minute hand stay white, Tristan finds colored hands awful.
 - Black background: a radial gradient was tried, it took several hundred ms to draw (simulator) and 6 % more light.
 - Day and date at 3 like a real watch, in the size of the fields and without a window, also in always-on.
 - Sweeping second hand, eight steps a second, only while awake. Ticking and off are options, to compare battery use on the watch.
 - The triangle is white, red only below 20 %. Below 20 % the battery value also takes the top field, unless a field shows it already. In always-on the mark at 12 is red then.
 - The ring has no icon or number, its color does not say what it shows. No daylight there, the amber dot shows the sun (white merged with the hour marks). With the silver accent the unlit marks are darker.
 - The hands lie on top like on a real watch, and the fields and the date move out of their way: 12 and 6 sideways, 9 and 3 up or down, at most once a minute. A value on top of the hand looked wrong to Tristan; hands 20 or 50 % see-through hide the values, and with a see-through frame the hands are too weak.
-- The setting "Hands" has the alternative Tristan asked for: see-through (80 %, the frame stays), nothing moves, the frame may cover digits.
+- The setting "Data under hands" (`HANDS`, "Hands" before 1.1.0) has the alternative Tristan asked for: see-through (80 %, the frame stays), nothing moves, the frame may cover digits. Since 2026-12-29 also "Covered" (Tristan): solid hands, nothing moves, like on a real watch, in always-on too. The minute hand is narrower than the letters are high, so at a quarter past the upper edge of the date peeks out.
 - The hands are the brightest thing on the face.
 - Always-on uses the shape of the active hands, dimmed (`DIM`), so waking up only makes them brighter. No numerals and no triangle there, a longer mark shows 12 (Tristan tried the triangle twice and dropped it).
 
 ## How it works
 
 - `ICON_WIDTHS` follows the order of `FIELDS`, so every icon has the same gap to its value.
+- Settings: 0 to 2 are the fields, 3 the accent, 4 the second hand, 5 the ring (`EMPTY` for none), 6 the hands (0 the data moves, 1 see-through, 2 cover the data), 7 the icons, 8 the sun dot (0 off, 1 on; chosen from a list, because the name in the preview may cover the dot).
 - `RINGS` lists what the ring can show, `ringValue()` returns percent. The fields are set in `load()`, so the low battery value goes away after charging. `shownField()` has that rule for drawing and for press and hold.
 - Values from 10000 are short, 12840 is 12.8k, rounded down (`shorten()`). TimeFirst does the same in its fields and shows the exact steps next to an arc.
 - `SPOTS` has the centers of all data for drawing and for `onPress`, `shifts` how far each has moved, so press and hold follows. The date opens the calendar.

@@ -14,13 +14,15 @@ const COLORS = [
 ] as Array<String>;
 
 // Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
-// 5 the minute ring, 6 the hands (0 solid, 1 see-through), 7 the icons (0 neutral, 1 colored).
+// 5 the minute ring, 6 the hands (0 solid and the data makes way, 1 see-through, 2 solid over the data),
+// 7 the icons (0 gray, 1 colored), 8 the dot for the next sunrise or sunset (0 off, 1 on).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 3;
 const SECOND_HAND = 4;
 const RING = 5;
 const HANDS = 6;
 const ICONS = 7;
+const SUN = 8;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
@@ -29,10 +31,11 @@ const DEFAULTS = [
     0,
     Complications.COMPLICATION_TYPE_STEPS,
     0,
-    0
+    0,
+    1
 ] as Array<Number>;
 
-// Fields that are not a complication: nothing, and the chance of rain, a number that Garmin does not use.
+// Data that is not a complication: nothing, and the chance of rain, a number that Garmin does not use.
 const EMPTY = Complications.COMPLICATION_TYPE_INVALID as Number;
 const RAIN = 1000;
 
@@ -62,9 +65,10 @@ const FIELDS = [
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Calories", "Body Battery",
-    "Stress", "Recovery time", "Intensity minutes", "Weekly run distance", "Floors climbed", "Battery",
-    "Notifications", "Next event", "Altitude", "VO2 max", "Respiration", "Pulse Ox", "Empty"
+    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Active calories",
+    "Body Battery", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
+    "Floors climbed", "Battery", "Notifications", "Next event", "Altitude", "VO2 max", "Respiration",
+    "Pulse Ox", "None"
 ] as Array<String>;
 
 // Everything the minute ring can show: values up to a goal or up to 100.
@@ -74,11 +78,12 @@ const RINGS = [
     Complications.COMPLICATION_TYPE_STRESS,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
-    Complications.COMPLICATION_TYPE_BATTERY
+    Complications.COMPLICATION_TYPE_BATTERY,
+    EMPTY
 ] as Array<Number>;
 
 const RING_NAMES = [
-    "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery"
+    "Steps", "Body Battery", "Stress", "Intensity minutes", "Floors climbed", "Battery", "None"
 ] as Array<String>;
 
 // What a setting offers, names and stored values in the same order.
@@ -91,9 +96,11 @@ function choiceNames(index as Number) as Array<String> {
         case RING:
             return RING_NAMES;
         case HANDS:
-            return ["Solid", "See-through"] as Array<String>;
+            return ["Moves aside", "Visible", "Covered"] as Array<String>;
         case ICONS:
-            return ["Neutral", "Colored"] as Array<String>;
+            return ["Gray", "Colored"] as Array<String>;
+        case SUN:
+            return ["On", "Off"] as Array<String>;
     }
     return NAMES;
 }
@@ -103,12 +110,14 @@ function choiceValues(index as Number) as Array<Number> {
         case ACCENT:
             return ACCENTS;
         case SECOND_HAND:
+        case HANDS:
             return [0, 1, 2] as Array<Number>;
         case RING:
             return RINGS;
-        case HANDS:
         case ICONS:
             return [0, 1] as Array<Number>;
+        case SUN:
+            return [1, 0] as Array<Number>;
     }
     return FIELDS;
 }
@@ -167,9 +176,9 @@ class TimeFirstPilotApp extends Application.AppBase {
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data, then the hands.
-        var names = ["Color", "Icons", "Top field", "Left field", "Bottom field", "Minute ring", "Second hand",
-            "Hands"];
-        var indexes = [ACCENT, ICONS, 0, 1, 2, RING, SECOND_HAND, HANDS];
+        var names = ["Color", "Icons", "Top field", "Left field", "Bottom field", "Minute ring", "Sun dot",
+            "Second hand", "Data under hands"];
+        var indexes = [ACCENT, ICONS, 0, 1, 2, RING, SUN, SECOND_HAND, HANDS];
         var menu = new WatchUi.Menu2({:title => "TimeFirst Pilot"});
         for (var i = 0; i < names.size(); i++) {
             menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
@@ -236,8 +245,8 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
-        if (index > 2 && index != RING) {
-            // A look: tried out on the face itself.
+        if (index > 2 && index != RING && index != SUN) {
+            // A look: tried out on the face itself. Not the sun, the name in the preview may cover it.
             var view = new PreviewView(index);
             WatchUi.pushView(view, new PreviewDelegate(view, item), WatchUi.SLIDE_LEFT);
             return;

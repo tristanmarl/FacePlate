@@ -1,6 +1,6 @@
 # TimeFirst Pilot
 
-**[Get TimeFirst Pilot in the Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362)**, free. Prefer digits? [TimeFirst](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542) is the digital version.
+**[Get TimeFirst Pilot in the Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362)**, free. Prefer digits? TimeFirst is the digital version: [GitHub](https://github.com/tristanmarl/TimeFirst), [Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542).
 
 <p align="center"><img src="docs/makes-way.gif" width="480" alt="The fields and the date move out of the way of the hands"></p>
 

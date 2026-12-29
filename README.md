@@ -7,7 +7,7 @@
 <p align="center">
   <img src="docs/store/screen-03-read-the-dial.jpg" width="32%" alt="The triangle at 12 is the battery, the minute ring the step goal, the amber dot the next sunset">
   <img src="docs/store/screen-04-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
-  <img src="docs/store/screen-05-keep-it-clean.jpg" width="32%" alt="A clean dial without fields, ring and dot, and the always-on display">
+  <img src="docs/store/screen-05-always-on.jpg" width="32%" alt="Always-on with the hands or with the whole dial">
 </p>
 
 Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED or MIP display such as the Forerunner 965 and 265 or the fēnix 7 and 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
@@ -23,10 +23,10 @@ More:
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.
 - The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or let nothing move: the hands are then see-through, or they cover the data like on a real watch.
-- The fields, the triangle, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand, what happens to data under the hands and the language of the weekday are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The fields, the triangle, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand, what happens to data under the hands, always-on (hands or whole dial) and the language of the weekday are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet, km/miles and 12/24 hours (sunrise, sunset) follow the watch settings.
-- Always-on (AMOLED) shows the same hands, dimmed, with day and date, and moves within 4 px (burn-in protection).
+- Always-on (AMOLED) shows the same hands, dimmed, with day and date, or the whole dial with new data every minute, and moves within 4 px (burn-in protection).
 - The menu is in English. The weekday can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
 - `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` are the same in [TimeFirst](https://github.com/tristanmarl/TimeFirst). `tools/watch.py` compares them if both folders are next to each other.
 - No images except the launcher icon, no bundled fonts, no network, no background service.

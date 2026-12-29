@@ -17,6 +17,7 @@ const ICONS = 7;
 const SUN = 8;
 const DATE = 9;
 const TRIANGLE = 10;
+const ALWAYS_ON = 11;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
@@ -28,7 +29,8 @@ const DEFAULTS = [
     0,
     1,
     0,
-    Complications.COMPLICATION_TYPE_BATTERY
+    Complications.COMPLICATION_TYPE_BATTERY,
+    0
 ] as Array<Number>;
 
 // Everything a field can show. Only types whose value reads well without a unit label.
@@ -100,6 +102,8 @@ function choiceNames(index as Number) as Array<String> {
             return RING_NAMES;
         case HANDS:
             return ["Moves aside", "Visible", "Covered"] as Array<String>;
+        case ALWAYS_ON:
+            return ["Hands", "Whole dial"] as Array<String>;
         case ICONS:
             return ["Gray", "Colored"] as Array<String>;
         case SUN:
@@ -122,6 +126,7 @@ function choiceValues(index as Number) as Array<Number> {
             return RINGS;
         case ICONS:
         case DATE:
+        case ALWAYS_ON:
             return [0, 1] as Array<Number>;
         case SUN:
             return [1, 0] as Array<Number>;
@@ -167,8 +172,14 @@ class TimeFirstPilotApp extends Application.AppBase {
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data, then what is rarely changed.
         var names = ["Color", "Icons", "Triangle", "Top field", "Left field", "Bottom field", "Minute ring",
-            "Sun dot", "Second hand", "Data under hands", "Date language"];
-        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, SECOND_HAND, HANDS, DATE];
+            "Sun dot", "Second hand", "Data under hands", "Always-on", "Date language"] as Array<String>;
+        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, SECOND_HAND, HANDS, ALWAYS_ON, DATE]
+            as Array<Number>;
+        if (MIP) {
+            // It has no dim face.
+            names.remove("Always-on");
+            indexes.remove(ALWAYS_ON);
+        }
         return [settingsMenu("TimeFirst Pilot", names, indexes), new SettingsDelegate()];
     }
 }

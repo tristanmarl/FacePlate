@@ -50,6 +50,12 @@ class Canvas {
         _dc.drawBitmap(x, y, bitmap);
     }
 
+    // The bitmap is as large as the screen, only its place is scaled.
+    function drawBitmap2(x as Number, y as Number, bitmap as BufferedBitmap, options as { :tintColor as ColorType })
+            as Void {
+        _dc.drawBitmap2(toScreen(x), toScreen(y), bitmap, options);
+    }
+
     function getTextWidthInPixels(value as String, font as FontType) as Number {
         return toFace(_dc.getTextWidthInPixels(value, font));
     }

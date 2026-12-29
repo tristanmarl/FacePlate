@@ -30,7 +30,7 @@ YOUR LOOK
 - Gray or colored icons
 - A clean dial if you like: fields, minute ring and sun dot can be switched off, the triangle can be plain
 - Weekday in English or in the language of your watch
-- AMOLED: always-on display with time, day and date
+- AMOLED: always-on display with the hands, day and date, or with the whole dial
 - MIP: the whole face stays visible, updated every minute
 
 PHONE OUT OF REACH
@@ -56,7 +56,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.2.0. What's new: Now also for watches with MIP displays: fēnix 7, 7 Pro, 8 Solar and 9 Pro Solar, Enduro 2 and 3, Forerunner 955. The triangle at 12 can now show Body Battery, sleep score, stress, steps, floors or intensity minutes instead of the battery, or stay plain. New fields: digital time, UTC time, week number and sleep score (on watches that offer it). The weekday can follow the language of your watch. A small symbol shows when your phone is out of reach. Settings you chose stay as they are.
+- Version: 1.3.0. What's new: On AMOLED watches the always-on display can now show the whole dial with all your data: under Customize, set Always-on to Whole dial. It lights more of the screen than the hands alone, so it uses more battery. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`, the second one as `.gif`

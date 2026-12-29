@@ -64,6 +64,8 @@ class FaceView extends DataFace {
     private var _secondHand as Number = 0;
     // Setting HANDS: the data makes way only for 0, 1 is see-through.
     private var _hands as Number = 0;
+    // The whole dial in always-on, not only hands and date.
+    private var _wholeDial as Boolean = false;
     // Moves the sweeping second hand while awake.
     private var _timer as Timer.Timer = new Timer.Timer();
     // Added to System.getTimer() this is the time within the minute in milliseconds.
@@ -106,7 +108,12 @@ class FaceView extends DataFace {
         _triangle = setting(TRIANGLE);
         _secondHand = setting(SECOND_HAND);
         _hands = setting(HANDS);
+        _wholeDial = setting(ALWAYS_ON) == 1;
         load();
+        // Being tried out in the settings.
+        if (triedIndex == ALWAYS_ON) {
+            onEnterSleep();
+        }
         if (!_asleep) {
             sweep();
         }
@@ -175,12 +182,18 @@ class FaceView extends DataFace {
 
         dc.setAntiAlias(true);
 
-        if (_asleep && !MIP) {
+        var dim = _asleep && !MIP;
+        var x = C;
+        var y = C;
+        if (dim) {
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
             dc.clear();
             // Burn-in protection: a loop of 16 places within 4 px of the center, one step a minute.
-            var x = C + (today.min % 16 - 8).abs() - 4;
-            var y = C + ((today.min + 4) % 16 - 8).abs() - 4;
+            x += (today.min % 16 - 8).abs() - 4;
+            y += ((today.min + 4) % 16 - 8).abs() - 4;
+        }
+        var face = _face;
+        if (dim && (!_wholeDial || face == null)) {
             dc.setPenWidth(4);
             for (var i = 0; i < 60; i += 5) {
                 var mark = _marks[i];
@@ -224,7 +237,6 @@ class FaceView extends DataFace {
                 _values[i] = value;
             }
         }
-        var face = _face;
         if (face == null) {
             _shown = "";
             updateFace(dc, dayName(today), number);
@@ -232,13 +244,20 @@ class FaceView extends DataFace {
             if (changed) {
                 updateFace(canvas(face.getDc()), dayName(today), number);
             }
-            dc.drawBitmap(0, 0, face);
+            if (dim) {
+                // The tint multiplies every color.
+                dc.drawBitmap2(x - C, y - C, face, {:tintColor => 0x737373});
+            } else {
+                dc.drawBitmap(0, 0, face);
+            }
         }
 
-        drawHand(dc, turn(HOUR, hourAngle, C, C), turn(HOUR_ROOT, hourAngle, C, C), LIGHT, 0x808080);
-        drawHand(dc, turn(MINUTE, minuteAngle, C, C), turn(MINUTE_ROOT, minuteAngle, C, C), LIGHT, 0x808080);
-        fillColor(dc, LIGHT);
-        dc.fillCircle(C, C, 14);
+        var frame = dim ? DIM : LIGHT;
+        var blade = dim ? 0x4A4A4A : 0x808080;
+        drawHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), frame, blade);
+        drawHand(dc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y), frame, blade);
+        fillColor(dc, frame);
+        dc.fillCircle(x, y, dim ? 10 : 14);
 
         var withSeconds = _secondHand < 2 && !_asleep;
         if (withSeconds) {
@@ -253,7 +272,7 @@ class FaceView extends DataFace {
             dc.fillCircle(C, C, 7);
         }
         fillColor(dc, Graphics.COLOR_BLACK);
-        dc.fillCircle(C, C, withSeconds ? 2 : 5);
+        dc.fillCircle(x, y, withSeconds ? 2 : 5);
     }
 
     // There is room for 120 pixels, the widest English date.

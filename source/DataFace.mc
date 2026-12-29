@@ -71,6 +71,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _accent as Number = 0;
     protected var _colored as Boolean = false;
     protected var _asleep as Boolean = false;
+    // Icons are gray and darker, set while they are drawn for always-on.
+    protected var _dim as Boolean = false;
     // The date in the watch's language.
     protected var _translated as Boolean = false;
 
@@ -239,7 +241,7 @@ class DataFace extends WatchUi.WatchFace {
 
     // The color, or red for a low battery.
     protected function alert(type as Number, color as Number) as Number {
-        return type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? 0xFF5A5F : color;
+        return type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? shade(0xFF5A5F) : color;
     }
 
     // A phone, crossed out. x is its center, y its lower edge, on black.
@@ -257,7 +259,7 @@ class DataFace extends WatchUi.WatchFace {
 
     // x is the icon's center, y the text baseline.
     protected function drawIcon(dc as Canvas, x as Number, y as Number, type as Number) as Void {
-        dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
                 drawWeather(dc, x, y);
@@ -403,9 +405,9 @@ class DataFace extends WatchUi.WatchFace {
                 polygon(dc, x, y, DROP);
                 break;
             case Complications.COMPLICATION_TYPE_ALTITUDE:
-                dc.setColor(ICON_DIM, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(shade(ICON_DIM), Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, MOUNTAIN);
-                dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
                 polygon(dc, x, y, SNOW);
                 break;
             case Complications.COMPLICATION_TYPE_STEPS:
@@ -415,7 +417,7 @@ class DataFace extends WatchUi.WatchFace {
                 break;
             case Complications.COMPLICATION_TYPE_BATTERY:
                 if (_battery < 20) {
-                    dc.setColor(_asleep && !MIP ? 0xB23F42 : 0xFF5A5F, Graphics.COLOR_TRANSPARENT);
+                    dc.setColor(shade(0xFF5A5F), Graphics.COLOR_TRANSPARENT);
                 }
                 dc.fillRoundedRectangle(x - 16, y - 21, 28, 16, 4);
                 dc.fillRectangle(x + 14, y - 16, 3, 6);
@@ -430,7 +432,11 @@ class DataFace extends WatchUi.WatchFace {
     }
 
     protected function tint(dc as Canvas, color as Number, neutral as Number) as Void {
-        dc.setColor(_colored ? color : neutral, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_colored && !_dim ? color : shade(neutral), Graphics.COLOR_TRANSPARENT);
+    }
+
+    protected function shade(color as Number) as Number {
+        return _dim ? mix(color, 0x000000, 30) : color;
     }
 
     protected function drawWeather(dc as Canvas, x as Number, y as Number) as Void {
@@ -440,7 +446,7 @@ class DataFace extends WatchUi.WatchFace {
             case Weather.CONDITION_CLEAR:
             case Weather.CONDITION_MOSTLY_CLEAR:
             case Weather.CONDITION_FAIR:
-                dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
                 if (_sunRises) {
                     // The next event is the sunrise, so it is night.
                     polygon(dc, x, y, MOON);
@@ -494,7 +500,7 @@ class DataFace extends WatchUi.WatchFace {
         }
 
         // Everything else is a plain cloud.
-        dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x - 9, y - 10, 6);
         dc.fillCircle(x, y - 15, 9);
         dc.fillCircle(x + 10, y - 10, 6);
@@ -515,6 +521,16 @@ class DataFace extends WatchUi.WatchFace {
             }
         }
     }
+}
+
+// percent of color b in color a
+function mix(a as Number, b as Number, percent as Number) as Number {
+    var color = 0;
+    for (var shift = 0; shift < 24; shift += 8) {
+        var from = a >> shift & 0xFF;
+        color |= (from + ((b >> shift & 0xFF) - from) * percent / 100) << shift;
+    }
+    return color;
 }
 
 function percent(value as Number?, goal as Number?) as Number {

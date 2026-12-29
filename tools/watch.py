@@ -48,9 +48,9 @@ def compile(source, name, *options, jungle='monkey.jungle'):
     file = out / (name + ('.iq' if '-e' in options else '.prg'))
     run = subprocess.run([SDK / 'monkeyc', '-w', '-f', source / jungle, '-o', file, '-y', KEY, *options],
                          capture_output=True, text=True, env={**os.environ, 'JAVA_TOOL_OPTIONS': f'-Djava.io.tmpdir={out}/tmp'})
-    # The launcher icon is scaled for some watches, which is fine.
+    # The launcher icon is scaled for some watches, and not packed as PNG where that is not supported. Both is fine.
     lines = [l for l in (run.stdout + run.stderr).splitlines()
-             if re.search('ERROR|WARNING', l) and 'launcher icon' not in l.lower()]
+             if re.search('ERROR|WARNING', l) and not re.search("launcher icon|Packing format 'png'", l)]
     print(name, 'failed' if run.returncode else 'ok', *lines, sep='\n  ' if lines else ' ')
     return None if run.returncode else file
 

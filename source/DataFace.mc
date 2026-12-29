@@ -356,23 +356,19 @@ class DataFace extends WatchUi.WatchFace {
                 dc.fillCircle(x, y - 2, 3);
                 break;
             case Complications.COMPLICATION_TYPE_CALENDAR_EVENTS:
-                tint(dc, 0x5CC4FF, ICON);
-                dc.fillRectangle(x - 8, y - 27, 3, 5);
-                dc.fillRectangle(x + 5, y - 27, 3, 5);
-                dc.fillRoundedRectangle(x - 13, y - 24, 26, 25, 4);
-                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                dc.fillRectangle(x - 10, y - 17, 20, 2);
-                dc.fillRectangle(x + 2, y - 10, 6, 6);
-                break;
             case WEEK:
                 tint(dc, 0x5CC4FF, ICON);
-                // A calendar with one week marked.
                 dc.fillRectangle(x - 8, y - 27, 3, 5);
                 dc.fillRectangle(x + 5, y - 27, 3, 5);
                 dc.fillRoundedRectangle(x - 13, y - 24, 26, 25, 4);
                 dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
                 dc.fillRectangle(x - 10, y - 17, 20, 2);
-                dc.fillRectangle(x - 9, y - 11, 18, 6);
+                // One day or one week is marked.
+                if (type == WEEK) {
+                    dc.fillRectangle(x - 9, y - 11, 18, 6);
+                } else {
+                    dc.fillRectangle(x + 2, y - 10, 6, 6);
+                }
                 break;
             case UTC:
                 tint(dc, 0x5CC4FF, ICON);
@@ -446,7 +442,6 @@ class DataFace extends WatchUi.WatchFace {
             case Weather.CONDITION_CLEAR:
             case Weather.CONDITION_MOSTLY_CLEAR:
             case Weather.CONDITION_FAIR:
-                dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
                 if (_sunRises) {
                     // The next event is the sunrise, so it is night.
                     polygon(dc, x, y, MOON);

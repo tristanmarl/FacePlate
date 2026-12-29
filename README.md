@@ -2,6 +2,14 @@
 
 **[Get TimeFirst in the Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542)**, free. Prefer hands? [TimeFirst Pilot](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362) is the analog version.
 
+<p align="center"><img src="docs/store/screen-01-time-first.jpg" width="480" alt="TimeFirst: large time in the center, date above, battery and steps as arcs, four fields"></p>
+
+<p align="center">
+  <img src="docs/store/screen-02-your-data.jpg" width="32%" alt="Four fields and two arcs, or just time and date">
+  <img src="docs/store/screen-03-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
+  <img src="docs/store/screen-04-always-on.jpg" width="32%" alt="Always-on with filled or outlined digits">
+</p>
+
 Watch face for Garmin watches with a round AMOLED display, such as the Forerunner 965 and 265 or the fēnix 8. Time and date first, then two configurable arcs and four configurable fields. Default: battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
 
 ## Watches

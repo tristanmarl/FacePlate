@@ -94,7 +94,7 @@ function choiceNames(index as Number) as Array<String> {
         return COLORS;
     }
     if (index == ALWAYS_ON) {
-        return ["Filled", "Outlined"] as Array<String>;
+        return ["Filled", "Outlined", "All data"] as Array<String>;
     }
     if (index == ICONS) {
         return ["Gray", "Colored"] as Array<String>;
@@ -112,7 +112,10 @@ function choiceValues(index as Number) as Array<Number> {
     if (index == ACCENT) {
         return ACCENTS;
     }
-    if (index == ALWAYS_ON || index == ICONS || index == DATE) {
+    if (index == ALWAYS_ON) {
+        return [0, 1, 2] as Array<Number>;
+    }
+    if (index == ICONS || index == DATE) {
         return [0, 1] as Array<Number>;
     }
     if (index == SECONDS) {
@@ -156,11 +159,11 @@ class TimeFirstApp extends Application.AppBase {
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data from top to bottom, then what is rarely changed.
         var names = ["Color", "Icons", "Top arc", "Top left field", "Top right field", "Bottom left field",
-            "Bottom right field", "Bottom arc", "Seconds", "Always-on digits", "Date language"] as Array<String>;
+            "Bottom right field", "Bottom arc", "Seconds", "Always-on", "Date language"] as Array<String>;
         var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, SECONDS, ALWAYS_ON, DATE] as Array<Number>;
         if (MIP) {
             // It has no dim face.
-            names.remove("Always-on digits");
+            names.remove("Always-on");
             indexes.remove(ALWAYS_ON);
         }
         return [settingsMenu("TimeFirst", names, indexes), new SettingsDelegate()];

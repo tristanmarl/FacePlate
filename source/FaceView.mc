@@ -10,6 +10,8 @@ import Toybox.WatchUi;
 // Coordinates are pixels of a 454 x 454 display, Canvas.mc scales them for the other sizes.
 class FaceView extends DataFace {
     private const C = 227;
+    // Values in always-on, darker than the time.
+    private const DIM = 0x8A8A8A;
 
     private const MONTHS = [
         "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
@@ -32,6 +34,7 @@ class FaceView extends DataFace {
     private var _dataFont as FontType;
     private var _aodTimeFont as FontType;
     private var _aodDateFont as FontType;
+    private var _aodDataFont as FontType;
 
     // Darker shades of the accent, set in onShow().
     private var _accentEdge as Number = 0;
@@ -43,8 +46,8 @@ class FaceView extends DataFace {
     private var _shownArcs as String = "";
     private var _shownTime as String = "";
 
-    // The time in always-on as outlines only.
-    private var _outlined as Boolean = false;
+    // Always-on: 0 filled digits, 1 outlined digits, 2 filled digits with all data.
+    private var _alwaysOn as Number = 0;
     private var _seconds as Boolean = true;
 
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
@@ -65,6 +68,7 @@ class FaceView extends DataFace {
         _dataFont = font("RobotoCondensedBold", 44);
         _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
+        _aodDataFont = font("RobotoCondensedRegular", 44);
         try {
             var back = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
                 as BufferedBitmap;
@@ -83,7 +87,7 @@ class FaceView extends DataFace {
         _accentEdge = mix(_accent, 0x000000, 55);
         _accentShadow = mix(_accent, 0x000000, 82);
         _accentDim = mix(_accent, 0x000000, 30);
-        _outlined = setting(ALWAYS_ON) == 1;
+        _alwaysOn = setting(ALWAYS_ON);
         _seconds = setting(SECONDS) == 1;
         load();
         // Being tried out in the settings.
@@ -148,9 +152,17 @@ class FaceView extends DataFace {
             drawDimTime(dc, middle, 272 + y, ":", Graphics.TEXT_JUSTIFY_CENTER, 0x9C9C9C);
             drawDimTime(dc, middle - 18, 272 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT, 0x9C9C9C);
             drawDimTime(dc, middle + 18, 272 + y, minute, Graphics.TEXT_JUSTIFY_LEFT, _accentDim);
-            if (_battery < 20) {
+            _dim = true;
+            if (_alwaysOn == 2) {
+                load();
+                dc.setPenWidth(6);
+                drawArc(dc, 0, x, y);
+                drawArc(dc, 1, x, y);
+                drawData(dc, x, y);
+            } else if (_battery < 20) {
                 drawIcon(dc, C + x, 330 + y, Complications.COMPLICATION_TYPE_BATTERY as Number);
             }
+            _dim = false;
             return;
         }
 
@@ -180,9 +192,6 @@ class FaceView extends DataFace {
             dc.drawBitmap(0, 0, back);
         }
 
-        drawArcLabel(dc, 70, _arcTypes[0], _arcValues[0]);
-        drawArcLabel(dc, 420, _arcTypes[1], _arcValues[1]);
-
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         // English dates need up to 330, some languages more.
         var dateFont = dc.getTextWidthInPixels(date, _dateFont) > 335 ? _smallDateFont : _dateFont;
@@ -206,8 +215,8 @@ class FaceView extends DataFace {
             if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == UTC) {
                 _values[i] = fieldValue(_fields[i]);
             }
-            drawField(dc, i);
         }
+        drawData(dc, 0, 0);
     }
 
     private function drawBack(dc as Canvas) as Void {
@@ -238,8 +247,8 @@ class FaceView extends DataFace {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(C, C, 217);
         dc.setPenWidth(9);
-        drawArc(dc, 0, 149, -4);
-        drawArc(dc, 1, 194, 4);
+        drawArc(dc, 0, 0, 0);
+        drawArc(dc, 1, 0, 0);
     }
 
     // The raised plate with the time: black, it only shows by its edges and cuts off the arcs.
@@ -268,7 +277,7 @@ class FaceView extends DataFace {
     private function drawDimTime(dc as Canvas, x as Number, y as Number, value as String,
             justify as TextJustification, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        if (_outlined) {
+        if (_alwaysOn == 1) {
             for (var i = 0; i < OUTLINE.size(); i++) {
                 text(dc, x + OUTLINE[i][0], y + OUTLINE[i][1], _aodTimeFont, value, justify);
             }
@@ -297,41 +306,38 @@ class FaceView extends DataFace {
     }
 
     // Segments of 3 degrees every 4 degrees, drawArc() takes whole degrees only. The accent gets lighter from one to
-    // the next, the red of a low battery and the 64 colors of a MIP display do not.
-    private function drawArc(dc as Canvas, index as Number, start as Number, step as Number) as Void {
-        var color = alert(_arcTypes[index], _accent);
+    // the next, the red of a low battery and the 64 colors of a MIP display do not. In always-on only the lit ones are
+    // drawn, in gray. x and y are the way from its place.
+    private function drawArc(dc as Canvas, index as Number, x as Number, y as Number) as Void {
+        var start = index == 0 ? 149 : 194;
+        var step = index == 0 ? -4 : 4;
+        var color = alert(_arcTypes[index], _dim ? 0x6A6E72 : _accent);
         var tip = color == _accent && !MIP ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
-        for (var i = 0; _arcs[index] >= 0 && i < SEGMENTS[index]; i++) {
+        for (var i = 0; _arcs[index] >= 0 && i < (_dim ? _arcs[index] : SEGMENTS[index]); i++) {
             dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS[index]) : 0x303236,
                 Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(C, C, 217, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);
+            dc.drawArc(C + x, C + y, 217, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);
         }
     }
 
-    private function drawField(dc as Canvas, index as Number) as Void {
-        var x = index % 2 == 0 ? 106 : 246;
-        var y = index < 2 ? 337 : 378;
-        drawIcon(dc, x, y, _fields[index]);
-        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-        text(dc, x + 25, y, _dataFont, _values[index], Graphics.TEXT_JUSTIFY_LEFT);
+    // The values of the arcs and the fields. x and y are the way from their places, not zero only in always-on.
+    private function drawData(dc as Canvas, x as Number, y as Number) as Void {
+        var font = _dim ? _aodDataFont : _dataFont;
+        for (var i = 0; i < 2; i++) {
+            // The icon says what an arc shows, the value is exact. Icon (32 px), gap (8 px) and value are centered as
+            // one.
+            var left = x + C - (40 + dc.getTextWidthInPixels(_arcValues[i], font)) / 2;
+            var bottom = y + (i == 0 ? 70 : 420);
+            drawIcon(dc, left + 16, bottom, _arcTypes[i]);
+            dc.setColor(alert(_arcTypes[i], _dim ? DIM : WHITE), Graphics.COLOR_TRANSPARENT);
+            text(dc, left + 40, bottom, font, _arcValues[i], Graphics.TEXT_JUSTIFY_LEFT);
+        }
+        for (var i = 0; i < 4; i++) {
+            var left = x + (i % 2 == 0 ? 106 : 246);
+            var bottom = y + (i < 2 ? 337 : 378);
+            drawIcon(dc, left, bottom, _fields[i]);
+            dc.setColor(_dim ? DIM : 0xC4C9CF, Graphics.COLOR_TRANSPARENT);
+            text(dc, left + 25, bottom, font, _values[i], Graphics.TEXT_JUSTIFY_LEFT);
+        }
     }
-
-    // The icon says what an arc shows, the value is exact. Icon (32 px), gap (8 px) and value are
-    // centered as one.
-    private function drawArcLabel(dc as Canvas, y as Number, type as Number, value as String) as Void {
-        var left = C - (40 + dc.getTextWidthInPixels(value, _dataFont)) / 2;
-        drawIcon(dc, left + 16, y, type);
-        dc.setColor(alert(type, WHITE), Graphics.COLOR_TRANSPARENT);
-        text(dc, left + 40, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
-    }
-}
-
-// percent of color b in color a
-function mix(a as Number, b as Number, percent as Number) as Number {
-    var color = 0;
-    for (var shift = 0; shift < 24; shift += 8) {
-        var from = a >> shift & 0xFF;
-        color |= (from + ((b >> shift & 0xFF) - from) * percent / 100) << shift;
-    }
-    return color;
 }

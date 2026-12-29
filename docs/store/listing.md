@@ -24,7 +24,7 @@ YOUR LOOK
 - Gray or colored icons
 - As much or as little as you like: arcs, fields and seconds can be switched off, down to just time and date
 - Date in English or in the language of your watch
-- AMOLED: always-on display with time and date, digits filled or outlined
+- AMOLED: always-on display with just time and date, digits filled or outlined, or with all your data
 - MIP: the whole face stays visible, updated every minute
 
 PHONE OUT OF REACH
@@ -50,7 +50,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.2.0. What's new: Now also for watches with MIP displays: fēnix 7, 7 Pro, 8 Solar and 9 Pro Solar, Enduro 2 and 3, Forerunner 955. New fields: sleep score (on watches that offer it), week number and UTC time. The sleep score also works as an arc. The date can follow the language of your watch. Seconds can be switched off. A small symbol shows when your phone is out of reach. Settings you chose stay as they are.
+- Version: 1.3.0. What's new: On AMOLED watches the always-on display can now show all your data: under Customize, set Always-on to All data. It lights more of the screen than time and date alone, so it uses more battery. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`

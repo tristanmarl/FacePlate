@@ -7,7 +7,7 @@
 <p align="center">
   <img src="docs/store/screen-02-your-data.jpg" width="32%" alt="Four fields and two arcs, or just time and date">
   <img src="docs/store/screen-03-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
-  <img src="docs/store/screen-04-always-on.jpg" width="32%" alt="Always-on with filled or outlined digits">
+  <img src="docs/store/screen-04-always-on.jpg" width="32%" alt="Always-on with time and date or with all data">
 </p>
 
 Watch face for Garmin watches with a round AMOLED or MIP display, such as the Forerunner 965 and 265 or the fēnix 7 and 8. Time and date first, then two configurable arcs and four configurable fields. Default: battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
@@ -36,8 +36,8 @@ Worn on a Forerunner 965. The other watches are checked in the simulator only.
 ## Rules
 
 - Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
-- Data is read once per wake-up; only the heart rate and the UTC time are read on every redraw. Always-on draws only date and time and reads no other data; on MIP displays the whole face is updated once a minute.
-- The four fields, the two arcs, the color, the icons (gray or colored), the seconds (on or off), the always-on digits (filled or outlined) and the language of the date are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- Data is read once per wake-up; only the heart rate and the UTC time are read on every redraw. Always-on draws only date and time and reads no other data, unless it is set to all data: then, and always on MIP displays, everything is updated once a minute.
+- The four fields, the two arcs, the color, the icons (gray or colored), the seconds (on or off), always-on (filled or outlined digits, or all data) and the language of the date are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - English only, whatever the watch language is: menu and field names. The date can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
 - Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain, the ISO week, the UTC time or none; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
 - The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).

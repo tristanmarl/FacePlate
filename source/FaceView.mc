@@ -153,7 +153,7 @@ class FaceView extends DataFace {
             // Burn-in protection: a loop of 16 places within 4 px of the center, one step a minute.
             var x = (today.min % 16 - 8).abs() - 4;
             var y = ((today.min + 4) % 16 - 8).abs() - 4;
-            dc.setColor(glow(0x9C9C9C), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(_bright ? WHITE : 0x9C9C9C, Graphics.COLOR_TRANSPARENT);
             text(dc, C + x, 138 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
             var middle = C + x + timeShift(dc, _aodTimeFont, hour, minute);
             drawDimTime(dc, middle, 272 + y, ":", Graphics.TEXT_JUSTIFY_CENTER);
@@ -247,7 +247,7 @@ class FaceView extends DataFace {
     // around its place, with the text itself in black on top.
     private function drawDimTime(dc as Canvas, x as Number, y as Number, value as String,
             justify as TextJustification) as Void {
-        dc.setColor(glow(NIGHT), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(glow(), Graphics.COLOR_TRANSPARENT);
         if (_alwaysOn == 1) {
             for (var i = 0; i < OUTLINE.size(); i++) {
                 text(dc, x + OUTLINE[i][0], y + OUTLINE[i][1], _aodTimeFont, value, justify);
@@ -294,7 +294,7 @@ class FaceView extends DataFace {
     private function drawArc(dc as Canvas, index as Number, x as Number, y as Number) as Void {
         var start = index == 0 ? 153 : 203;
         var step = index == 0 ? -5 : 5;
-        var color = alert(_arcTypes[index], _dim ? glow(0x6A6E72) : _accent);
+        var color = alert(_arcTypes[index], _dim ? 0x6A6E72 : _accent);
         var tip = color == _accent && !MIP ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
         for (var i = 0; _arcs[index] >= 0 && i < (_dim ? _arcs[index] : SEGMENTS); i++) {
             dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS) : 0x3C4248,
@@ -312,7 +312,7 @@ class FaceView extends DataFace {
             var left = x + C - (40 + dc.getTextWidthInPixels(_arcValues[i], font)) / 2;
             var bottom = y + (i == 0 ? 70 : 420);
             drawIcon(dc, left + 16, bottom, _arcTypes[i]);
-            dc.setColor(alert(_arcTypes[i], _dim ? glow(DIM) : WHITE), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(alert(_arcTypes[i], _dim ? DIM : WHITE), Graphics.COLOR_TRANSPARENT);
             text(dc, left + 40, bottom, font, _arcValues[i], Graphics.TEXT_JUSTIFY_LEFT);
         }
         for (var i = 0; i < 4; i++) {
@@ -321,7 +321,7 @@ class FaceView extends DataFace {
             var icon = x + (right ? 348 : 106);
             var bottom = y + (i < 2 ? 337 : 378);
             drawIcon(dc, icon, bottom, _fields[i]);
-            dc.setColor(_dim ? glow(DIM) : 0xC4C9CF, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(_dim ? DIM : 0xC4C9CF, Graphics.COLOR_TRANSPARENT);
             text(dc, icon + (right ? -25 : 25), bottom, font, _values[i],
                 right ? Graphics.TEXT_JUSTIFY_RIGHT : Graphics.TEXT_JUSTIFY_LEFT);
         }

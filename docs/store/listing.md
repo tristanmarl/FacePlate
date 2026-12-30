@@ -56,7 +56,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.6.0. What's new: New setting for AMOLED watches: "Always-on brightness". Bright gives always-on about twice the light, Normal stays as it was. Settings you chose stay as they are.
+- Version: 1.6.1. What's new: Always-on brightness: Bright now makes the hands and the date as bright as they can be. The rest of the dial stays as dim as with Normal, so the time stands out. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

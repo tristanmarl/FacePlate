@@ -16,7 +16,6 @@ class FaceView extends DataFace {
     private const SHADE = 0x8C9298;
     // Numerals, triangle and hands have luminous paint, which glows in always-on: NIGHT, on the tinted dial from GLOW.
     private const LUME = 0xE4F3D3;
-    private const GLOW = 0x78FFA2;
     // The date in always-on with the hands only.
     private const DIM = 0x9C9C9C;
 
@@ -231,10 +230,10 @@ class FaceView extends DataFace {
             for (var i = 0; i < 60; i += 5) {
                 var mark = _marks[i];
                 // 12 is longer, to see which way is up, and red with a low battery.
-                dc.setColor(glow(i == 0 && _battery < 20 ? 0xB23F42 : 0x36734A), Graphics.COLOR_TRANSPARENT);
+                dc.setColor(i == 0 && _battery < 20 ? 0xB23F42 : 0x36734A, Graphics.COLOR_TRANSPARENT);
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
             }
-            dc.setColor(glow(DIM), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(_bright ? WHITE : DIM, Graphics.COLOR_TRANSPARENT);
             var shift = freeShift(3, 364, 120, hourAngle, today.min);
             var date = dayName(today) + number;
             text(dc, x + 137, y + (shift == null ? 0 : shift), dateFont(dc, date, _aodDateFont), date,
@@ -279,7 +278,11 @@ class FaceView extends DataFace {
             }
             if (dim) {
                 // The tint multiplies every color, GLOW becomes NIGHT.
-                dc.drawBitmap2(x - C, y - C, face, {:tintColor => glow(0x949494)});
+                dc.drawBitmap2(x - C, y - C, face, {:tintColor => 0x949494});
+                if (_bright) {
+                    // Once more, past the tint.
+                    drawDate(dc, x - C, y - C, dayName(today), number);
+                }
             } else {
                 dc.drawBitmap(0, 0, face);
             }
@@ -356,7 +359,7 @@ class FaceView extends DataFace {
                 // Rain and snow fall 5 pixels out of the band.
                 clean(dc, band[0], band[1], band[2], band[3] + 5);
                 if (i == 3) {
-                    drawDate(dc, day, number);
+                    drawDate(dc, 0, 0, day, number);
                 } else {
                     drawField(dc, i);
                 }
@@ -485,10 +488,11 @@ class FaceView extends DataFace {
         }
     }
 
-    private function drawDate(dc as Canvas, day as String, number as String) as Void {
-        var y = C + shifts[3];
+    // x and y are the way from its place, not zero only in always-on.
+    private function drawDate(dc as Canvas, x as Number, y as Number, day as String, number as String) as Void {
+        y += C + shifts[3];
         var font = dateFont(dc, day + number, _dataFont);
-        var left = 364 - dc.getTextWidthInPixels(day + number, font) / 2;
+        var left = x + 364 - dc.getTextWidthInPixels(day + number, font) / 2;
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, left, y, font, day, Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
@@ -641,7 +645,7 @@ class FaceView extends DataFace {
     private function drawNightCap(dc as Canvas, x as Number, y as Number) as Void {
         fillColor(dc, Graphics.COLOR_BLACK);
         dc.fillCircle(x, y, 10);
-        dc.setColor(glow(NIGHT), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(glow(), Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         dc.drawCircle(x, y, 10);
     }
@@ -664,14 +668,14 @@ class FaceView extends DataFace {
         if (dim && !seeThrough) {
             fillColor(dc, Graphics.COLOR_BLACK);
             dc.fillPolygon(points);
-            dc.setColor(glow(NIGHT), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(glow(), Graphics.COLOR_TRANSPARENT);
             outline(dc, points, 2);
-            fillColor(dc, glow(NIGHT));
+            fillColor(dc, glow());
             dc.fillPolygon(turn(lume, angle, x, y));
             return;
         }
         if (dim || seeThrough) {
-            var color = dim ? glow(NIGHT) : LIGHT;
+            var color = dim ? glow() : LIGHT;
             fillColor(dc, color);
             if (seeThrough) {
                 dc.setFill(0x33000000 | color);

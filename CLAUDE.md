@@ -4,6 +4,8 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
+1.6.1 (submitted 2026-12-30): Bright raises only the hands and the date, as far as they go; on the whole dial the date is drawn once more past the tint. 24 hours simulated on the fr965 with a full ring and triangle: no burn-in, peak 4.91 % of the allowed 10 %. Unit tests passed, viewed on the fr965 only, not on a watch.
+
 1.6.0 (submitted 2026-12-30): "Always-on brightness" (Normal, Bright; see `../FacePlate/CLAUDE.md`). Computed from simulator captures on the fr965, Normal to Bright: hands 0.7 to 1.4 % of full white, whole dial 2.1 to 4.1, at most 4.2. 24 hours simulated on the fr965, Bright with the whole dial: no burn-in, peak 5.22 % of the allowed 10 %. Packages for all 46 watches without errors, unit tests passed. Not on a watch.
 
 1.5.0 (submitted 2026-12-30): the settings open again (see `../FacePlate/CLAUDE.md`), always-on like a real watch in the dark (Tristan, chosen from drawings): solid hands glow only at a thin outline and their paint, the hour marks of the whole dial are outlines, one is left out where the sun dot would cut it. Light at 10:08, computed from screenshots: 0.71 % of full white with the hands only (1.18 before), 2.15 % with the whole dial (1.94). Simulator: packages for all 46 watches strict without warnings, unit tests passed, viewed on fr965, fr265s, fenix7 and fenix7s. Not run: the other sizes (466, 416, 390), burn-in, random states and timing (stopped, too long).

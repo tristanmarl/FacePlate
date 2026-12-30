@@ -130,7 +130,7 @@ class FaceView extends DataFace {
         _wholeDial = setting(ALWAYS_ON) == 1;
         load();
         // Being tried out in the settings.
-        if (triedIndex == ALWAYS_ON) {
+        if (triedIndex == ALWAYS_ON || triedIndex == BRIGHTNESS) {
             onEnterSleep();
         }
         if (!_asleep) {
@@ -231,10 +231,10 @@ class FaceView extends DataFace {
             for (var i = 0; i < 60; i += 5) {
                 var mark = _marks[i];
                 // 12 is longer, to see which way is up, and red with a low battery.
-                dc.setColor(i == 0 && _battery < 20 ? 0xB23F42 : 0x36734A, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(glow(i == 0 && _battery < 20 ? 0xB23F42 : 0x36734A), Graphics.COLOR_TRANSPARENT);
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
             }
-            dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(glow(DIM), Graphics.COLOR_TRANSPARENT);
             var shift = freeShift(3, 364, 120, hourAngle, today.min);
             var date = dayName(today) + number;
             text(dc, x + 137, y + (shift == null ? 0 : shift), dateFont(dc, date, _aodDateFont), date,
@@ -279,7 +279,7 @@ class FaceView extends DataFace {
             }
             if (dim) {
                 // The tint multiplies every color, GLOW becomes NIGHT.
-                dc.drawBitmap2(x - C, y - C, face, {:tintColor => 0x949494});
+                dc.drawBitmap2(x - C, y - C, face, {:tintColor => glow(0x949494)});
             } else {
                 dc.drawBitmap(0, 0, face);
             }
@@ -641,7 +641,7 @@ class FaceView extends DataFace {
     private function drawNightCap(dc as Canvas, x as Number, y as Number) as Void {
         fillColor(dc, Graphics.COLOR_BLACK);
         dc.fillCircle(x, y, 10);
-        dc.setColor(NIGHT, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(glow(NIGHT), Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         dc.drawCircle(x, y, 10);
     }
@@ -664,14 +664,14 @@ class FaceView extends DataFace {
         if (dim && !seeThrough) {
             fillColor(dc, Graphics.COLOR_BLACK);
             dc.fillPolygon(points);
-            dc.setColor(NIGHT, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(glow(NIGHT), Graphics.COLOR_TRANSPARENT);
             outline(dc, points, 2);
-            fillColor(dc, NIGHT);
+            fillColor(dc, glow(NIGHT));
             dc.fillPolygon(turn(lume, angle, x, y));
             return;
         }
         if (dim || seeThrough) {
-            var color = dim ? NIGHT : LIGHT;
+            var color = dim ? glow(NIGHT) : LIGHT;
             fillColor(dc, color);
             if (seeThrough) {
                 dc.setFill(0x33000000 | color);

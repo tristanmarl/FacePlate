@@ -7,7 +7,8 @@ import Toybox.WatchUi;
 // Settings: indexes 0 to 2 are the fields (top, left, bottom), 3 the accent, 4 the second hand,
 // 5 the minute ring, 6 the hands (0 solid and the data makes way, 1 see-through, 2 solid over the data),
 // 7 the icons (0 gray, 1 colored), 8 the dot for the next sunrise or sunset (0 off, 1 on),
-// 9 the weekday (0 English, 1 the watch's language), 10 the triangle.
+// 9 the weekday (0 English, 1 the watch's language), 10 the triangle, 11 always-on
+// (0 the hands, 1 the whole dial), 12 its light (0 normal, 1 bright).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 3;
 const SECOND_HAND = 4;
@@ -18,6 +19,7 @@ const SUN = 8;
 const DATE = 9;
 const TRIANGLE = 10;
 const ALWAYS_ON = 11;
+const BRIGHTNESS = 12;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
@@ -30,6 +32,7 @@ const DEFAULTS = [
     1,
     0,
     Complications.COMPLICATION_TYPE_BATTERY,
+    0,
     0
 ] as Array<Number>;
 
@@ -104,6 +107,8 @@ function choiceNames(index as Number) as Array<String> {
             return ["Moves aside", "Visible", "Covered"] as Array<String>;
         case ALWAYS_ON:
             return ["Hands", "Whole dial"] as Array<String>;
+        case BRIGHTNESS:
+            return ["Normal", "Bright"] as Array<String>;
         case ICONS:
             return ["Gray", "Colored"] as Array<String>;
         case SUN:
@@ -127,6 +132,7 @@ function choiceValues(index as Number) as Array<Number> {
         case ICONS:
         case DATE:
         case ALWAYS_ON:
+        case BRIGHTNESS:
             return [0, 1] as Array<Number>;
         case SUN:
             return [1, 0] as Array<Number>;
@@ -172,13 +178,17 @@ class TimeFirstPilotApp extends Application.AppBase {
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data, then what is rarely changed.
         var names = ["Color", "Icons", "Triangle", "Top field", "Left field", "Bottom field", "Minute ring",
-            "Sun dot", "Second hand", "Data under hands", "Always-on", "Date language"] as Array<String>;
-        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, SECOND_HAND, HANDS, ALWAYS_ON, DATE]
+            "Sun dot", "Second hand", "Data under hands", "Always-on", "Always-on brightness",
+            "Date language"] as Array<String>;
+        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, SECOND_HAND, HANDS, ALWAYS_ON,
+            BRIGHTNESS, DATE]
             as Array<Number>;
         if (MIP) {
             // It has no dim face.
             names.remove("Always-on");
             indexes.remove(ALWAYS_ON);
+            names.remove("Always-on brightness");
+            indexes.remove(BRIGHTNESS);
         }
         return [settingsMenu("TimeFirst Pilot", names, indexes), new SettingsDelegate()];
     }

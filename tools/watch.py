@@ -26,7 +26,8 @@ KEY = Path.home() / '.garmin-keys' / ('PilotPlateDeveloperKey.der' if PILOT else
 SIBLING = ROOT.parent / ('FacePlate' if PILOT else 'PilotPlate')
 SHARED = ['source/DataFace.mc', 'source/Settings.mc', 'source/SharedTests.mc', 'source-full/Canvas.mc',
           'source-scaled/Canvas.mc', 'source-amoled/Look.mc', 'source-mip/Look.mc', 'monkey.jungle',
-          'monkey.beta.jungle', 'tools/watch.py', 'tools/sim.sh', 'tools/show.sh']
+          'monkey.beta.jungle', 'tools/watch.py', 'tools/sim.sh', 'tools/show.sh',
+          'tools/pictures.py', 'tools/pictures.swift', 'tools/burnin.sh']
 GARMIN = Path.home() / 'Library/Application Support/Garmin/ConnectIQ'
 SDK = Path((GARMIN / 'current-sdk.cfg').read_text().strip()) / 'bin'
 WORK = Path(tempfile.gettempdir()) / 'timefirst'
@@ -173,6 +174,21 @@ def start(file, device, lang=None):
     sys.exit('The simulator does not start. Is a big build running?')
 
 
+def show(device, options, lang=None):
+    """Builds the copy and waits until it runs. Returns the process id of the simulator."""
+    file = variant(device, options)
+    if file is None:
+        sys.exit(1)
+    for attempt in range(2):
+        pid = start(file, device, lang)
+        # Sometimes the simulator misses the first load.
+        if wait(lambda: 'RUNNING' in read(WORK / 'log'), 10):
+            return pid
+    log = read(WORK / 'log')
+    stop()
+    sys.exit('The face does not start: ' + log)
+
+
 def test(devices):
     devices = devices or ['fr965']
     files = parallel([lambda d=d: compile(ROOT, 'test-' + d, '-t', '-d', d) for d in devices])
@@ -228,18 +244,7 @@ if __name__ == '__main__':
         test(rest)
     elif command == 'show' and rest:
         lang = next((o[5:] for o in rest[1:] if o.startswith('lang=')), None)
-        file = variant(rest[0], [o for o in rest[1:] if not o.startswith('lang=')])
-        if file is None:
-            sys.exit(1)
-        for attempt in range(2):
-            pid = start(file, rest[0], lang)
-            # Sometimes the simulator misses the first load.
-            if wait(lambda: 'RUNNING' in read(WORK / 'log'), 10):
-                break
-        else:
-            log = read(WORK / 'log')
-            stop()
-            sys.exit('The face does not start: ' + log)
+        pid = show(rest[0], [o for o in rest[1:] if not o.startswith('lang=')], lang)
         time.sleep(1.5)
         print(read(WORK / 'log').strip())
         print(f'Simulator process {pid}, until `tools/watch.py stop`, at most {LIMIT // 60} minutes.')

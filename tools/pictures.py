@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""tools/pictures.py    makes all pictures in docs again, from the face as it is now, in about two minutes.
+
+The fr965 simulator shows one scene after the other with fixed values, each is captured from outside, and
+tools/pictures.swift draws the pictures. Needs a Retina display and the permission to record the screen.
+The device icons stay as they are. The same file in TimeFirst and TimeFirst Pilot.
+"""
+import re, shutil, subprocess, sys, time
+sys.dont_write_bytecode = True
+import watch
+from watch import NAME, PILOT, ROOT, WORK
+
+SCENE = 1000
+DRAW = WORK / 'pictures'
+
+# The next scene every SCENE ms. A scene is reported once it was drawn, that is when it is drawn again.
+COMMON = '''    private var _begin as Number = -1;
+    private var _redraw as Toybox.Timer.Timer = new Toybox.Timer.Timer();
+    private var _scene as Number = 0;
+    private var _draws as Number = 0;
+    function redraw() as Void { Toybox.WatchUi.requestUpdate(); }
+    function nextScene(count as Number) as Void {
+        if (_begin < 0) { _begin = System.getTimer(); _redraw.start(method(:redraw), 60, true); }
+        var n = (System.getTimer() - _begin) / %d %% count;
+        if (n != _scene) { _scene = n; _draws = 0; load(); }
+        _draws++;
+        if (_draws == 3) { System.println("SCENE " + n); }
+    }
+    function sceneNow(minute as Number) as Toybox.Time.Moment {
+        return Toybox.Time.Gregorian.moment({:year => 2026, :month => 12, :day => 28, :hour => 0, :minute => 0})
+            .add(new Toybox.Time.Duration(minute * 60))
+            .subtract(new Toybox.Time.Duration(Toybox.System.getClockTime().timeZoneOffset)) as Toybox.Time.Moment;
+    }
+''' % SCENE
+LOAD = '    private function load() as Void {'
+FIXED = '''_phoneLost = false; _battery = 84; _sunRises = false; _is24Hour = true;
+        _condition = Toybox.Weather.CONDITION_PARTLY_CLOUDY;'''
+
+
+def types(*names):
+    return '[' + ', '.join(n if n in ('RAIN', 'EMPTY') else 'Complications.COMPLICATION_TYPE_' + n for n in names) + '] as Array<Number>'
+
+
+def texts(*values):
+    return '[' + ', '.join(f'"{v}"' for v in values) + '] as Array<String>'
+
+
+def time_first():
+    """0 to 7 the colors, 8 other data, 9 time and date only, 10 and 11 always-on, 12 gray icons."""
+    return 13, [
+        '        var now = Time.now();=>        nextScene(13); var now = sceneNow(608);',
+        'today.sec.format("%02d")=>"12"',
+        '            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == UTC) {=>'
+        '            if (_fields[i] == UTC) {',
+        f'''{LOAD}=>{COMMON}
+{LOAD}
+        loadData();
+        var s = _scene; _asleep = s == 10 || s == 11; _alwaysOn = s == 11 ? 2 : 0; _colored = s != 12;
+        _accent = ACCENTS[s < 8 ? s : (s == 8 ? 0 : (s == 12 ? 2 : 3))];
+        {FIXED}
+        _fields = {types('CURRENT_WEATHER', 'SUNRISE', 'HEART_RATE', 'CALORIES')}; _values = {texts('12°', '16:07', 62, 164)};
+        _arcTypes = {types('BATTERY', 'STEPS')}; _arcValues = {texts('84%', 7420)};
+        _arcs = [SEGMENTS * 84 / 100, SEGMENTS * 74 / 100] as Array<Number>;
+        if (s == 8) {{
+            _fields = {types('RAIN', 'ALTITUDE', 'RECOVERY_TIME', 'FLOORS_CLIMBED')}; _values = {texts('27%', 512, '12h', 8)};
+            _arcTypes = {types('SUNRISE', 'BODY_BATTERY')}; _arcValues = {texts('16:07', 64)};
+            _arcs = [SEGMENTS * 28 / 100, SEGMENTS * 64 / 100] as Array<Number>;
+        }}
+        if (s == 9) {{
+            _fields = {types(*['EMPTY'] * 4)}; _values = {texts('', '', '', '')};
+            _arcTypes = {types('EMPTY', 'EMPTY')}; _arcValues = {texts('', '')}; _arcs = [-1, -1] as Array<Number>;
+        }}
+    }}
+    function loadBefore() as Void {{''']
+
+
+def pilot(moving):
+    """0 to 7 the colors, 8 and 9 always-on, 10 half past twelve, 11 other data. Moving: every second minute of an hour."""
+    count, scene, minute = (31, '0', '608 + 2 * _scene') if moving else \
+        (12, '_scene', '_scene == 10 ? 750 : (_scene == 11 ? 112 : 608)')
+    return count, [
+        '4=1',
+        '        var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);=>'
+        f'        nextScene({count}); var today = Gregorian.info(sceneNow({minute}), Time.FORMAT_SHORT);',
+        '            var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;=>'
+        '            var second = 37500;',
+        'var value = pulse();=>var value = _values[i];',
+        f'''{LOAD}=>{COMMON}
+{LOAD}
+        loadData();
+        var s = {scene}; _asleep = s == 8 || s == 9; _wholeDial = s == 9; _colored = s == 11;
+        _accent = ACCENTS[s < 8 ? s : (s == 11 ? 4 : 0)]; _placedMinute = -1;
+        {FIXED}
+        _ringPart = 74; _trianglePart = 84; _sunAngle = 58020 * Math.PI / 21600;
+        _fields = {types('CURRENT_WEATHER', 'HEART_RATE', 'STEPS')}; _values = {texts('12°', 62, 7420)};
+        if (s == 11) {{ _fields = {types('SUNRISE', 'STEPS', 'BATTERY')}; _values = {texts('16:07', '12.8k', '84%')}; }}
+    }}
+    function loadBefore() as Void {{''']
+
+
+def capture(name, count, options):
+    """One capture of every scene, taken while the simulator shows it for sure."""
+    folder = WORK / 'captures' / name
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    pid = watch.show('fr965', options, '0')
+    window = subprocess.run([DRAW, 'window', pid], capture_output=True, text=True).stdout.strip()
+    if not window:
+        sys.exit('No window of the simulator.')
+    shown = lambda: re.findall(r'SCENE (\d+)', watch.read(WORK / 'log'))
+    missing, end, last = set(range(count)), time.time() + 3 * count * SCENE / 1000 + 20, 0
+    while missing:
+        if time.time() > end:
+            sys.exit(f'{name}: no capture of the scenes {sorted(missing)}')
+        scenes = shown()
+        if len(scenes) == last:
+            time.sleep(.05)
+            continue
+        last, scene = len(scenes), int(scenes[-1])
+        if scene not in missing:
+            continue
+        time.sleep(.4)
+        file = folder / f'{scene:02d}.png'
+        subprocess.run(['screencapture', '-o', '-x', '-l', window, file], check=True)
+        # The next scene may already have begun: then this one gets another try in the next round.
+        if len(shown()) == last:
+            missing.discard(scene)
+    return folder
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
+    watch.check()
+    WORK.mkdir(exist_ok=True)
+    subprocess.run(['swiftc', '-O', '-suppress-warnings', ROOT / 'tools/pictures.swift', '-o', DRAW], check=True)
+    jobs = [('pp', *pilot(False)), ('gif', *pilot(True))] if PILOT else [('tf', *time_first())]
+    try:
+        folders = [(name, capture(name, count, options)) for name, count, options in jobs]
+    finally:
+        watch.stop()
+    for name, folder in folders:
+        subprocess.run([DRAW, name, folder, ROOT / 'docs'], check=True)

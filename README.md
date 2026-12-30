@@ -23,7 +23,7 @@ More:
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.
 - The fields and the date move out of the way of the hands. With long values the icon makes room first; if there is still none, the hand covers the value for a few minutes. Or let nothing move: the hands are then see-through, or they cover the data like on a real watch.
-- The fields, the triangle, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand, what happens to data under the hands, always-on (hands or whole dial) and the language of the weekday are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- The fields, the triangle, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand, what happens to data under the hands, always-on (hands or whole dial) and its brightness, and the language of the weekday are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet, km/miles and 12/24 hours (sunrise, sunset) follow the watch settings.
 - Always-on (AMOLED) shows the same hands, glowing green, with day and date, or the whole glowing dial with new data every minute, and moves within 4 px (burn-in protection).

@@ -22,9 +22,14 @@ class FaceView extends DataFace {
     ] as Array<Array<Number> >;
 
     // Of the top and the bottom arc.
-    private const SEGMENTS = [31, 38] as Array<Number>;
+    private const SEGMENTS = [31, 35] as Array<Number>;
 
-    private const DITHER = [0x000000, 0x040404, 0x020202, 0x060606] as Array<Number>;
+    // The edge of the window with the time: the four corners and the ends, which follow the rim. Each an arc with its
+    // center, radius, angles and the angle of a piece, which has one color.
+    private const EDGE = [
+        [429, 175, 16, 14, 90, 19], [25, 175, 16, 90, 166, 19], [C, C, 225, 165, 195, 5],
+        [25, 279, 16, 194, 270, 19], [429, 279, 16, 270, 346, 19], [C, C, 225, 345, 375, 5]
+    ] as Array<Array<Number> >;
 
     // Garmin's scalable system fonts, nothing is bundled.
     private var _timeFont as FontType;
@@ -35,12 +40,7 @@ class FaceView extends DataFace {
     private var _aodDateFont as FontType;
     private var _aodDataFont as FontType;
 
-    // Darker shades of the accent, set in onShow().
-    private var _accentEdge as Number = 0;
-    private var _accentShadow as Number = 0;
-    private var _accentDim as Number = 0;
-
-    // The background with the arcs and the time, each redrawn only when it changes.
+    // The dial with the arcs and the time, each redrawn only when it changes.
     private var _back as BufferedBitmap? = null;
     private var _shownArcs as String = "";
     private var _shownTime as String = "";
@@ -69,12 +69,15 @@ class FaceView extends DataFace {
         _aodDateFont = font("RobotoCondensedRegular", 59);
         _aodDataFont = font("RobotoCondensedRegular", 44);
         try {
-            var back = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
-                as BufferedBitmap;
-            drawBack(canvas(back.getDc()));
-            _back = back;
+            _back = bitmap();
+            if (!MIP && dialBack == null) {
+                var back = bitmap();
+                drawSurface(back.getDc());
+                drawWindow(canvas(back.getDc()));
+                dialBack = back;
+            }
         } catch (e instanceof Lang.Exception) {
-            _back = null;
+            // Works without them.
         }
     }
 
@@ -83,9 +86,6 @@ class FaceView extends DataFace {
             _fields[i] = setting(i);
         }
         loadLook();
-        _accentEdge = mix(_accent, 0x000000, 55);
-        _accentShadow = mix(_accent, 0x000000, 82);
-        _accentDim = mix(_accent, 0x000000, 30);
         _alwaysOn = setting(ALWAYS_ON);
         _seconds = setting(SECONDS) == 1;
         load();
@@ -148,9 +148,9 @@ class FaceView extends DataFace {
             dc.setColor(0x9C9C9C, Graphics.COLOR_TRANSPARENT);
             text(dc, C + x, 138 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
             var middle = C + x + timeShift(dc, _aodTimeFont, hour, minute);
-            drawDimTime(dc, middle, 272 + y, ":", Graphics.TEXT_JUSTIFY_CENTER, 0x9C9C9C);
-            drawDimTime(dc, middle - 18, 272 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT, 0x9C9C9C);
-            drawDimTime(dc, middle + 18, 272 + y, minute, Graphics.TEXT_JUSTIFY_LEFT, _accentDim);
+            drawDimTime(dc, middle, 272 + y, ":", Graphics.TEXT_JUSTIFY_CENTER);
+            drawDimTime(dc, middle - 18, 272 + y, hour, Graphics.TEXT_JUSTIFY_RIGHT);
+            drawDimTime(dc, middle + 18, 272 + y, minute, Graphics.TEXT_JUSTIFY_LEFT);
             _dim = true;
             if (_alwaysOn == 2) {
                 load();
@@ -172,9 +172,8 @@ class FaceView extends DataFace {
         var middle = C + timeShift(dc, _timeFont, hour, minute);
         var back = _back;
         if (back == null) {
-            drawBack(dc);
             drawArcs(dc);
-            drawPlate(dc, middle, hour, minute);
+            drawTime(dc, middle, hour, minute);
         } else {
             var backDc = canvas(back.getDc());
             backDc.setAntiAlias(true);
@@ -186,7 +185,7 @@ class FaceView extends DataFace {
             }
             if (!_shownTime.equals(hour + minute)) {
                 _shownTime = hour + minute;
-                drawPlate(backDc, middle, hour, minute);
+                drawTime(backDc, middle, hour, minute);
             }
             dc.drawBitmap(0, 0, back);
         }
@@ -203,7 +202,7 @@ class FaceView extends DataFace {
 
         if (_seconds && !_asleep) {
             dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-            text(dc, middle + 29 + dc.getTextWidthInPixels(minute, _timeFont), 279, _dataFont,
+            text(dc, middle + 27 + dc.getTextWidthInPixels(minute, _timeFont), 279, _dataFont,
                 today.sec.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
         }
         if (_phoneLost) {
@@ -218,64 +217,51 @@ class FaceView extends DataFace {
         drawData(dc, 0, 0);
     }
 
-    private function drawBack(dc as Canvas) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
+    // The time is set into the dial like a display window: its frame is dim at the top and catches the light below.
+    private function drawWindow(dc as Canvas) as Void {
         dc.setAntiAlias(true);
-
-        // Graphite above and below the plate, darker toward it. The display has 16 bit colors, so four different
-        // roundings in turn hide the steps.
-        // 64 colors have no soft shades, there it stays black.
-        for (var y = MIP ? 431 : 23; y < 431; y++) {
-            var percent = y < 227 ? (158 - y) * 100 / 135 : (y - 300) * 100 / 131;
-            if (percent > 0) {
-                var color = (mix(0x020304, 0x2A2F36, percent) + DITHER[y % 4]) & 0xF8F8F8;
-                var half = Math.sqrt(204 * 204 - (y - C) * (y - C)).toNumber();
-                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                dc.fillRectangle(C - half, y, 2 * half, 1);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(9, 159, 436, 136, 16);
+        dc.setClip(0, 175, 454, 104);
+        dc.fillCircle(C, C, 225);
+        dc.clearClip();
+        dc.setPenWidth(3);
+        for (var i = 0; i < EDGE.size(); i++) {
+            var edge = EDGE[i];
+            for (var angle = edge[3]; angle < edge[4]; angle += edge[5]) {
+                var y = edge[1] - edge[2] * Math.sin((angle + edge[5] / 2) * Math.PI / 180);
+                var part = ((y - 159) * 100 / 136).toNumber();
+                dc.setColor(mix(0x484E54, 0xA8B0B7, part * part / 100), Graphics.COLOR_TRANSPARENT);
+                dc.drawArc(edge[0], edge[1], edge[2], Graphics.ARC_COUNTER_CLOCKWISE, angle % 360,
+                    (angle + edge[5]) % 360);
             }
         }
-
-        dc.setPenWidth(2);
-        dc.setColor(0x39434C, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(C, C, 205);
+        dc.setColor(0x484E54, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(25, 159, 429, 159);
+        dc.setColor(0xA8B0B7, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(25, 295, 429, 295);
     }
 
+    // The dial with the arcs, the time has to follow.
     private function drawArcs(dc as Canvas) as Void {
-        dc.setPenWidth(14);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(C, C, 217);
-        dc.setPenWidth(9);
+        var back = dialBack;
+        if (back == null) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.clear();
+            drawWindow(dc);
+        } else {
+            dc.drawBitmap(0, 0, back);
+        }
+        dc.setPenWidth(6);
         drawArc(dc, 0, 0, 0);
         drawArc(dc, 1, 0, 0);
-    }
-
-    // The raised plate with the time: black, it only shows by its edges and cuts off the arcs.
-    private function drawPlate(dc as Canvas, x as Number, hour as String, minute as String) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 160, 454, 134);
-        dc.setColor(0xAEB8C1, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 158, 454, 2);
-        dc.setColor(0x7A8792, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 294, 454, 2);
-        dc.setColor(0x2A323A, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 296, 454, 6);
-
-        // Twice below in darker shades: the edge of the raised digits. Plain digits read better with 64 colors.
-        if (!MIP) {
-            drawTime(dc, x, 5, hour, 0x262C32, minute, _accentShadow);
-            drawTime(dc, x, 3, hour, 0x5A646D, minute, _accentEdge);
-        }
-        drawTime(dc, x, 0, hour, WHITE, minute, _accent);
-        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-        text(dc, x, 279, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Part of the time in always-on. The SDK has no outlined text: the outline is the text drawn
     // around its place, with the text itself in black on top.
     private function drawDimTime(dc as Canvas, x as Number, y as Number, value as String,
-            justify as TextJustification, color as Number) as Void {
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+            justify as TextJustification) as Void {
+        dc.setColor(NIGHT, Graphics.COLOR_TRANSPARENT);
         if (_alwaysOn == 1) {
             for (var i = 0; i < OUTLINE.size(); i++) {
                 text(dc, x + OUTLINE[i][0], y + OUTLINE[i][1], _aodTimeFont, value, justify);
@@ -296,26 +282,29 @@ class FaceView extends DataFace {
         return (dc.getTextWidthInPixels(hour, font) - dc.getTextWidthInPixels(minute, font)) / 2;
     }
 
-    private function drawTime(dc as Canvas, x as Number, drop as Number, hour as String, hourColor as Number,
-            minute as String, minuteColor as Number) as Void {
-        dc.setColor(hourColor, Graphics.COLOR_TRANSPARENT);
-        text(dc, x - 21, 279 + drop, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
-        dc.setColor(minuteColor, Graphics.COLOR_TRANSPARENT);
-        text(dc, x + 21, 279 + drop, _timeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
+    private function drawTime(dc as Canvas, x as Number, hour as String, minute as String) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(47, 165, 360, 124);
+        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+        text(dc, x - 21, 279, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
+        text(dc, x + 21, 279, _timeFont, minute, Graphics.TEXT_JUSTIFY_LEFT);
+        dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
+        text(dc, x, 279, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Segments of 3 degrees every 4 degrees, drawArc() takes whole degrees only. The accent gets lighter from one to
     // the next, the red of a low battery and the 64 colors of a MIP display do not. In always-on only the lit ones are
     // drawn, in gray. x and y are the way from its place.
     private function drawArc(dc as Canvas, index as Number, x as Number, y as Number) as Void {
-        var start = index == 0 ? 149 : 194;
+        var start = index == 0 ? 149 : 201;
         var step = index == 0 ? -4 : 4;
         var color = alert(_arcTypes[index], _dim ? 0x6A6E72 : _accent);
         var tip = color == _accent && !MIP ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
         for (var i = 0; _arcs[index] >= 0 && i < (_dim ? _arcs[index] : SEGMENTS[index]); i++) {
-            dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS[index]) : 0x303236,
+            dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS[index]) : 0x3C4248,
                 Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(C + x, C + y, 217, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);
+            dc.drawArc(C + x, C + y, 216, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);
         }
     }
 

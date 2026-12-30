@@ -50,7 +50,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.3.0. What's new: On AMOLED watches the always-on display can now show all your data: under Customize, set Always-on to All data. It lights more of the screen than time and date alone, so it uses more battery. Settings you chose stay as they are.
+- Version: 1.4.0. What's new: A new look. The time now sits in a display window set into a dark dial, with cleaner digits and finer arcs. On AMOLED watches the time glows green in always-on, like the luminous paint on a watch; date and data stay gray. MIP watches keep their black background and get the window and the finer arcs. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`

@@ -56,7 +56,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.4.0. What's new: A new look, closer to a real watch. On AMOLED watches: a dark dial with a sloped ring, raised hour marks, steel hands with luminous paint and soft shadows, pale green numerals. In always-on the hands and marks glow green, the data stays gray. MIP watches keep the black dial and white numerals and get the new hands and marks. Settings you chose stay as they are.
+- Version: 1.5.0. What's new: Fixed: "Customize" did not open the settings on some watches. On AMOLED watches, always-on now looks more like a real watch in the dark: the luminous paint in the hands glows inside a thin outline. With the whole dial, the numerals glow in the same green and the hour marks are outlines. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

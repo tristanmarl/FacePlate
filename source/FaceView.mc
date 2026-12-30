@@ -14,7 +14,7 @@ class FaceView extends DataFace {
     // Metal is lit from above: what faces up is LIGHT. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
     private const LIGHT = 0xFEFEFE;
     private const SHADE = 0x8C9298;
-    // Numerals, triangle and hands have luminous paint, which glows in always-on. The hands glow in NIGHT.
+    // Numerals, triangle and hands have luminous paint, which glows in always-on: NIGHT, on the tinted dial from GLOW.
     private const LUME = 0xE4F3D3;
     private const GLOW = 0x78FFA2;
     // The date in always-on with the hands only.
@@ -30,10 +30,10 @@ class FaceView extends DataFace {
     // before the data.
     private const HOUR = [[-6, 0], [-13, -87], [0, -118], [13, -87], [6, 0]] as Array<Array<Number> >;
     private const HOUR_ROOT = [[-6, 0], [-10, -45], [10, -45], [6, 0]] as Array<Array<Number> >;
-    private const HOUR_LUME = [[-7, -37], [-9, -86], [0, -97], [9, -86], [7, -37]] as Array<Array<Number> >;
+    private const HOUR_LUME = [[-5, -37], [-9, -86], [0, -97], [9, -86], [5, -37]] as Array<Array<Number> >;
     private const MINUTE = [[-5, 0], [-10, -152], [0, -205], [10, -152], [5, 0]] as Array<Array<Number> >;
     private const MINUTE_ROOT = [[-5, 0], [-7, -72], [7, -72], [5, 0]] as Array<Array<Number> >;
-    private const MINUTE_LUME = [[-5, -64], [-6, -151], [0, -184], [6, -151], [5, -64]] as Array<Array<Number> >;
+    private const MINUTE_LUME = [[-3, -64], [-6, -151], [0, -184], [6, -151], [3, -64]] as Array<Array<Number> >;
 
     // Where the fields (top, left, bottom) and the date may move to: left, top, width, height.
     private const BANDS = [
@@ -57,6 +57,7 @@ class FaceView extends DataFace {
     // Everything but the hands, only what changes is redrawn. Null if there is no graphics memory, then
     // everything is drawn every time.
     private var _face as BufferedBitmap? = null;
+    private var _prepared as Boolean = false;
     // What it shows: the fixed parts, the triangle, the lit marks of the ring (-99 is none drawn yet), fields and date.
     private var _shown as String = "";
     private var _shownTriangle as String = "";
@@ -103,6 +104,10 @@ class FaceView extends DataFace {
             var inner = i % 5 == 0 ? 207 : 213;
             _marks.add([C + inner * x, C + inner * y, C + 223 * x, C + 223 * y] as Array<Float>);
         }
+    }
+
+    // The two pictures, on the first redraw that needs them and again after onHide().
+    private function prepare() as Void {
         try {
             _face = bitmap();
             if (!MIP && dialBack == null) {
@@ -133,8 +138,17 @@ class FaceView extends DataFace {
         }
     }
 
+    // The Forerunner 965 does not open the settings while the face holds two pictures as large as the screen.
     function onHide() as Void {
         _timer.stop();
+        _face = null;
+        dialBack = null;
+        _shown = "";
+        _prepared = false;
+        // No minute, so that the next redraw draws all.
+        _placedMinute = -1;
+        // prepare() draws the dial for daylight.
+        _night = false;
     }
 
     function onExitSleep() as Void {
@@ -206,6 +220,11 @@ class FaceView extends DataFace {
             x += (today.min % 16 - 8).abs() - 4;
             y += ((today.min + 4) % 16 - 8).abs() - 4;
         }
+        // Always-on with the hands only needs no pictures.
+        if (!_prepared && !(dim && !_wholeDial)) {
+            _prepared = true;
+            prepare();
+        }
         var face = _face;
         if (dim && (!_wholeDial || face == null)) {
             dc.setPenWidth(4);
@@ -222,8 +241,7 @@ class FaceView extends DataFace {
                 Graphics.TEXT_JUSTIFY_CENTER);
             drawHand(dc, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
             drawHand(dc, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
-            fillColor(dc, NIGHT);
-            dc.fillCircle(x, y, 10);
+            drawNightCap(dc, x, y);
             return;
         }
 
@@ -260,8 +278,8 @@ class FaceView extends DataFace {
                 updateFace(canvas(face.getDc()), dayName(today), number);
             }
             if (dim) {
-                // The tint multiplies every color.
-                dc.drawBitmap2(x - C, y - C, face, {:tintColor => 0x737373});
+                // The tint multiplies every color, GLOW becomes NIGHT.
+                dc.drawBitmap2(x - C, y - C, face, {:tintColor => 0x949494});
             } else {
                 dc.drawBitmap(0, 0, face);
             }
@@ -270,8 +288,7 @@ class FaceView extends DataFace {
         drawHand(dc, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
         drawHand(dc, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
         if (dim) {
-            fillColor(dc, NIGHT);
-            dc.fillCircle(x, y, 10);
+            drawNightCap(dc, x, y);
         } else {
             // A cap, lit like the hands.
             fillColor(dc, Graphics.COLOR_BLACK);
@@ -419,11 +436,19 @@ class FaceView extends DataFace {
     private function drawDial(dc as Canvas) as Void {
         // Raised hour marks, lit like the hands. The light half lies on the whole mark, two halves side by side leave a
         // gap at 9 o'clock.
+        var sun = _sunAngle;
         for (var i = 0; i < 12; i++) {
             var angle = i * Math.PI / 6;
-            dc.setColor(_night ? GLOW : SHADE, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon(turn([[-5, -205], [5, -205], [5, -223], [-5, -223]] as Array<Array<Number> >, angle, C, C));
-            if (!_night) {
+            var mark = turn([[-5, -205], [5, -205], [5, -223], [-5, -223]] as Array<Array<Number> >, angle, C, C);
+            if (_night) {
+                // Only the edge glows. A mark that the sun would cut is left out.
+                if (sun == null || Math.cos(sun - angle) < 0.997) {
+                    dc.setColor(GLOW, Graphics.COLOR_TRANSPARENT);
+                    outline(dc, mark, 2);
+                }
+            } else {
+                dc.setColor(SHADE, Graphics.COLOR_TRANSPARENT);
+                dc.fillPolygon(mark);
                 var side = i < 6 ? -5 : 5;
                 dc.setColor(LIGHT, Graphics.COLOR_TRANSPARENT);
                 dc.fillPolygon(turn([[0, -205], [side, -205], [side, -223], [0, -223]] as Array<Array<Number> >, angle,
@@ -612,8 +637,18 @@ class FaceView extends DataFace {
         }
     }
 
+    // A thin glowing ring.
+    private function drawNightCap(dc as Canvas, x as Number, y as Number) as Void {
+        fillColor(dc, Graphics.COLOR_BLACK);
+        dc.fillCircle(x, y, 10);
+        dc.setColor(NIGHT, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawCircle(x, y, 10);
+    }
+
     // A solid hand is steel, lit from above, with luminous paint. A see-through hand is a light frame with a solid
-    // root, its blade has 20 % of the frame's color. In always-on both glow.
+    // root, its blade has 20 % of the frame's color. In always-on a solid hand glows at its edge and paint, a
+    // see-through one all over.
     private function drawHand(dc as Canvas, shape as Array<Array<Number> >, root as Array<Array<Number> >,
             lume as Array<Array<Number> >, angle as Decimal, x as Number, y as Number, dim as Boolean) as Void {
         var points = turn(shape, angle, x, y);
@@ -626,6 +661,15 @@ class FaceView extends DataFace {
         }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
+        if (dim && !seeThrough) {
+            fillColor(dc, Graphics.COLOR_BLACK);
+            dc.fillPolygon(points);
+            dc.setColor(NIGHT, Graphics.COLOR_TRANSPARENT);
+            outline(dc, points, 2);
+            fillColor(dc, NIGHT);
+            dc.fillPolygon(turn(lume, angle, x, y));
+            return;
+        }
         if (dim || seeThrough) {
             var color = dim ? NIGHT : LIGHT;
             fillColor(dc, color);

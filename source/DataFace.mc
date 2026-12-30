@@ -10,8 +10,9 @@ import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
-// The dial with all that never changes. It is drawn once and copied, the preview in the settings is a second face and
-// shares it. Null on MIP and without graphics memory, then the surface is black.
+// The dial with all that never changes. It is drawn when a face first needs it, copied from then on, and freed while
+// the face is hidden. The preview in the settings is a second face and shares it. Null on MIP and without graphics
+// memory, then the surface is black.
 var dialBack as BufferedBitmap? = null;
 
 // What a face knows, its surface and how its icons look. The same file in TimeFirst and TimeFirst Pilot.

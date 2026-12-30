@@ -21,21 +21,15 @@ class FaceView extends DataFace {
         [3, 0], [2, 2], [0, 3], [-2, 2], [-3, 0], [-2, -2], [0, -3], [2, -2]
     ] as Array<Array<Number> >;
 
-    // Of the top and the bottom arc.
-    private const SEGMENTS = [31, 35] as Array<Number>;
-
-    // The edge of the window with the time: the four corners and the ends, which follow the rim. Each an arc with its
-    // center, radius, angles and the angle of a piece, which has one color.
-    private const EDGE = [
-        [429, 175, 16, 14, 90, 19], [25, 175, 16, 90, 166, 19], [C, C, 225, 165, 195, 5],
-        [25, 279, 16, 194, 270, 19], [429, 279, 16, 270, 346, 19], [C, C, 225, 345, 375, 5]
-    ] as Array<Array<Number> >;
+    // Of each arc.
+    private const SEGMENTS = 27;
 
     // Garmin's scalable system fonts, nothing is bundled.
     private var _timeFont as FontType;
     private var _dateFont as FontType;
     private var _smallDateFont as FontType;
     private var _dataFont as FontType;
+    private var _secondFont as FontType;
     private var _aodTimeFont as FontType;
     private var _aodDateFont as FontType;
     private var _aodDataFont as FontType;
@@ -65,6 +59,7 @@ class FaceView extends DataFace {
         _dateFont = font("RobotoCondensedBold", 72);
         _smallDateFont = font("RobotoCondensedBold", 60);
         _dataFont = font("RobotoCondensedBold", 44);
+        _secondFont = font("RobotoCondensedBold", 38);
         _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
         _aodDataFont = font("RobotoCondensedRegular", 44);
@@ -73,7 +68,6 @@ class FaceView extends DataFace {
             if (!MIP && dialBack == null) {
                 var back = bitmap();
                 drawSurface(back.getDc());
-                drawWindow(canvas(back.getDc()));
                 dialBack = back;
             }
         } catch (e instanceof Lang.Exception) {
@@ -118,7 +112,7 @@ class FaceView extends DataFace {
             } else {
                 var part = percentOf(_arcTypes[i]);
                 // Whole segments only, the last one lights up when the goal is reached.
-                _arcs[i] = SEGMENTS[i] * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
+                _arcs[i] = SEGMENTS * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
             }
             // Next to an arc there is room for the exact steps.
             _arcValues[i] = _arcTypes[i] == Complications.COMPLICATION_TYPE_STEPS ? _steps.toString()
@@ -202,7 +196,7 @@ class FaceView extends DataFace {
 
         if (_seconds && !_asleep) {
             dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-            text(dc, middle + 27 + dc.getTextWidthInPixels(minute, _timeFont), 279, _dataFont,
+            text(dc, middle + 21 + dc.getTextWidthInPixels(minute, _timeFont), 279, _secondFont,
                 today.sec.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
         }
         if (_phoneLost) {
@@ -217,38 +211,12 @@ class FaceView extends DataFace {
         drawData(dc, 0, 0);
     }
 
-    // The time is set into the dial like a display window: its frame is dim at the top and catches the light below.
-    private function drawWindow(dc as Canvas) as Void {
-        dc.setAntiAlias(true);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(9, 159, 436, 136, 16);
-        dc.setClip(0, 175, 454, 104);
-        dc.fillCircle(C, C, 225);
-        dc.clearClip();
-        dc.setPenWidth(3);
-        for (var i = 0; i < EDGE.size(); i++) {
-            var edge = EDGE[i];
-            for (var angle = edge[3]; angle < edge[4]; angle += edge[5]) {
-                var y = edge[1] - edge[2] * Math.sin((angle + edge[5] / 2) * Math.PI / 180);
-                var part = ((y - 159) * 100 / 136).toNumber();
-                dc.setColor(mix(0x484E54, 0xA8B0B7, part * part / 100), Graphics.COLOR_TRANSPARENT);
-                dc.drawArc(edge[0], edge[1], edge[2], Graphics.ARC_COUNTER_CLOCKWISE, angle % 360,
-                    (angle + edge[5]) % 360);
-            }
-        }
-        dc.setColor(0x484E54, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(25, 159, 429, 159);
-        dc.setColor(0xA8B0B7, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(25, 295, 429, 295);
-    }
-
     // The dial with the arcs, the time has to follow.
     private function drawArcs(dc as Canvas) as Void {
         var back = dialBack;
         if (back == null) {
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
             dc.clear();
-            drawWindow(dc);
         } else {
             dc.drawBitmap(0, 0, back);
         }
@@ -283,8 +251,16 @@ class FaceView extends DataFace {
     }
 
     private function drawTime(dc as Canvas, x as Number, hour as String, minute as String) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(47, 165, 360, 124);
+        // Only the dial below the time, the arcs stay.
+        dc.setClip(47, 150, 360, 145);
+        var back = dialBack;
+        if (back == null) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.clear();
+        } else {
+            dc.drawBitmap(0, 0, back);
+        }
+        dc.clearClip();
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, x - 21, 279, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);
         dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
@@ -293,18 +269,19 @@ class FaceView extends DataFace {
         text(dc, x, 279, _timeFont, ":", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    // Segments of 3 degrees every 4 degrees, drawArc() takes whole degrees only. The accent gets lighter from one to
-    // the next, the red of a low battery and the 64 colors of a MIP display do not. In always-on only the lit ones are
-    // drawn, in gray. x and y are the way from its place.
+    // Segments of 4 degrees every 5 degrees, from 23 to 157: drawArc() takes whole degrees only, and this way both
+    // sides and both arcs are the same. The accent gets lighter from one to the next, the red of a low battery and the
+    // 64 colors of a MIP display do not. In always-on only the lit ones are drawn, in gray. x and y are the way from
+    // its place.
     private function drawArc(dc as Canvas, index as Number, x as Number, y as Number) as Void {
-        var start = index == 0 ? 149 : 201;
-        var step = index == 0 ? -4 : 4;
+        var start = index == 0 ? 153 : 203;
+        var step = index == 0 ? -5 : 5;
         var color = alert(_arcTypes[index], _dim ? 0x6A6E72 : _accent);
         var tip = color == _accent && !MIP ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
-        for (var i = 0; _arcs[index] >= 0 && i < (_dim ? _arcs[index] : SEGMENTS[index]); i++) {
-            dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS[index]) : 0x3C4248,
+        for (var i = 0; _arcs[index] >= 0 && i < (_dim ? _arcs[index] : SEGMENTS); i++) {
+            dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS) : 0x3C4248,
                 Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(C + x, C + y, 216, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 3);
+            dc.drawArc(C + x, C + y, 216, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 4);
         }
     }
 

@@ -5,7 +5,7 @@
         id="7F51B7421246484BBC1486D543E27E72"
         launcherIcon="@Drawables.LauncherIcon"
         minSdkVersion="5.2.0"
-        version="1.4.0"
+        version="1.4.1"
         name="@Strings.AppName"
         type="watchface">
         <iq:products>

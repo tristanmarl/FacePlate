@@ -11,7 +11,8 @@ const ARC_TIPS = [
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
 // 5 the digits in always-on (0 filled, 1 outlined), 6 the top arc, 7 the bottom arc, 8 the icons
-// (0 gray, 1 colored), 9 the date (0 English, 1 the watch's language), 10 the seconds (0 off, 1 on).
+// (0 gray, 1 colored), 9 the date (0 English, 1 the watch's language), 10 the seconds (0 off, 1 on),
+// 11 the light of always-on (0 normal, 1 bright).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 4;
 const ALWAYS_ON = 5;
@@ -20,6 +21,7 @@ const BOTTOM_ARC = 7;
 const ICONS = 8;
 const DATE = 9;
 const SECONDS = 10;
+const BRIGHTNESS = 11;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
@@ -31,7 +33,8 @@ const DEFAULTS = [
     Complications.COMPLICATION_TYPE_STEPS,
     1,
     0,
-    1
+    1,
+    0
 ] as Array<Number>;
 
 // Everything a field can show: outside, body, activity, the rest. Only types whose value reads
@@ -96,6 +99,9 @@ function choiceNames(index as Number) as Array<String> {
     if (index == ALWAYS_ON) {
         return ["Filled", "Outlined", "All data"] as Array<String>;
     }
+    if (index == BRIGHTNESS) {
+        return ["Normal", "Bright"] as Array<String>;
+    }
     if (index == ICONS) {
         return ["Gray", "Colored"] as Array<String>;
     }
@@ -115,7 +121,7 @@ function choiceValues(index as Number) as Array<Number> {
     if (index == ALWAYS_ON) {
         return [0, 1, 2] as Array<Number>;
     }
-    if (index == ICONS || index == DATE) {
+    if (index == ICONS || index == DATE || index == BRIGHTNESS) {
         return [0, 1] as Array<Number>;
     }
     if (index == SECONDS) {
@@ -159,12 +165,16 @@ class TimeFirstApp extends Application.AppBase {
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data from top to bottom, then what is rarely changed.
         var names = ["Color", "Icons", "Top arc", "Top left field", "Top right field", "Bottom left field",
-            "Bottom right field", "Bottom arc", "Seconds", "Always-on", "Date language"] as Array<String>;
-        var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, SECONDS, ALWAYS_ON, DATE] as Array<Number>;
+            "Bottom right field", "Bottom arc", "Seconds", "Always-on", "Always-on brightness",
+            "Date language"] as Array<String>;
+        var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, SECONDS, ALWAYS_ON, BRIGHTNESS, DATE]
+            as Array<Number>;
         if (MIP) {
             // It has no dim face.
             names.remove("Always-on");
             indexes.remove(ALWAYS_ON);
+            names.remove("Always-on brightness");
+            indexes.remove(BRIGHTNESS);
         }
         return [settingsMenu("TimeFirst", names, indexes), new SettingsDelegate()];
     }

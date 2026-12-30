@@ -24,7 +24,7 @@ YOUR LOOK
 - Gray or colored icons
 - As much or as little as you like: arcs, fields and seconds can be switched off, down to just time and date
 - Date in English or in the language of your watch
-- AMOLED: always-on display with just time and date, digits filled or outlined, or with all your data
+- AMOLED: always-on display with just time and date, digits filled or outlined, or with all your data, normal or bright
 - MIP: the whole face stays visible, updated every minute
 
 PHONE OUT OF REACH
@@ -50,7 +50,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.5.0. What's new: Fixed: "Customize" did not open the settings on some watches. The two fields on the right are now mirrored, with their icons on the outside. Settings you chose stay as they are.
+- Version: 1.6.0. What's new: New setting for AMOLED watches: "Always-on brightness". Bright gives always-on about twice the light, Normal stays as it was. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`

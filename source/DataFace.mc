@@ -82,6 +82,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _asleep as Boolean = false;
     // Icons are gray and darker, set while they are drawn for always-on.
     protected var _dim as Boolean = false;
+    // Always-on with twice the light.
+    private var _bright as Boolean = false;
     // The date in the watch's language.
     protected var _translated as Boolean = false;
 
@@ -143,6 +145,7 @@ class DataFace extends WatchUi.WatchFace {
     protected function loadLook() as Void {
         _accent = setting(ACCENT);
         _colored = setting(ICONS) == 1;
+        _bright = setting(BRIGHTNESS) == 1;
         _translated = setting(DATE) == 1
             && ENGLISH_ONLY.indexOf(System.getDeviceSettings().systemLanguage) < 0;
     }
@@ -480,7 +483,20 @@ class DataFace extends WatchUi.WatchFace {
     }
 
     protected function shade(color as Number) as Number {
-        return _dim ? mix(color, 0x000000, 30) : color;
+        return _dim ? glow(mix(color, 0x000000, 30)) : color;
+    }
+
+    // Every color in always-on. 1.37 times the value is about twice the light.
+    protected function glow(color as Number) as Number {
+        if (!_bright) {
+            return color;
+        }
+        var bright = 0;
+        for (var shift = 0; shift < 24; shift += 8) {
+            var part = (color >> shift & 0xFF) * 137 / 100;
+            bright |= (part > 255 ? 255 : part) << shift;
+        }
+        return bright;
     }
 
     protected function drawWeather(dc as Canvas, x as Number, y as Number) as Void {

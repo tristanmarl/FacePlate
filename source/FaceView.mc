@@ -38,6 +38,7 @@ class FaceView extends DataFace {
     private var _back as BufferedBitmap? = null;
     private var _shownArcs as String = "";
     private var _shownTime as String = "";
+    private var _prepared as Boolean = false;
 
     // Always-on: 0 filled digits, 1 outlined digits, 2 filled digits with all data.
     private var _alwaysOn as Number = 0;
@@ -63,6 +64,10 @@ class FaceView extends DataFace {
         _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
         _aodDataFont = font("RobotoCondensedRegular", 44);
+    }
+
+    // The two pictures, on the first redraw and again after onHide().
+    private function prepare() as Void {
         try {
             _back = bitmap();
             if (!MIP && dialBack == null) {
@@ -87,6 +92,15 @@ class FaceView extends DataFace {
         if (triedIndex == ALWAYS_ON) {
             onEnterSleep();
         }
+    }
+
+    // The Forerunner 965 does not open the settings while the face holds two pictures as large as the screen.
+    function onHide() as Void {
+        _back = null;
+        dialBack = null;
+        _shownArcs = "";
+        _shownTime = "";
+        _prepared = false;
     }
 
     function onExitSleep() as Void {
@@ -164,6 +178,10 @@ class FaceView extends DataFace {
             load();
         }
         var middle = C + timeShift(dc, _timeFont, hour, minute);
+        if (!_prepared) {
+            _prepared = true;
+            prepare();
+        }
         var back = _back;
         if (back == null) {
             drawArcs(dc);
@@ -298,11 +316,14 @@ class FaceView extends DataFace {
             text(dc, left + 40, bottom, font, _arcValues[i], Graphics.TEXT_JUSTIFY_LEFT);
         }
         for (var i = 0; i < 4; i++) {
-            var left = x + (i % 2 == 0 ? 106 : 246);
+            // The right column is mirrored, the icons are on the outside.
+            var right = i % 2 == 1;
+            var icon = x + (right ? 348 : 106);
             var bottom = y + (i < 2 ? 337 : 378);
-            drawIcon(dc, left, bottom, _fields[i]);
+            drawIcon(dc, icon, bottom, _fields[i]);
             dc.setColor(_dim ? DIM : 0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-            text(dc, left + 25, bottom, font, _values[i], Graphics.TEXT_JUSTIFY_LEFT);
+            text(dc, icon + (right ? -25 : 25), bottom, font, _values[i],
+                right ? Graphics.TEXT_JUSTIFY_RIGHT : Graphics.TEXT_JUSTIFY_LEFT);
         }
     }
 }

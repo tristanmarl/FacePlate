@@ -50,7 +50,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.4.1. What's new: A calmer look. The time sits straight on a dark dial, without a frame, with cleaner digits and two arcs of the same length. On AMOLED watches the time glows green in always-on, like the luminous paint on a watch; date and data stay gray. MIP watches keep their black background. Settings you chose stay as they are.
+- Version: 1.5.0. What's new: Fixed: "Customize" did not open the settings on some watches. The two fields on the right are now mirrored, with their icons on the outside. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`

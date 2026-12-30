@@ -59,7 +59,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 - Version: 1.4.0. What's new: A new look, closer to a real watch. On AMOLED watches: a dark dial with a sloped ring, raised hour marks, steel hands with luminous paint and soft shadows, pale green numerals. In always-on the hands and marks glow green, the data stays gray. MIP watches keep the black dial and white numerals and get the new hands and marks. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
-- Screen images, in this order: `screen-01` to `screen-05`, the second one as `.gif`
+- Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`
 - `screen-02-data-makes-way.jpg` is the same picture without animation, in case the store shows the GIF as a still.
 - Permission (ComplicationSubscriber): shows the watch's own data and opens the matching Garmin app. No data leaves the watch.
 - Personal data collected: no. Privacy policy: not needed. Payment: none.

@@ -26,7 +26,7 @@ More:
 - The fields, the triangle, the minute ring, the sun dot, the color, the icons (gray or colored), the second hand, what happens to data under the hands, always-on (hands or whole dial) and the language of the weekday are set on the watch only: watch face list > TimeFirst Pilot > Customize. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - Press and hold on a field, the triangle or the date opens Garmin's app for it.
 - °C/°F, meters/feet, km/miles and 12/24 hours (sunrise, sunset) follow the watch settings.
-- Always-on (AMOLED) shows the same hands, dimmed, with day and date, or the whole dial with new data every minute, and moves within 4 px (burn-in protection).
+- Always-on (AMOLED) shows the same hands, glowing green, with day and date, or the whole glowing dial with new data every minute, and moves within 4 px (burn-in protection).
 - The menu is in English. The weekday can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
 - `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` are the same in [TimeFirst](https://github.com/tristanmarl/TimeFirst). `tools/watch.py` compares them if both folders are next to each other.
 - No images except the launcher icon, no bundled fonts, no network, no background service.

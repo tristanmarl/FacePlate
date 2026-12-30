@@ -11,9 +11,13 @@ import Toybox.WatchUi;
 // Coordinates are pixels of a 454 x 454 display, Canvas.mc scales them for the other sizes.
 class FaceView extends DataFace {
     private const C = 227;
-    // The hands. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
+    // Metal is lit from above: what faces up is LIGHT. Not 0xFFFFFF, with full alpha that would be COLOR_TRANSPARENT.
     private const LIGHT = 0xFEFEFE;
-    // Hands and date in always-on.
+    private const SHADE = 0x8C9298;
+    // Numerals, triangle and hands have luminous paint, which glows in always-on. The hands glow in NIGHT.
+    private const LUME = 0xE4F3D3;
+    private const GLOW = 0x78FFA2;
+    // The date in always-on with the hands only.
     private const DIM = 0x9C9C9C;
 
     // The triangle is at 12, the date at 3, a field at 9.
@@ -22,20 +26,23 @@ class FaceView extends DataFace {
         [7, 141, 376], [8, 78, 313], [10, 78, 141], [11, 141, 78]
     ] as Array<Array<Number> >;
 
-    private const HOUR_MARK = [[-4, -223], [4, -223], [4, -205], [-4, -205]] as Array<Array<Number> >;
-
-    // The hands, pointing to 12, relative to the center: outline, then the white root, which ends before the data.
+    // The hands, pointing to 12, relative to the center: outline, then the white root of see-through hands, which ends
+    // before the data.
     private const HOUR = [[-6, 0], [-13, -87], [0, -118], [13, -87], [6, 0]] as Array<Array<Number> >;
     private const HOUR_ROOT = [[-6, 0], [-10, -45], [10, -45], [6, 0]] as Array<Array<Number> >;
+    private const HOUR_LUME = [[-7, -37], [-9, -86], [0, -97], [9, -86], [7, -37]] as Array<Array<Number> >;
     private const MINUTE = [[-5, 0], [-10, -152], [0, -205], [10, -152], [5, 0]] as Array<Array<Number> >;
     private const MINUTE_ROOT = [[-5, 0], [-7, -72], [7, -72], [5, 0]] as Array<Array<Number> >;
+    private const MINUTE_LUME = [[-5, -64], [-6, -151], [0, -184], [6, -151], [5, -64]] as Array<Array<Number> >;
 
     // Where the fields (top, left, bottom) and the date may move to: left, top, width, height.
     private const BANDS = [
         [106, 105, 253, 40], [30, 177, 200, 100], [95, 309, 264, 40], [302, 172, 124, 110]
     ] as Array<Array<Number> >;
 
-    private const SECOND = [[0, 40], [0, -212]] as Array<Array<Number> >;
+    // The needle, then its counterweight.
+    private const SECOND = [[0, 40], [0, -212], [0, 54], [0, 36]] as Array<Array<Number> >;
+    private const SECOND_SHADOW = [[-2, 54], [-2, -212], [2, -212], [2, 54]] as Array<Array<Number> >;
 
     // Garmin's scalable system fonts, nothing is bundled.
     private var _numeralFont as FontType;
@@ -66,6 +73,8 @@ class FaceView extends DataFace {
     private var _hands as Number = 0;
     // The whole dial in always-on, not only hands and date.
     private var _wholeDial as Boolean = false;
+    // _face shows the dial for always-on: black, with glowing paint.
+    private var _night as Boolean = false;
     // Moves the sweeping second hand while awake.
     private var _timer as Timer.Timer = new Timer.Timer();
     // Added to System.getTimer() this is the time within the minute in milliseconds.
@@ -95,10 +104,15 @@ class FaceView extends DataFace {
             _marks.add([C + inner * x, C + inner * y, C + 223 * x, C + 223 * y] as Array<Float>);
         }
         try {
-            _face = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
-                as BufferedBitmap;
+            _face = bitmap();
+            if (!MIP && dialBack == null) {
+                var back = bitmap();
+                drawSurface(back.getDc());
+                drawDial(canvas(back.getDc()));
+                dialBack = back;
+            }
         } catch (e instanceof Lang.Exception) {
-            _face = null;
+            // Works without them.
         }
     }
 
@@ -198,7 +212,7 @@ class FaceView extends DataFace {
             for (var i = 0; i < 60; i += 5) {
                 var mark = _marks[i];
                 // 12 is longer, to see which way is up, and red with a low battery.
-                dc.setColor(i == 0 && _battery < 20 ? 0xB23F42 : 0x70767C, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(i == 0 && _battery < 20 ? 0xB23F42 : 0x36734A, Graphics.COLOR_TRANSPARENT);
                 dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
             }
             dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
@@ -206,9 +220,9 @@ class FaceView extends DataFace {
             var date = dayName(today) + number;
             text(dc, x + 137, y + (shift == null ? 0 : shift), dateFont(dc, date, _aodDateFont), date,
                 Graphics.TEXT_JUSTIFY_CENTER);
-            drawHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), DIM, 0x4A4A4A);
-            drawHand(dc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y), DIM, 0x4A4A4A);
-            fillColor(dc, DIM);
+            drawHand(dc, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
+            drawHand(dc, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
+            fillColor(dc, NIGHT);
             dc.fillCircle(x, y, 10);
             return;
         }
@@ -237,6 +251,7 @@ class FaceView extends DataFace {
                 _values[i] = value;
             }
         }
+        _night = dim;
         if (face == null) {
             _shown = "";
             updateFace(dc, dayName(today), number);
@@ -252,21 +267,35 @@ class FaceView extends DataFace {
             }
         }
 
-        var frame = dim ? DIM : LIGHT;
-        var blade = dim ? 0x4A4A4A : 0x808080;
-        drawHand(dc, turn(HOUR, hourAngle, x, y), turn(HOUR_ROOT, hourAngle, x, y), frame, blade);
-        drawHand(dc, turn(MINUTE, minuteAngle, x, y), turn(MINUTE_ROOT, minuteAngle, x, y), frame, blade);
-        fillColor(dc, frame);
-        dc.fillCircle(x, y, dim ? 10 : 14);
+        drawHand(dc, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
+        drawHand(dc, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
+        if (dim) {
+            fillColor(dc, NIGHT);
+            dc.fillCircle(x, y, 10);
+        } else {
+            // A cap, lit like the hands.
+            fillColor(dc, Graphics.COLOR_BLACK);
+            dc.fillCircle(x, y, 16);
+            fillColor(dc, SHADE);
+            dc.fillCircle(x, y, 14);
+            fillColor(dc, LIGHT);
+            dc.fillCircle(x, y - 2, 12);
+        }
 
         var withSeconds = _secondHand < 2 && !_asleep;
         if (withSeconds) {
             var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;
-            var ends = turn(SECOND, second * Math.PI / 30000, C, C);
-            for (var i = 0; i < 2; i++) {
-                dc.setColor(i == 0 ? Graphics.COLOR_BLACK : _accent, Graphics.COLOR_TRANSPARENT);
-                dc.setPenWidth(i == 0 ? 7 : 3);
-                dc.drawLine(ends[0][0], ends[0][1], ends[1][0], ends[1][1]);
+            var angle = second * Math.PI / 30000;
+            if (!MIP) {
+                dc.setFill(0x60000000);
+                dc.fillPolygon(turn(SECOND_SHADOW, angle, C + 3, C + 7));
+            }
+            var ends = turn(SECOND, angle, C, C);
+            for (var i = 0; i < 4; i++) {
+                dc.setColor(i < 2 ? Graphics.COLOR_BLACK : _accent, Graphics.COLOR_TRANSPARENT);
+                var part = i % 2 * 2;
+                dc.setPenWidth((part == 0 ? 3 : 8) + (i < 2 ? 4 : 0));
+                dc.drawLine(ends[part][0], ends[part][1], ends[part + 1][0], ends[part + 1][1]);
             }
             fillColor(dc, _accent);
             dc.fillCircle(C, C, 7);
@@ -282,20 +311,21 @@ class FaceView extends DataFace {
 
     private function updateFace(dc as Canvas, day as String, number as String) as Void {
         dc.setAntiAlias(true);
-        var shown = [_accent, ringColor(), _colored, _sunAngle, _phoneLost].toString();
-        if (!shown.equals(_shown)) {
+        var shown = [_accent, ringColor(), _colored, _sunAngle, _phoneLost, _night].toString();
+        var lit = _ringPart * 60 / 100;
+        // The marks of the ring only light up one by one, for fewer of them everything is new.
+        if (!shown.equals(_shown) || lit < _shownLit) {
             _shown = shown;
             _shownTriangle = "";
             _shownLit = -99;
             _shownSpots = ["", "", "", ""] as Array<String>;
             drawFace(dc);
         }
-        var triangle = [_trianglePart, alert(_triangle, WHITE)].toString();
+        var triangle = [_trianglePart, alert(_triangle, paint())].toString();
         if (!triangle.equals(_shownTriangle)) {
             _shownTriangle = triangle;
             drawTriangle(dc);
         }
-        var lit = _ringPart * 60 / 100;
         if (lit != _shownLit) {
             drawRing(dc, lit);
             _shownLit = lit;
@@ -306,9 +336,8 @@ class FaceView extends DataFace {
             if (!spot.equals(_shownSpots[i])) {
                 _shownSpots[i] = spot;
                 var band = BANDS[i];
-                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
                 // Rain and snow fall 5 pixels out of the band.
-                dc.fillRectangle(band[0], band[1], band[2], band[3] + 5);
+                clean(dc, band[0], band[1], band[2], band[3] + 5);
                 if (i == 3) {
                     drawDate(dc, day, number);
                 } else {
@@ -322,14 +351,23 @@ class FaceView extends DataFace {
     private function drawRing(dc as Canvas, lit as Number) as Void {
         // Darker next to silver.
         var unlit = _accent == 0xB4C0CC ? 0x50575E : 0x8A939B;
+        // In the simulator a line takes 1 ms after setPenWidth() and a quarter of that after setColor(), so the lit
+        // marks come first and the pen changes once.
+        dc.setPenWidth(4);
         for (var i = 1; i < 60; i++) {
             var on = i <= lit;
-            var was = i <= _shownLit;
-            if (i % 5 != 0 && (on != was || _shownLit == -99)) {
-                if (was) {
-                    drawMark(dc, i, Graphics.COLOR_BLACK, 7);
+            if (i == lit + 1) {
+                dc.setPenWidth(3);
+            }
+            if (i % 5 != 0 && (on != (i <= _shownLit) || _shownLit == -99)) {
+                var mark = _marks[i];
+                if (_shownLit != -99) {
+                    // Otherwise the soft edge of the unlit mark stays.
+                    clean(dc, ((mark[0] + mark[2]) / 2).toNumber() - 10, ((mark[1] + mark[3]) / 2).toNumber() - 10,
+                        20, 20);
                 }
-                drawMark(dc, i, on ? ringColor() : unlit, on ? 4 : 3);
+                dc.setColor(on ? ringColor() : unlit, Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(mark[0], mark[1], mark[2], mark[3]);
             }
         }
 
@@ -345,27 +383,57 @@ class FaceView extends DataFace {
         }
     }
 
-    private function drawMark(dc as Canvas, index as Number, color as Number, width as Number) as Void {
-        var mark = _marks[index];
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(width);
-        dc.drawLine(mark[0], mark[1], mark[2], mark[3]);
-    }
-
     private function drawFace(dc as Canvas) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
-        for (var i = 0; i < 12; i++) {
-            dc.fillPolygon(turn(HOUR_MARK, i * Math.PI / 6, C, C));
+        var back = dialBack;
+        if (_night || back == null) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.clear();
+            drawDial(dc);
+        } else {
+            dc.drawBitmap(0, 0, back);
         }
-        dc.fillCircle(195, 36, 4);
-        dc.fillCircle(259, 36, 4);
         if (_phoneLost) {
             drawPhoneLost(dc, C, 100);
         }
+    }
 
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+    // The empty dial again, before something new is drawn there.
+    private function clean(dc as Canvas, x as Number, y as Number, width as Number, height as Number) as Void {
+        var back = dialBack;
+        if (_night || back == null) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(x, y, width, height);
+        } else {
+            dc.setClip(x, y, width, height);
+            dc.drawBitmap(0, 0, back);
+            dc.clearClip();
+        }
+    }
+
+    // The color of the luminous paint.
+    private function paint() as Number {
+        return _night ? GLOW : (MIP ? WHITE : LUME);
+    }
+
+    // Hour marks and numerals.
+    private function drawDial(dc as Canvas) as Void {
+        // Raised hour marks, lit like the hands. The light half lies on the whole mark, two halves side by side leave a
+        // gap at 9 o'clock.
+        for (var i = 0; i < 12; i++) {
+            var angle = i * Math.PI / 6;
+            dc.setColor(_night ? GLOW : SHADE, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(turn([[-5, -205], [5, -205], [5, -223], [-5, -223]] as Array<Array<Number> >, angle, C, C));
+            if (!_night) {
+                var side = i < 6 ? -5 : 5;
+                dc.setColor(LIGHT, Graphics.COLOR_TRANSPARENT);
+                dc.fillPolygon(turn([[0, -205], [side, -205], [side, -223], [0, -223]] as Array<Array<Number> >, angle,
+                    C, C));
+            }
+        }
+
+        dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(195, 36, 4);
+        dc.fillCircle(259, 36, 4);
         for (var i = 0; i < NUMERALS.size(); i++) {
             var numeral = NUMERALS[i];
             text(dc, numeral[1], numeral[2], _numeralFont, numeral[0].toString(),
@@ -373,12 +441,16 @@ class FaceView extends DataFace {
         }
     }
 
-    // Its area is the value, emptied from the top.
+    // Its area is the value, emptied from the top. Luminous paint in a steel frame.
     private function drawTriangle(dc as Canvas) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(201, 25, 52, 44);
-        dc.setColor(alert(_triangle, WHITE), Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([[227, 27], [203, 67], [251, 67]] as Array<Point2D>);
+        var points = [[227, 27], [203, 67], [251, 67]] as Array<Point2D>;
+        clean(dc, 201, 25, 52, 44);
+        dc.setColor(alert(_triangle, paint()), Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon(points);
+        if (!MIP && !_night) {
+            dc.setColor(0xAEB5BB, Graphics.COLOR_TRANSPARENT);
+            outline(dc, points, 2);
+        }
         if (_trianglePart < 100) {
             var empty = Math.sqrt(1 - _trianglePart / 100.0).toFloat();
             dc.setColor(0x1C2126, Graphics.COLOR_TRANSPARENT);
@@ -531,29 +603,61 @@ class FaceView extends DataFace {
         }
     }
 
-    // setFill() overrides setColor() for all later fills, so it is used only with see-through hands.
+    // For everything that is filled on the screen itself: setFill() overrides setColor() for all later fills, and
+    // shadows and see-through hands need it. MIP has only see-through hands, and setFill() does not know its colors.
     private function fillColor(dc as Canvas, color as Number) as Void {
-        if (_hands == 1) {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        if (!MIP || _hands == 1) {
             dc.setFill(0xFF000000 | color);
-        } else {
-            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         }
     }
 
-    // A black edge, a blade in a light frame and a solid root. A see-through blade has 20 % of the frame's color.
-    private function drawHand(dc as Canvas, points as Array<Point2D>, root as Array<Point2D>, frame as Number,
-            fill as Number) as Void {
+    // A solid hand is steel, lit from above, with luminous paint. A see-through hand is a light frame with a solid
+    // root, its blade has 20 % of the frame's color. In always-on both glow.
+    private function drawHand(dc as Canvas, shape as Array<Array<Number> >, root as Array<Array<Number> >,
+            lume as Array<Array<Number> >, angle as Decimal, x as Number, y as Number, dim as Boolean) as Void {
+        var points = turn(shape, angle, x, y);
+        var seeThrough = _hands == 1;
+        if (!MIP && !dim && !seeThrough) {
+            // Two steps make the shadow soft.
+            dc.setFill(0x60000000);
+            dc.fillPolygon(turn(shape, angle, x + 2, y + 5));
+            dc.fillPolygon(turn(shape, angle, x + 4, y + 9));
+        }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
-        if (_hands == 1) {
-            dc.setFill(0x33000000 | frame);
-        } else {
-            dc.setColor(fill, Graphics.COLOR_TRANSPARENT);
+        if (dim || seeThrough) {
+            var color = dim ? NIGHT : LIGHT;
+            fillColor(dc, color);
+            if (seeThrough) {
+                dc.setFill(0x33000000 | color);
+            }
+            dc.fillPolygon(points);
+            outline(dc, points, 4);
+            if (seeThrough) {
+                fillColor(dc, color);
+                dc.fillPolygon(turn(root, angle, x, y));
+            }
+            return;
         }
-        dc.fillPolygon(points);
-        dc.setColor(frame, Graphics.COLOR_TRANSPARENT);
-        outline(dc, points, 4);
-        fillColor(dc, frame);
-        dc.fillPolygon(root);
+        // Points 0 and 1 are the left side, 4 and 3 the right one. The light half comes last, so the tip is light.
+        var leftIsUp = Math.sin(angle) >= 0;
+        dc.setPenWidth(4);
+        for (var i = 0; i < 2; i++) {
+            var left = leftIsUp == (i == 1);
+            var end = points[left ? 0 : 4];
+            var shoulder = points[left ? 1 : 3];
+            fillColor(dc, i == 1 ? LIGHT : SHADE);
+            dc.fillPolygon([end, shoulder, points[2], [x, y] as Point2D] as Array<Point2D>);
+            dc.drawLine(end[0], end[1], shoulder[0], shoulder[1]);
+            dc.drawLine(shoulder[0], shoulder[1], points[2][0], points[2][1]);
+        }
+        if (!MIP) {
+            var inlay = turn(lume, angle, x, y);
+            fillColor(dc, LUME);
+            dc.fillPolygon(inlay);
+            dc.setColor(0x5F666C, Graphics.COLOR_TRANSPARENT);
+            outline(dc, inlay, 1);
+        }
     }
 }

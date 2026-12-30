@@ -4,17 +4,16 @@
 tools/watch.py build [device ...]     strict builds, fr965 also as bin/<name>.prg
 tools/watch.py package                store and beta package for all watches
 tools/watch.py test [device ...]      unit tests in the simulator
-tools/watch.py show device [option]   the face in a fresh simulator, which stays ours until stop
+tools/watch.py show device [option]   the face in a fresh simulator, for 5 minutes
     4=0xE8F53C                        another default for a setting, its number as in the app's file
     time=2026-03-28T10:08             a fixed time
     asleep                            as it looks while asleep
     lang=7                            language of the watch, as in simulator.ini (0 English, 7 German)
     'from=>to'                        any other change in the code of the test copy
-tools/watch.py stop                   ends the simulator and restores its settings
+tools/watch.py stop                   closes the simulator of show
 tools/watch.py compare a b l,t,r,b    how two screenshots differ within a frame
 
-The Mac has one simulator: test and show wait for their turn in the queue of tools/sim.sh. After show
-it is given back by stop, when the simulator is closed, or 10 minutes after the last start.
+The simulators of the Mac are shared: test and show wait for their turn in the queue of tools/sim.sh.
 """
 import hashlib, os, re, shutil, signal, struct, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
@@ -27,19 +26,13 @@ KEY = Path.home() / '.garmin-keys' / ('PilotPlateDeveloperKey.der' if PILOT else
 SIBLING = ROOT.parent / ('FacePlate' if PILOT else 'PilotPlate')
 SHARED = ['source/DataFace.mc', 'source/Settings.mc', 'source/SharedTests.mc', 'source-full/Canvas.mc',
           'source-scaled/Canvas.mc', 'source-amoled/Look.mc', 'source-mip/Look.mc', 'monkey.jungle',
-          'monkey.beta.jungle', 'tools/watch.py', 'tools/sim.sh']
+          'monkey.beta.jungle', 'tools/watch.py', 'tools/sim.sh', 'tools/show.sh']
 GARMIN = Path.home() / 'Library/Application Support/Garmin/ConnectIQ'
 SDK = Path((GARMIN / 'current-sdk.cfg').read_text().strip()) / 'bin'
-INI = GARMIN / 'simulator.ini'
 WORK = Path(tempfile.gettempdir()) / 'timefirst'
+# The process id of show.sh, which owns the shown simulator.
 STATE = WORK / 'pid'
-BACKUP = WORK / 'simulator.ini'
-# The place in the queue: a detached sim.sh keeps it, since show ends long before the simulator does.
-HOLDER = WORK / 'holder'
-HELD = WORK / 'held'
-UNTIL = WORK / 'until'
-STARTER = WORK / 'starter'
-HOLD = int(os.environ.get('WATCH_HOLD', 600))
+LIMIT = 300
 
 
 def check():
@@ -131,16 +124,6 @@ def variant(device, options):
     return compile(copy, name, '-d', device)
 
 
-def sim(function):
-    """One of the functions of sim.sh, so that everybody handles the simulator the same way."""
-    return subprocess.run(['bash', '-c', 'source "$1"; ' + function, 'bash', ROOT / 'tools/sim.sh'], stdout=subprocess.PIPE,
-                          text=True, env={**os.environ, 'SDK': str(SDK.parent)})
-
-
-def running():
-    return [int(p) for p in sim('sim_pid').stdout.split()]
-
-
 def wait(until, seconds):
     end = time.time() + seconds
     while not until():
@@ -151,139 +134,67 @@ def wait(until, seconds):
 
 
 def read(file):
-    try:
-        return file.read_text()
-    except FileNotFoundError:
-        return ''
+    return file.read_text() if file.exists() else ''
 
 
-def alive(pid):
-    state = subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)], capture_output=True, text=True).stdout.strip()
-    return pid > 0 and state[:1] not in ('', 'Z')
-
-
-def take():
-    """Waits for the simulator, unless it is still ours from the last start."""
-    WORK.mkdir(exist_ok=True)
-    starter = int(read(STARTER) or 0)
-    if starter != os.getpid() and alive(starter):
-        print('waiting for another watch.py to finish', file=sys.stderr)
-        wait(lambda: not alive(starter), 2400)
-    STARTER.write_text(str(os.getpid()))
-    UNTIL.write_text(str(time.time() + HOLD))
-    if HELD.exists() and alive(int(read(HOLDER) or 0)):
-        return
-    HELD.unlink(missing_ok=True)
-    UNTIL.unlink()
-    # Not on our output: whoever reads it would wait until the holder ends.
-    with open(WORK / 'holder.log', 'w') as out, open(WORK / 'holder.log') as told:
-        # The close after hold runs even if hold is killed, and before the place is free again.
-        holder = subprocess.Popen(
-            [ROOT / 'tools/sim.sh', 'sh', '-c', 'export PLACE=$PPID; "$@" hold; "$@" close', 'sh', sys.executable, __file__],
-            stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
-        HOLDER.write_text(str(holder.pid))
-        try:
-            while not HELD.exists():
-                print(told.read(), end='', file=sys.stderr, flush=True)
-                if holder.poll() is not None:
-                    sys.exit('No place for the simulator.')
-                time.sleep(.2)
-            print(told.read(), end='', file=sys.stderr)
-        except BaseException:
-            if holder.poll() is None:
-                os.killpg(holder.pid, signal.SIGTERM)
-            raise
-    UNTIL.write_text(str(time.time() + HOLD))
-
-
-def hold():
-    """Runs inside sim.sh. Ends on stop, at the time limit, or when the simulator is gone."""
-    def ours():
-        pids = read(STATE).split()
-        return bool(pids) and int(pids[0]) in running()
-
-    place = int(os.environ['PLACE'])
-    HELD.write_text(str(place))
-    # While a start is at work, there is not always a simulator.
-    while HELD.exists() and alive(place) and time.time() < float(read(UNTIL) or 'inf') \
-            and (alive(int(read(STARTER) or 0)) or ours()):
-        time.sleep(1)
-    HELD.unlink(missing_ok=True)
-
-
-def close():
-    """Only what this script started."""
-    pids = [int(p) for p in read(STATE).split()]
-    if pids and pids[0] not in running():
-        del pids[0]
-    for pid in pids:
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-    if pids and not wait(lambda: pids[0] not in running(), 6) and pids[0] in running():
-        os.kill(pids[0], signal.SIGKILL)
-    STATE.unlink(missing_ok=True)
-
-
-def restore():
-    """Only the line we changed, others change other lines."""
-    if BACKUP.exists():
-        line = re.search('^Language=.*$', BACKUP.read_text(), re.M)
-        if line and INI.exists():
-            INI.write_text(re.sub('^Language=.*$', line[0], INI.read_text(), flags=re.M))
-        BACKUP.unlink()
+def environment():
+    return {**os.environ, 'SDK': str(SDK.parent)}
 
 
 def stop():
-    """Closes the simulator and lets the next one have it."""
-    close()
-    restore()
-    STARTER.unlink(missing_ok=True)
-    holder = int(read(HOLDER) or 0)
-    if HELD.exists():
-        HELD.unlink(missing_ok=True)
-        wait(lambda: not alive(holder), 10)
-    HOLDER.unlink(missing_ok=True)
+    """Ends show.sh, which closes its simulator and gives the place back."""
+    pid = read(STATE)
+    showing = lambda: 'show.sh' in subprocess.run(['ps', '-o', 'command=', '-p', pid], capture_output=True, text=True).stdout
+    if pid and showing():
+        os.kill(int(pid), signal.SIGTERM)
+        wait(lambda: not showing(), 20)
+    STATE.unlink(missing_ok=True)
 
 
-def start(file, device, lang=None, tests=False):
-    """Always a fresh simulator, a used one keeps showing the old build."""
-    take()
-    close()
-    if lang is not None and INI.exists():
-        if not BACKUP.exists():
-            shutil.copy(INI, BACKUP)
-        INI.write_text(re.sub('^Language=.*$', 'Language=' + lang, INI.read_text(), flags=re.M))
-    # The place is ours, so a simulator that is still open was left by the one before: sim_start ends it.
-    if sim('sim_start').returncode:
-        sim('sim_stop')
-        stop()
-        sys.exit('The simulator does not start. Is a big build running?')
-    pid = running()[0]
-    STATE.write_text(str(pid))
-    log = open(WORK / 'log', 'w+')
-    run = subprocess.Popen([SDK / 'monkeydo', file, device, *(['-t'] if tests else [])], stdout=log, stderr=log,
-                           start_new_session=True)
-    STATE.write_text(f'{pid} {run.pid}')
-    return run
+def start(file, device, lang=None):
+    """Always a fresh simulator, a used one keeps showing the old build. Returns its process id."""
+    stop()
+    (WORK / 'log').unlink(missing_ok=True)
+    env = environment()
+    if lang is not None:
+        env['SIM_SETTINGS'] = 'Language=' + lang
+    run = subprocess.Popen([ROOT / 'tools/show.sh', WORK / 'log', str(LIMIT), file, device], env=env, text=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    STATE.write_text(str(run.pid))
+    try:
+        for line in run.stdout:
+            if line.startswith('pid '):
+                return line.split()[1]
+            # Who has the simulator, while we wait.
+            print(line, end='', file=sys.stderr, flush=True)
+    except BaseException:
+        run.terminate()
+        raise
+    sys.exit('The simulator does not start. Is a big build running?')
 
 
 def test(devices):
     devices = devices or ['fr965']
     files = parallel([lambda d=d: compile(ROOT, 'test-' + d, '-t', '-d', d) for d in devices])
+    logs = [file.parent / 'log' for file in files]
+    # One place for all devices, a fresh simulator for each.
+    script = '''source "$1"; shift
+trap sim_release EXIT
+sim_acquire || exit 1
+trap 'sim_stop; sim_release' EXIT
+while [ $# -gt 0 ]; do
+    sim_start || exit 1
+    sim_run "$1" 40 '^PASSED (\\|^FAILED (' "$2" "$3" -t
+    shift 3
+done'''
+    runs = [x for run in zip(logs, files, devices) for x in run]
+    subprocess.run(['bash', '-c', script, 'bash', ROOT / 'tools/sim.sh', *runs], env=environment())
     failed = False
-    try:
-        for device, file in zip(devices, files):
-            run = start(file, device, tests=True)
-            done = wait(lambda: run.poll() is not None or 'Ran ' in (WORK / 'log').read_text(), 40)
-            time.sleep(.3)
-            log = (WORK / 'log').read_text()
-            ok = done and 'PASSED' in log and 'FAILED' not in log and 'ERROR' not in log
-            failed |= not ok
-            print(device, *re.findall('Ran .*|PASSED.*|FAILED.*', log)) if ok else print(device, log)
-    finally:
-        stop()
+    for device, file in zip(devices, logs):
+        log = read(file)
+        ok = 'PASSED' in log and 'FAILED' not in log and 'ERROR' not in log
+        failed |= not ok
+        print(device, *re.findall('Ran .*|PASSED.*|FAILED.*', log)) if ok else print(device, log)
     sys.exit(failed)
 
 
@@ -321,28 +232,19 @@ if __name__ == '__main__':
         if file is None:
             sys.exit(1)
         for attempt in range(2):
-            start(file, rest[0], lang)
+            pid = start(file, rest[0], lang)
             # Sometimes the simulator misses the first load.
-            if wait(lambda: 'RUNNING' in (WORK / 'log').read_text(), 10):
+            if wait(lambda: 'RUNNING' in read(WORK / 'log'), 10):
                 break
         else:
-            log = (WORK / 'log').read_text()
+            log = read(WORK / 'log')
             stop()
             sys.exit('The face does not start: ' + log)
         time.sleep(1.5)
-        STARTER.unlink()
-        print((WORK / 'log').read_text().strip())
-        print(f'The simulator stays ours until `tools/watch.py stop`, at most {HOLD / 60:g} minutes.')
+        print(read(WORK / 'log').strip())
+        print(f'Simulator process {pid}, until `tools/watch.py stop`, at most {LIMIT // 60} minutes.')
     elif command == 'stop':
         stop()
-    elif command == 'hold':
-        hold()
-    elif command == 'close':
-        # Left behind when hold was killed.
-        if read(HELD) == os.environ.get('PLACE'):
-            HELD.unlink(missing_ok=True)
-        close()
-        restore()
     elif command == 'compare' and len(rest) == 3:
         compare(*rest)
     else:

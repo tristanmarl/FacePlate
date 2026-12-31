@@ -14,7 +14,7 @@ tools/bench.py budget              share of the watchdog that the heaviest redra
 
 Everything is signed with TimeFirst's key.
 """
-import bisect, collections, hashlib, io, json, random, re, shutil, statistics, subprocess, sys, tarfile, time
+import bisect, collections, hashlib, io, random, re, shutil, statistics, subprocess, sys, tarfile, time
 from pathlib import Path
 
 # Nothing new in tools/ besides what is checked in.
@@ -54,14 +54,6 @@ def versions():
             for app, part, kind, list_ in APPS for column, (label, tag) in enumerate(list_)]
 
 
-def sources(folder, device):
-    """The source files the version's jungle picks for this device, without the tests."""
-    family = json.loads((watch.GARMIN / 'Devices' / device / 'compiler.json').read_text())['deviceFamily']
-    paths = dict(re.findall(r'^(\S+)\.sourcePath = (\S+)', (folder / 'monkey.jungle').read_text(), re.M))
-    return [f for path in paths.get(family, paths['base']).split(';')
-            for f in sorted((folder / path).glob('*.mc')) if 'Tests' not in f.name]
-
-
 def replace(text, old, new, file, needed=True):
     if needed and old not in text:
         sys.exit(f'Not in {file}: {old}')
@@ -71,7 +63,7 @@ def replace(text, old, new, file, needed=True):
 def module(name, folder, app_class, device):
     """One version as a module: the face as a plain view with the clock and the settings of the bench."""
     imports, bodies = set(), []
-    for file in sources(folder, device):
+    for file in watch.sources(folder, device):
         text = file.read_text()
         imports.update(re.findall(r'^import .*;$', text, re.M))
         text = re.sub(r'^import .*;\n', '', text, flags=re.M)
@@ -287,7 +279,7 @@ def faces():
         kept = ROOT / 'bin' / f'{name}.source'
         shutil.rmtree(kept, ignore_errors=True)
         kept.mkdir()
-        for source in sources(folder, 'fr965'):
+        for source in watch.sources(folder, 'fr965'):
             shutil.copy(source, kept)
 
 

@@ -58,7 +58,7 @@ monkeyc -e -r -w -f timefirst/monkey.jungle -o bin/TimeFirst.iq -y "$KEY"       
 monkeyc -e -r -w -f timefirst/monkey.beta.jungle -o bin/TimeFirst-beta.iq -y "$KEY"   # beta package
 ```
 
-`tools/watch.py` does the same for both apps and more: `build` and `package` as above but several at a time, `test` runs the unit tests in the simulator, `show pilot fenix7s` opens a face on any watch, with other settings, a fixed time or another language if you like. Without arguments it lists everything. It is written for a Mac.
+`tools/watch.py` does the same for both apps and more: `build` and `package` as above but several at a time, `check` finds functions that one of the watches does not have, `test` runs the unit tests in the simulator, `show pilot fenix7s` opens a face on any watch, with other settings, a fixed time or another language if you like. Without arguments it lists everything. It is written for a Mac.
 
 To run a face on the watch, copy `bin/TimeFirst.prg` or `bin/TimeFirstPilot.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
 

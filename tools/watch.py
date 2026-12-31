@@ -4,6 +4,8 @@
 tools/watch.py build [app] [device ...]     strict builds, fr965 also as bin/<name>.prg
 tools/watch.py package [app]                store and beta package for all watches
 tools/watch.py test [app] [device ...]      unit tests in the simulator
+tools/watch.py check [app]                  finds what the code uses and one of its watches does not have, build, package
+                                            and test do this first
 tools/watch.py show app device [option]     the face in a fresh simulator, for 5 minutes
     4=0xE8F53C                        another default for a setting, its number as in the app's file
     time=2026-03-28T10:08             a fixed time
@@ -15,7 +17,7 @@ tools/watch.py compare a b l,t,r,b          how two screenshots differ within a 
 
 The simulators of the Mac are shared: test and show wait for their turn in the queue of tools/sim.sh.
 """
-import hashlib, os, re, shutil, signal, struct, subprocess, sys, tempfile, time
+import hashlib, json, os, re, shutil, signal, struct, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -29,6 +31,57 @@ WORK = Path(tempfile.gettempdir()) / 'timefirst'
 # The process id of show.sh, which owns the shown simulator.
 STATE = WORK / 'pid'
 LIMIT = 300
+
+
+def sources(folder, device):
+    """The source files the jungle picks for this device, without the tests."""
+    family = json.loads((GARMIN / 'Devices' / device / 'compiler.json').read_text())['deviceFamily']
+    paths = dict(re.findall(r'^(\S+)\.sourcePath = (\S+)', (folder / 'monkey.jungle').read_text(), re.M))
+    return [f for path in paths.get(family, paths['base']).split(';')
+            for f in sorted((folder / path).glob('*.mc')) if 'Tests' not in f.name]
+
+
+def names(code):
+    """Garmin's names can be anything after a dot, and what stands alone and is not declared here."""
+    alone = set(re.findall(r'(?<![.:\w])[A-Za-z]\w*', code))
+    own = set(re.findall(r'\b(?:function|var|const|class|module|enum)\s+(\w+)|(\w+)\s+as\b', code))
+    return set(re.findall(r'\.\s*([A-Za-z]\w*)', code)) | alone - {n for pair in own for n in pair}
+
+
+def missing(folder):
+    """The compiler accepts what a watch does not have, and the app then crashes there. Compares the names in the code
+    with Garmin's list of each watch. A name is fine if the code asks for it ("has :name"), or for another one in the
+    same line. It cannot see whether every use of the name is behind that question: that is for the unit tests."""
+    devices = re.findall(r'<iq:product id="(\w+)"', (folder / 'manifest.xml').read_text())
+    known = {}
+    for file in (GARMIN / 'Devices').glob('*/*.api.debug.xml'):
+        table = file.read_text().split('<symbolTable>')[1].split('</symbolTable>')[0]
+        known[file.parent.name] = set(re.findall(r' symbol="(\w+)"', table))
+    garmin = set().union(*known.values())
+    code, found = {}, {}
+    for device in devices:
+        files = tuple(sources(folder, device))
+        if files not in code:
+            text = '\n'.join(f.read_text() for f in files)
+            # Without texts and comments.
+            text = re.sub(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', '""', text, flags=re.S)
+            # Canvas.mc passes the calls of a face on: what counts is whether the face makes them.
+            text = re.sub(r'(function (\w+)\([^{]*\{\s*(?:return )?)_dc\.\2\(', r'\1(', text)
+            asked = set(re.findall(r'\bhas\s*:(\w+)', text))
+            code[files] = names('\n'.join(l for l in text.split('\n') if not re.search(r'\bhas\s*:', l))) & garmin - asked
+        for name in code[files] - known[device]:
+            found.setdefault(name, []).append(device)
+    return found
+
+
+def check(apps):
+    failed = False
+    for app in apps:
+        for name, devices in sorted(missing(ROOT / app).items()):
+            failed = True
+            print(f'{APPS[app]}: {name} does not exist on {", ".join(devices)}. Ask with "has :{name}" first.')
+    if failed:
+        sys.exit(1)
 
 
 def flat(app, copy, root=ROOT):
@@ -245,7 +298,11 @@ def compare(a, b, frame):
 if __name__ == '__main__':
     command, *rest = sys.argv[1:] or ['']
     apps = [rest.pop(0)] if rest and rest[0] in APPS else list(APPS)
-    if command == 'build':
+    if command in ('build', 'package', 'test') or command == 'check' and not rest:
+        check(apps)
+    if command == 'check' and not rest:
+        print('Every watch has what the code uses.')
+    elif command == 'build':
         build(apps, rest)
     elif command == 'package' and not rest:
         package(apps)

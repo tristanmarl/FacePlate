@@ -4,7 +4,7 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
-1.7.1 (prepared 2026-12-31, not submitted): faster on the watch, the same look, no crash any more on the Forerunner 165, 165 Music and 70 (simulator), see State in `../FacePlate/CLAUDE.md`.
+1.7.1 (submitted 2026-12-31): faster on the watch, the same look, no crash any more on the Forerunner 165, 165 Music and 70 (simulator), see State in `../FacePlate/CLAUDE.md`.
 
 1.7.0 (submitted 2026-12-31): second time zone as a field and as a white triangle on the minute ring, asked for by a user (see `../FacePlate/CLAUDE.md`). Unit tests passed on fr965 and fenix7, viewed in the simulator on fr965 (also at 12, on an hour mark and with the whole dial in always-on), fr265s and fenix7. Not on a watch.
 

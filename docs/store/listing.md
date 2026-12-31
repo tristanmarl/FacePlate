@@ -60,7 +60,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.7.0. What's new: Second time zone: UTC or one of 22 cities, with daylight saving, as a field and, if you like, as a white triangle on the dial ("Time zone marker"). Always-on color: keep the green glow or use the pale paint of the awake face. Settings you chose stay as they are.
+- Version: 1.7.1. What's new: Fixed: the watch face crashed at the start on the Forerunner 165, 165 Music and 70. It has no shadows there, and see-through hands are outlines. Also fixed: a crash on the Forerunner 70 and vívoactive 6 with floors on the ring. Much faster when you come back to the watch face, for example from the settings or a widget, and faster when you raise your wrist. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

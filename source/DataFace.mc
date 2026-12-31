@@ -10,9 +10,9 @@ import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
-// The dial with all that never changes. It is drawn when a face first needs it, copied from then on, and freed while
-// the face is hidden. The preview in the settings is a second face and shares it. Null on MIP and without graphics
-// memory, then the surface is black.
+// The dial with all that never changes. It is drawn when a face first needs it and copied from then on. It stays while
+// the face is hidden, drawing it again took 350 ms on a watch. The preview in the settings is a second face and shares
+// it. Null on MIP and without graphics memory, then the surface is black.
 var dialBack as BufferedBitmap? = null;
 
 // What a face knows, its surface and how its icons look. The same file in TimeFirst and TimeFirst Pilot.
@@ -91,7 +91,9 @@ class DataFace extends WatchUi.WatchFace {
     // The date in the watch's language.
     protected var _translated as Boolean = false;
 
-    // Read once per wake-up in loadData().
+    // Read once per wake-up in loadData(). Asking for the first two takes 10 and 2 ms on a watch.
+    private var _device as System.DeviceSettings? = null;
+    private var _activity as ActivityMonitor.Info? = null;
     protected var _is24Hour as Boolean = true;
     protected var _phoneLost as Boolean = false;
     protected var _battery as Number = 0;
@@ -109,10 +111,11 @@ class DataFace extends WatchUi.WatchFace {
         WatchFace.initialize();
     }
 
-    // As large as the screen.
+    // As large as the screen, in 16 bit: without :alphaBlending the Forerunner 965 takes 32. It does not open the
+    // settings while the hidden face holds two pictures of 32 bit, and keeps two of 16.
     protected function bitmap() as BufferedBitmap {
-        return Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)}).get()
-            as BufferedBitmap;
+        return Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454),
+            :alphaBlending => Graphics.ALPHA_BLENDING_PARTIAL}).get() as BufferedBitmap;
     }
 
     // Dark gray, lit from above. In pixels of the screen and without a canvas: with every call scaled this took more
@@ -159,6 +162,7 @@ class DataFace extends WatchUi.WatchFace {
 
     protected function loadData() as Void {
         var settings = System.getDeviceSettings();
+        _device = settings;
         _is24Hour = settings.is24Hour;
         // Out of reach. With Bluetooth switched off or without a phone the state is another one.
         var bluetooth = settings.connectionInfo[:bluetooth];
@@ -168,7 +172,9 @@ class DataFace extends WatchUi.WatchFace {
         // Once per wake-up, a field may show this time on every redraw.
         _zoneOffset = zoneOffset(setting(ZONE), Time.now());
 
-        var steps = ActivityMonitor.getInfo().steps;
+        var activity = ActivityMonitor.getInfo();
+        _activity = activity;
+        var steps = activity.steps;
         _steps = steps == null ? 0 : steps;
 
         var clock = System.getClockTime();
@@ -193,7 +199,7 @@ class DataFace extends WatchUi.WatchFace {
 
     // In percent, more than 100 beyond a goal.
     protected function percentOf(type as Number) as Number {
-        var activity = ActivityMonitor.getInfo();
+        var activity = _activity as ActivityMonitor.Info;
         switch (type) {
             case EMPTY:
                 return 0;
@@ -204,7 +210,8 @@ class DataFace extends WatchUi.WatchFace {
             case Complications.COMPLICATION_TYPE_STEPS:
                 return percent(_steps, activity.stepGoal);
             case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
-                return percent(activity.floorsClimbed, activity.floorsClimbedGoal);
+                // The Forerunner 70 and the vivoactive 6 have no barometer.
+                return activity has :floorsClimbed ? percent(activity.floorsClimbed, activity.floorsClimbedGoal) : 0;
             case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
                 var minutes = activity.activeMinutesWeek;
                 return percent(minutes == null ? null : minutes.total, activity.activeMinutesWeekGoal);
@@ -251,11 +258,11 @@ class DataFace extends WatchUi.WatchFace {
             return chance == null ? "--" : chance + "%";
         }
         if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
-            var hours = ActivityMonitor.getInfo().timeToRecovery;
+            var hours = (_activity as ActivityMonitor.Info).timeToRecovery;
             return hours == null ? "--" : hours + "h";
         }
         // Garmin delivers metric values only.
-        var settings = System.getDeviceSettings();
+        var settings = _device as System.DeviceSettings;
         var value = read(type);
         var unit = "";
         if (type == Complications.COMPLICATION_TYPE_CURRENT_WEATHER) {

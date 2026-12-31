@@ -57,6 +57,8 @@ class FaceView extends DataFace {
     // everything is drawn every time.
     private var _face as BufferedBitmap? = null;
     private var _prepared as Boolean = false;
+    // The Forerunner 165 and 70 cannot fill see-through: no shadows there, and see-through hands are only an outline.
+    private var _alpha as Boolean = Graphics.Dc has :setFill;
     // What it shows: the fixed parts, the triangle, the lit marks of the ring (-99 is none drawn yet), fields and date.
     private var _shown as String = "";
     private var _shownTriangle as String = "";
@@ -64,6 +66,8 @@ class FaceView extends DataFace {
     private var _shownSpots as Array<String> = ["", "", "", ""] as Array<String>;
     // The minute for which the fields and the date were moved out of the way of the hands.
     private var _placedMinute as Number = -1;
+    // What each place was computed from, -1 for not yet.
+    private var _placedFor as Array<Number> = [-1, -1, -1, -1] as Array<Number>;
     // Fields that have room beside the hands only without their icon.
     private var _bare as Array<Boolean> = [false, false, false] as Array<Boolean>;
 
@@ -94,6 +98,13 @@ class FaceView extends DataFace {
     // Complication types of the three fields.
     private var _fields as Array<Number> = [0, 0, 0] as Array<Number>;
 
+    // The turned points of the hour (0) and the minute hand (1): shape, near shadow, far shadow, paint or root, each
+    // made when first needed. turn() takes 1 ms on a watch, and a hand moves far less often than it is drawn.
+    private var _turned as Array<Array<Array<Point2D>?> > = [[], []] as Array<Array<Array<Point2D>?> >;
+    // The angle and the center they were turned for.
+    private var _turnedAngle as Array<Decimal> = [-1.0, -1.0] as Array<Decimal>;
+    private var _turnedCenter as Array<Number> = [0, 0] as Array<Number>;
+
     function initialize() {
         DataFace.initialize();
         _numeralFont = font("RobotoCondensedBold", 59);
@@ -108,7 +119,8 @@ class FaceView extends DataFace {
         }
     }
 
-    // The two pictures, on the first redraw that needs them and again after onHide().
+    // The two pictures, on the first redraw that needs them. They stay while the face is hidden, see free(). The dial is
+    // kept for good, so it is the daylight one: _night is false until after the first call of this, also in always-on.
     private function prepare() as Void {
         try {
             _face = bitmap();
@@ -124,12 +136,16 @@ class FaceView extends DataFace {
     }
 
     function onShow() as Void {
+        // shifts is shared with the preview, another face may have moved them.
+        _placedFor = [-1, -1, -1, -1] as Array<Number>;
         loadLook();
         _ring = setting(RING);
         _triangle = setting(TRIANGLE);
         _zoneMarker = setting(ZONE_MARKER) == 1;
         _secondHand = setting(SECOND_HAND);
         _hands = setting(HANDS);
+        // See-through hands have a root instead of paint.
+        _turnedAngle = [-1.0, -1.0] as Array<Decimal>;
         _wholeDial = setting(ALWAYS_ON) == 1;
         load();
         // Being tried out in the settings.
@@ -141,15 +157,20 @@ class FaceView extends DataFace {
         }
     }
 
-    // The Forerunner 965 does not open the settings while the face holds two pictures as large as the screen.
+    // The pictures of dial and face stay, coming back draws only what has changed.
     function onHide() as Void {
         _timer.stop();
+        // Without memory for one of them, the next redraw tries again.
+        if (_face == null || (!MIP && dialBack == null)) {
+            free();
+        }
+    }
+
+    // The face's own picture. The preview frees it when it closes: it is a second face.
+    function free() as Void {
         _face = null;
-        dialBack = null;
         _shown = "";
         _prepared = false;
-        // No minute, so that the next redraw draws all.
-        _placedMinute = -1;
         // prepare() draws the dial for daylight.
         _night = false;
     }
@@ -243,8 +264,8 @@ class FaceView extends DataFace {
             var date = dayName(today) + number;
             text(dc, x + 137, y + (shift == null ? 0 : shift), dateFont(dc, date, _aodDateFont), date,
                 Graphics.TEXT_JUSTIFY_CENTER);
-            drawHand(dc, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
-            drawHand(dc, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
+            drawHand(dc, 0, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
+            drawHand(dc, 1, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
             drawNightCap(dc, x, y);
             return;
         }
@@ -266,7 +287,7 @@ class FaceView extends DataFace {
                 }
             }
             for (var i = 0; i < 4; i++) {
-                place(dc, i, hourAngle, today.min);
+                place(dc, i, hourAngle, today);
             }
         }
         for (var i = 0; i < 3; i++) {
@@ -296,8 +317,8 @@ class FaceView extends DataFace {
             }
         }
 
-        drawHand(dc, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
-        drawHand(dc, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
+        drawHand(dc, 0, HOUR, HOUR_ROOT, HOUR_LUME, hourAngle, x, y, dim);
+        drawHand(dc, 1, MINUTE, MINUTE_ROOT, MINUTE_LUME, minuteAngle, x, y, dim);
         if (dim) {
             drawNightCap(dc, x, y);
         } else {
@@ -314,7 +335,7 @@ class FaceView extends DataFace {
         if (withSeconds) {
             var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;
             var angle = second * Math.PI / 30000;
-            if (!MIP) {
+            if (!MIP && _alpha) {
                 dc.setFill(0x60000000);
                 dc.fillPolygon(turn(SECOND_SHADOW, angle, C + 3, C + 7));
             }
@@ -535,14 +556,29 @@ class FaceView extends DataFace {
         return dc.getTextWidthInPixels(value, _dataFont) + iconWidth(index);
     }
 
-    // Finds the place of a field or the date (3) for this minute.
-    private function place(dc as Canvas, index as Number, hourAngle as Decimal, minute as Number) as Void {
+    // Finds the place of a field or the date (3) for this minute. It takes long on a watch and every wake-up asks
+    // again, so nothing is done if all it depends on is as before: time, hands and the widths of value and icon.
+    private function place(dc as Canvas, index as Number, hourAngle as Decimal, today as Gregorian.Info) as Void {
+        var minute = today.min as Number;
+        // The heart rate changes within the minute.
+        var pulse = index < 3 && _fields[index] == Complications.COMPLICATION_TYPE_HEART_RATE;
+        var textWidth = 0;
+        var icon = 0;
+        if (index < 3) {
+            textWidth = dc.getTextWidthInPixels(pulse ? "000" : _values[index], _dataFont);
+            // With its icon, whatever _bare says.
+            icon = ICON_WIDTHS[FIELDS.indexOf(_fields[index])];
+        }
+        // Room for 3 kinds of hands, widths below 500 and icons below 64: less than 2^28.
+        var key = (((today.hour as Number * 60 + minute) * 3 + _hands) * 500 + textWidth) * 64 + icon;
+        if (key == _placedFor[index]) {
+            return;
+        }
+        _placedFor[index] = key;
         var shift = null as Number?;
         if (index == 3) {
             shift = freeShift(3, 364, 120, hourAngle, minute);
         } else {
-            // The heart rate changes within the minute.
-            var pulse = _fields[index] == Complications.COMPLICATION_TYPE_HEART_RATE;
             for (var i = 0; i < 2 && shift == null; i++) {
                 _bare[index] = i == 1;
                 var width = fieldWidth(dc, index, pulse ? "000" : _values[index]);
@@ -580,6 +616,14 @@ class FaceView extends DataFace {
             var sin = Math.sin(angle).toFloat();
             var cos = Math.cos(angle).toFloat();
             var slot = i == 0 ? 0 : 2;
+            // A hand that is on one side of the place from its root to its tip blocks nothing. Most are, and the steps
+            // below take long on a watch.
+            var root = upright ? C - x : C - y;
+            var end = root + tip * (upright ? sin : -cos);
+            var clear = across + 6 + hand[3][0];
+            if ((root > clear && end > clear) || (root < -clear && end < -clear)) {
+                continue;
+            }
             for (var at = tip; at > 20; at -= 6) {
                 // Half the hand's width there and a gap of 5.
                 var reach = 5 + hand[3][0] * (at < shoulder ? at.toFloat() / shoulder
@@ -643,6 +687,17 @@ class FaceView extends DataFace {
         return turned;
     }
 
+    // Of one hand, see _turned. drawHand() has cleared it if the hand has moved.
+    private function turned(hand as Number, part as Number, points as Array<Array<Number> >, angle as Decimal,
+            x as Number, y as Number) as Array<Point2D> {
+        var known = _turned[hand][part];
+        if (known == null) {
+            known = turn(points, angle, x, y);
+            _turned[hand][part] = known;
+        }
+        return known;
+    }
+
     private function outline(dc as Canvas, points as Array<Point2D>, width as Number) as Void {
         dc.setPenWidth(width);
         for (var i = 0; i < points.size(); i++) {
@@ -655,7 +710,7 @@ class FaceView extends DataFace {
     // shadows and see-through hands need it. MIP has only see-through hands, and setFill() does not know its colors.
     private function fillColor(dc as Canvas, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        if (!MIP || _hands == 1) {
+        if (_alpha && (!MIP || _hands == 1)) {
             dc.setFill(0xFF000000 | color);
         }
     }
@@ -672,15 +727,23 @@ class FaceView extends DataFace {
     // A solid hand is steel, lit from above, with luminous paint. A see-through hand is a light frame with a solid
     // root, its blade has 20 % of the frame's color. In always-on a solid hand shows its edge and paint, a
     // see-through one all of it.
-    private function drawHand(dc as Canvas, shape as Array<Array<Number> >, root as Array<Array<Number> >,
-            lume as Array<Array<Number> >, angle as Decimal, x as Number, y as Number, dim as Boolean) as Void {
-        var points = turn(shape, angle, x, y);
+    private function drawHand(dc as Canvas, hand as Number, shape as Array<Array<Number> >,
+            root as Array<Array<Number> >, lume as Array<Array<Number> >, angle as Decimal, x as Number, y as Number,
+            dim as Boolean) as Void {
+        // x and y differ by a few pixels at most.
+        var center = x * 1000 + y;
+        if (angle != _turnedAngle[hand] || center != _turnedCenter[hand]) {
+            _turnedAngle[hand] = angle;
+            _turnedCenter[hand] = center;
+            _turned[hand] = [null, null, null, null] as Array<Array<Point2D>?>;
+        }
+        var points = turned(hand, 0, shape, angle, x, y);
         var seeThrough = _hands == 1;
-        if (!MIP && !dim && !seeThrough) {
+        if (!MIP && _alpha && !dim && !seeThrough) {
             // Two steps make the shadow soft.
             dc.setFill(0x60000000);
-            dc.fillPolygon(turn(shape, angle, x + 2, y + 5));
-            dc.fillPolygon(turn(shape, angle, x + 4, y + 9));
+            dc.fillPolygon(turned(hand, 1, shape, angle, x + 2, y + 5));
+            dc.fillPolygon(turned(hand, 2, shape, angle, x + 4, y + 9));
         }
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         outline(dc, points, 7);
@@ -690,20 +753,22 @@ class FaceView extends DataFace {
             dc.setColor(glow(LUME), Graphics.COLOR_TRANSPARENT);
             outline(dc, points, 2);
             fillColor(dc, glow(LUME));
-            dc.fillPolygon(turn(lume, angle, x, y));
+            dc.fillPolygon(turned(hand, 3, lume, angle, x, y));
             return;
         }
         if (dim || seeThrough) {
             var color = dim ? glow(LUME) : LIGHT;
             fillColor(dc, color);
-            if (seeThrough) {
+            if (seeThrough && _alpha) {
                 dc.setFill(0x33000000 | color);
             }
-            dc.fillPolygon(points);
+            if (!seeThrough || _alpha) {
+                dc.fillPolygon(points);
+            }
             outline(dc, points, 4);
             if (seeThrough) {
                 fillColor(dc, color);
-                dc.fillPolygon(turn(root, angle, x, y));
+                dc.fillPolygon(turned(hand, 3, root, angle, x, y));
             }
             return;
         }
@@ -720,7 +785,7 @@ class FaceView extends DataFace {
             dc.drawLine(shoulder[0], shoulder[1], points[2][0], points[2][1]);
         }
         if (!MIP) {
-            var inlay = turn(lume, angle, x, y);
+            var inlay = turned(hand, 3, lume, angle, x, y);
             fillColor(dc, LUME);
             dc.fillPolygon(inlay);
             dc.setColor(0x5F666C, Graphics.COLOR_TRANSPARENT);

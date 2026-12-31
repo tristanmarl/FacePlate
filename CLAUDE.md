@@ -4,6 +4,8 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
+1.10.0 (submitted 2026-12-31): new dial, see the decisions below and `../FacePlate/docs/changelog.md`.
+
 1.9.0 (submitted 2026-12-31): grouped settings, 7 entries instead of 16, see `../FacePlate/docs/changelog.md`.
 
 Also in 1.9.0: stronger marks in always-on (AMOLED), see the decisions below. Light at 10:08 in green, computed from simulator captures on the fr965, before to now: hands only 0.7 to 1.0 % of full white (Bright 2.0 to 3.1), whole dial 2.1 to 2.3 (Bright 3.6 to 3.7). 24 hours simulated on the fr965 with the whole dial, Bright, As awake, yellow, full ring and triangle and the time zone marker: no burn-in, peak 5.63 % of the allowed 10 %. Unit tests passed on fr965 and fr70, viewed on fr965 and fr265s. Not worn on a watch, new store pictures made.

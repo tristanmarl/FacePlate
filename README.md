@@ -1,6 +1,7 @@
 # TimeFirst and TimeFirst Pilot
 
 [![Lint](https://github.com/tristanmarl/TimeFirst/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/tristanmarl/TimeFirst/actions/workflows/lint.yml)
+[![License](https://img.shields.io/github/license/tristanmarl/TimeFirst)](LICENSE)
 
 Two watch faces for Garmin watches with a round AMOLED or MIP display, such as the Forerunner 965 and 265 or the fēnix 7 and 8. Both are free, and both put the time first and your data second.
 

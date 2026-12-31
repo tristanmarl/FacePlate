@@ -1,6 +1,6 @@
 # TimeFirst Pilot
 
-**[Get TimeFirst Pilot in the Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362)**, free. Prefer digits? TimeFirst is the digital version: [GitHub](https://github.com/tristanmarl/TimeFirst), [Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542).
+**[Get TimeFirst Pilot in the Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362)**, free. Prefer digits? TimeFirst is the digital version: [here](../timefirst/README.md), [Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542).
 
 <p align="center"><img src="docs/makes-way.gif" width="480" alt="The fields and the date move out of the way of the hands"></p>
 
@@ -42,53 +42,6 @@ On the watch only: watch face list > TimeFirst Pilot > Customize.
 - The list of cities opens when a field is set to "Second time zone" or the marker is switched on, both share one city.
 - "Date language" is only there if the watch has another language than English that the face can write.
 
-## Watches
+## More
 
-Round watches with Connect IQ 5.2 or newer. AMOLED:
-
-- Forerunner 70, 165, 170, 265, 265S, 570, 965, 970
-- fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 and 8 Pro (AMOLED)
-- epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2)
-- Venu 4, vívoactive 6
-- D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro, Air X15
-
-MIP (64 colors, always visible):
-
-- fēnix 7, 7S, 7X and their Pro models
-- fēnix 8 Solar, fēnix 9 Pro Solar
-- Enduro 2 and 3, tactix 7, tactix 8 Solar, quatix 7 and 7X Solar
-- Forerunner 955
-
-There the colors are the closest of the 64, without gradients and shades, and the face stays complete while the watch sleeps, only without seconds, with new data every minute. Not the older or smaller ones without Connect IQ 5.2 or without scalable fonts, such as fēnix 6, Forerunner 245, 255, 945 and Instinct.
-
-Worn on a Forerunner 965. The other watches are checked in the simulator only.
-
-## Technical rules
-
-- No images except the launcher icon, no bundled fonts, no network, no background service.
-- `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` are the same in [TimeFirst](https://github.com/tristanmarl/TimeFirst). `tools/watch.py` compares them if both folders are next to each other.
-
-## Build
-
-Connect IQ SDK 9.2.0 with its `bin` on `PATH`.
-
-```sh
-mkdir -p bin
-KEY="$HOME/.garmin-keys/PilotPlateDeveloperKey.der"
-# Only if there is none yet. Keep a backup: without this key the published app can never be updated.
-[ -e "$KEY" ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"
-monkeyc -r -w -f monkey.jungle -d fr965 -o bin/TimeFirstPilot.prg -y "$KEY"
-monkeyc -e -r -w -f monkey.jungle -o bin/TimeFirstPilot.iq -y "$KEY"             # store package
-monkeyc -e -r -w -f monkey.beta.jungle -o bin/TimeFirstPilot-beta.iq -y "$KEY"   # beta package
-connectiq && monkeydo bin/TimeFirstPilot.prg fr965
-```
-
-`tools/watch.py` does the same and more: `build` and `package` as above but several at a time, `test` runs the unit tests in the simulator, `show fenix7s` opens the face on any watch, with other settings, a fixed time or another language if you like. Without arguments it lists everything. It is written for a Mac.
-
-To run it on the watch, copy `bin/TimeFirstPilot.prg` to `GARMIN/APPS` over USB. For another watch, build it with its id, for example `-d fenix847mm`; the other ids are in `manifest.xml`, the store packages contain all of them.
-
-The beta has its own app ID (`manifest.beta.xml`); keep its version and permissions the same as in `manifest.xml`. Upload it with "Beta App" checked, it is then visible to your own account only. Text and images for the store are in `docs/store`.
-
-## License
-
-[GNU AGPL v3.0](LICENSE) © 2026 Tristan Marl
+The watches it runs on, the technical rules and how to build it are the same for both faces and stand in the [README of the repository](../README.md).

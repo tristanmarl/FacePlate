@@ -1,6 +1,6 @@
 # Architecture
 
-How TimeFirst and its analog sibling [TimeFirst Pilot](https://github.com/tristanmarl/TimeFirst-Pilot) work, on one page. It names no pixel positions and no complete file list, those are in the code. What the face shows and offers is in the [README](../README.md), measured times and memory in [performance.md](performance.md).
+How TimeFirst and its analog sibling [TimeFirst Pilot](../pilot/README.md) work, on one page. It names no pixel positions and no complete file list, those are in the code. What the faces show and offer is in their READMEs ([TimeFirst](../timefirst/README.md), [Pilot](../pilot/README.md)), measured times and memory in [performance.md](performance.md).
 
 ## From data to screen
 
@@ -29,7 +29,7 @@ There is no network, no background process and no phone part. Everything runs in
 | Layout, what is redrawn when | `FaceView.mc` | no |
 | Choices, defaults, press and hold | the app's own `...App.mc` | no |
 
-Shared files are plain copies in both repositories, and `tools/watch.py` refuses to build while they differ.
+Shared files are in `shared`, the `monkey.jungle` of each app adds them to its own.
 
 ## One layout for every watch
 

@@ -56,7 +56,7 @@ Menus are in English. The weekday can follow the language of your watch, except 
 
 Prefer digits? TimeFirst is the digital version.
 
-Free and open source. Questions, problems, ideas: https://github.com/tristanmarl/TimeFirst-Pilot/issues
+Free and open source. Questions, problems, ideas: https://github.com/tristanmarl/TimeFirst/issues
 
 ## What's new
 

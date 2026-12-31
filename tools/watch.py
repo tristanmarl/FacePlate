@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Builds, tests and shows the face. The same file in TimeFirst and TimeFirst Pilot.
+"""Builds, tests and shows the faces, "timefirst" and "pilot". Without a name: both.
 
-tools/watch.py build [device ...]     strict builds, fr965 also as bin/<name>.prg
-tools/watch.py package                store and beta package for all watches
-tools/watch.py test [device ...]      unit tests in the simulator
-tools/watch.py show device [option]   the face in a fresh simulator, for 5 minutes
+tools/watch.py build [app] [device ...]     strict builds, fr965 also as bin/<name>.prg
+tools/watch.py package [app]                store and beta package for all watches
+tools/watch.py test [app] [device ...]      unit tests in the simulator
+tools/watch.py show app device [option]     the face in a fresh simulator, for 5 minutes
     4=0xE8F53C                        another default for a setting, its number as in the app's file
     time=2026-03-28T10:08             a fixed time
     asleep                            as it looks while asleep
     lang=7                            language of the watch, as in simulator.ini (0 English, 7 German)
     'from=>to'                        any other change in the code of the test copy
-tools/watch.py stop                   closes the simulator of show
-tools/watch.py compare a b l,t,r,b    how two screenshots differ within a frame
+tools/watch.py stop                         closes the simulator of show
+tools/watch.py compare a b l,t,r,b          how two screenshots differ within a frame
 
 The simulators of the Mac are shared: test and show wait for their turn in the queue of tools/sim.sh.
 """
@@ -20,14 +20,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PILOT = (ROOT / 'source/TimeFirstPilotApp.mc').exists()
-NAME = 'TimeFirstPilot' if PILOT else 'TimeFirst'
-KEY = Path.home() / '.garmin-keys' / ('PilotPlateDeveloperKey.der' if PILOT else 'FacePlateDeveloperKey.der')
-SIBLING = ROOT.parent / ('FacePlate' if PILOT else 'PilotPlate')
-SHARED = ['source/DataFace.mc', 'source/Settings.mc', 'source/SharedTests.mc', 'source-full/Canvas.mc',
-          'source-scaled/Canvas.mc', 'source-amoled/Look.mc', 'source-mip/Look.mc', 'monkey.jungle',
-          'monkey.beta.jungle', 'tools/watch.py', 'tools/sim.sh', 'tools/show.sh',
-          'tools/pictures.py', 'tools/pictures.swift', 'tools/burnin.sh']
+# The folder of each app and its name. The keys have the names from before the first release.
+APPS = {'timefirst': 'TimeFirst', 'pilot': 'TimeFirstPilot'}
+KEYS = {'timefirst': 'FacePlateDeveloperKey.der', 'pilot': 'PilotPlateDeveloperKey.der'}
 GARMIN = Path.home() / 'Library/Application Support/Garmin/ConnectIQ'
 SDK = Path((GARMIN / 'current-sdk.cfg').read_text().strip()) / 'bin'
 WORK = Path(tempfile.gettempdir()) / 'timefirst'
@@ -36,25 +31,30 @@ STATE = WORK / 'pid'
 LIMIT = 300
 
 
-def check():
-    """A change of a shared file has to be copied to the other face."""
-    differ = [f for f in SHARED if SIBLING.exists() and (ROOT / f).read_bytes() != (SIBLING / f).read_bytes()]
-    if differ:
-        sys.exit('Not the same in ' + SIBLING.name + ': ' + ', '.join(differ))
+def flat(app, copy, root=ROOT):
+    """A copy of an app that needs nothing outside: with the shared files where they were before the two apps had one
+    repository, so that old and new versions look the same."""
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(root / app, copy, ignore=shutil.ignore_patterns('bin', 'docs'))
+    shutil.copytree(root / 'shared', copy, dirs_exist_ok=True)
+    for jungle in copy.glob('*.jungle'):
+        jungle.write_text(jungle.read_text().replace('../shared/source;', '').replace('../shared/', ''))
+    return copy
 
 
-def compile(source, name, *options, jungle='monkey.jungle'):
+def compile(app, source, name, *options, jungle='monkey.jungle'):
     """Every build has its own folder: monkeyc writes gen and mir next to its output."""
-    out = WORK / 'out' / (NAME + '-' + name)
+    out = WORK / 'out' / (APPS[app] + '-' + name)
     shutil.rmtree(out, ignore_errors=True)
     (out / 'tmp').mkdir(parents=True)
     file = out / (name + ('.iq' if '-e' in options else '.prg'))
-    run = subprocess.run([SDK / 'monkeyc', '-w', '-f', source / jungle, '-o', file, '-y', KEY, *options],
+    run = subprocess.run([SDK / 'monkeyc', '-w', '-f', source / jungle, '-o', file, '-y',
+                          Path.home() / '.garmin-keys' / KEYS[app], *options],
                          capture_output=True, text=True, env={**os.environ, 'JAVA_TOOL_OPTIONS': f'-Djava.io.tmpdir={out}/tmp'})
     # The launcher icon is scaled for some watches, and not packed as PNG where that is not supported. Both is fine.
     lines = [l for l in (run.stdout + run.stderr).splitlines()
              if re.search('ERROR|WARNING', l) and not re.search("launcher icon|Packing format 'png'", l)]
-    print(name, 'failed' if run.returncode else 'ok', *lines, sep='\n  ' if lines else ' ')
+    print(APPS[app], name, 'failed' if run.returncode else 'ok', *lines, sep='\n  ' if lines else ' ')
     return None if run.returncode else file
 
 
@@ -67,31 +67,33 @@ def parallel(jobs):
     return files
 
 
-def build(devices):
-    files = parallel([lambda d=d: compile(ROOT, d, '-r', '-d', d) for d in devices or ['fr965']])
+def build(apps, devices):
+    jobs = [(app, d) for app in apps for d in devices or ['fr965']]
+    files = parallel([lambda a=a, d=d: compile(a, ROOT / a, d, '-r', '-d', d) for a, d in jobs])
     (ROOT / 'bin').mkdir(exist_ok=True)
-    for file in files:
-        if file.stem == 'fr965':
-            shutil.copy(file, ROOT / 'bin' / (NAME + '.prg'))
+    for (app, device), file in zip(jobs, files):
+        if device == 'fr965':
+            shutil.copy(file, ROOT / 'bin' / (APPS[app] + '.prg'))
 
 
-def package():
-    files = parallel([lambda: compile(ROOT, NAME, '-e', '-r'),
-                      lambda: compile(ROOT, NAME + '-beta', '-e', '-r', jungle='monkey.beta.jungle')])
-    (ROOT / 'bin').mkdir(exist_ok=True)
-    for file in files:
-        shutil.copy(file, ROOT / 'bin' / file.name)
+def package(apps):
+    # One app after the other: four at once need too much memory.
+    for app in apps:
+        name = APPS[app]
+        files = parallel([lambda: compile(app, ROOT / app, name, '-e', '-r'),
+                          lambda: compile(app, ROOT / app, name + '-beta', '-e', '-r', jungle='monkey.beta.jungle')])
+        (ROOT / 'bin').mkdir(exist_ok=True)
+        for file in files:
+            shutil.copy(file, ROOT / 'bin' / file.name)
 
 
-def variant(device, options):
+def variant(app, device, options):
     """A copy of the project with other defaults and its own app id, so nothing stored gets in the way."""
     name = device + '-' + hashlib.md5(' '.join(options).encode()).hexdigest()[:6]
-    copy = WORK / 'copy' / (NAME + '-' + name)
-    shutil.rmtree(copy, ignore_errors=True)
-    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns('.git', 'bin', 'docs', 'tools'))
+    copy = flat(app, WORK / 'copy' / (APPS[app] + '-' + name))
     manifest = copy / 'manifest.xml'
-    app = hashlib.md5((NAME + name).encode()).hexdigest().upper()
-    manifest.write_text(re.sub(r' id="[0-9A-F]{32}"', f' id="{app}"', manifest.read_text(), count=1))
+    app_id = hashlib.md5((APPS[app] + name).encode()).hexdigest().upper()
+    manifest.write_text(re.sub(r' id="[0-9A-F]{32}"', f' id="{app_id}"', manifest.read_text(), count=1))
     changes = []
     for option in options:
         if '=>' in option:
@@ -106,7 +108,7 @@ def variant(device, options):
             changes += [('_asleep = false;', '_asleep = true;'), ('_asleep as Boolean = false', '_asleep as Boolean = true')]
         else:
             index, value = option.split('=')
-            file = copy / 'source' / (NAME + 'App.mc')
+            file = copy / 'source' / (APPS[app] + 'App.mc')
             text = file.read_text()
             head, rest = text.split('const DEFAULTS = [', 1)
             values, tail = rest.split(']', 1)
@@ -122,7 +124,7 @@ def variant(device, options):
             sys.exit('Not in the code: ' + old)
         for f in files:
             f.write_text(f.read_text().replace(old, new))
-    return compile(copy, name, '-d', device)
+    return compile(app, copy, name, '-d', device)
 
 
 def wait(until, seconds):
@@ -174,9 +176,9 @@ def start(file, device, lang=None):
     sys.exit('The simulator does not start. Is a big build running?')
 
 
-def show(device, options, lang=None):
+def show(app, device, options, lang=None):
     """Builds the copy and waits until it runs. Returns the process id of the simulator."""
-    file = variant(device, options)
+    file = variant(app, device, options)
     if file is None:
         sys.exit(1)
     for attempt in range(2):
@@ -189,9 +191,17 @@ def show(device, options, lang=None):
     sys.exit('The face does not start: ' + log)
 
 
-def test(devices):
+def test(apps, devices):
     devices = devices or ['fr965']
-    files = parallel([lambda d=d: compile(ROOT, 'test-' + d, '-t', '-d', d) for d in devices])
+    files = parallel([lambda a=a, d=d: compile(a, ROOT / a, 'test-' + d, '-t', '-d', d) for a in apps for d in devices])
+    # Each app in a simulator of its own, at the same time if the queue has two places.
+    with ThreadPoolExecutor(2) as pool:
+        passed = list(pool.map(lambda i: run_tests(apps[i], devices, files[i * len(devices):][:len(devices)]),
+                               range(len(apps))))
+    sys.exit(not all(passed))
+
+
+def run_tests(app, devices, files):
     logs = [file.parent / 'log' for file in files]
     # One place for all devices, a fresh simulator for each.
     script = '''source "$1"; shift
@@ -205,13 +215,13 @@ while [ $# -gt 0 ]; do
 done'''
     runs = [x for run in zip(logs, files, devices) for x in run]
     subprocess.run(['bash', '-c', script, 'bash', ROOT / 'tools/sim.sh', *runs], env=environment())
-    failed = False
+    passed = True
     for device, file in zip(devices, logs):
         log = read(file)
         ok = 'PASSED' in log and 'FAILED' not in log and 'ERROR' not in log
-        failed |= not ok
-        print(device, *re.findall('Ran .*|PASSED.*|FAILED.*', log)) if ok else print(device, log)
-    sys.exit(failed)
+        passed &= ok
+        print(APPS[app], device, *re.findall('Ran .*|PASSED.*|FAILED.*', log)) if ok else print(APPS[app], device, log)
+    return passed
 
 
 def compare(a, b, frame):
@@ -234,17 +244,16 @@ def compare(a, b, frame):
 
 if __name__ == '__main__':
     command, *rest = sys.argv[1:] or ['']
-    if command in ('build', 'package', 'test'):
-        check()
+    apps = [rest.pop(0)] if rest and rest[0] in APPS else list(APPS)
     if command == 'build':
-        build(rest)
-    elif command == 'package':
-        package()
+        build(apps, rest)
+    elif command == 'package' and not rest:
+        package(apps)
     elif command == 'test':
-        test(rest)
-    elif command == 'show' and rest:
+        test(apps, rest)
+    elif command == 'show' and len(apps) == 1 and rest:
         lang = next((o[5:] for o in rest[1:] if o.startswith('lang=')), None)
-        pid = show(rest[0], [o for o in rest[1:] if not o.startswith('lang=')], lang)
+        pid = show(apps[0], rest[0], [o for o in rest[1:] if not o.startswith('lang=')], lang)
         time.sleep(1.5)
         print(read(WORK / 'log').strip())
         print(f'Simulator process {pid}, until `tools/watch.py stop`, at most {LIMIT // 60} minutes.')

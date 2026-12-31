@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""tools/pictures.py    makes all pictures in docs again, from the face as it is now, in about two minutes.
+"""tools/pictures.py [app]    makes all pictures in the docs of timefirst or pilot again, without a name of both, from
+the faces as they are now. Takes about two minutes.
 
 The fr965 simulator shows one scene after the other with fixed values, each is captured from outside, and
 tools/pictures.swift draws the pictures. Needs a Retina display and the permission to record the screen.
-The device icons stay as they are. The same file in TimeFirst and TimeFirst Pilot.
+The device icons stay as they are.
 """
 import re, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True
 import watch
-from watch import NAME, PILOT, ROOT, WORK
+from watch import APPS, ROOT, WORK
 
 SCENE = 1000
 DRAW = WORK / 'pictures'
@@ -99,12 +100,12 @@ def pilot(moving):
     function loadBefore() as Void {{''']
 
 
-def capture(name, count, options):
+def capture(app, name, count, options):
     """One capture of every scene, taken while the simulator shows it for sure."""
     folder = WORK / 'captures' / name
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    pid = watch.show('fr965', options, '0')
+    pid = watch.show(app, 'fr965', options, '0')
     window = subprocess.run([DRAW, 'window', pid], capture_output=True, text=True).stdout.strip()
     if not window:
         sys.exit('No window of the simulator.')
@@ -130,15 +131,15 @@ def capture(name, count, options):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1:
+    apps = sys.argv[1:] or list(APPS)
+    if len(apps) > len(APPS) or any(app not in APPS for app in apps):
         sys.exit(__doc__)
-    watch.check()
     WORK.mkdir(exist_ok=True)
     subprocess.run(['swiftc', '-O', '-suppress-warnings', ROOT / 'tools/pictures.swift', '-o', DRAW], check=True)
-    jobs = [('pp', *pilot(False)), ('gif', *pilot(True))] if PILOT else [('tf', *time_first())]
+    jobs = [('timefirst', 'tf', *time_first()), ('pilot', 'pp', *pilot(False)), ('pilot', 'gif', *pilot(True))]
     try:
-        folders = [(name, capture(name, count, options)) for name, count, options in jobs]
+        folders = [(job[0], job[1], capture(*job)) for job in jobs if job[0] in apps]
     finally:
         watch.stop()
-    for name, folder in folders:
-        subprocess.run([DRAW, name, folder, ROOT / 'docs'], check=True)
+    for app, name, folder in folders:
+        subprocess.run([DRAW, name, folder, ROOT / app / 'docs'], check=True)

@@ -12,7 +12,7 @@ tools/bench.py profile [file.PRF]  time per function of NOW: builds bin/TFProf.p
 tools/bench.py memory              memory of the real watch faces, and the size of their files
 tools/bench.py budget              share of the watchdog that the heaviest redraws of NOW use
 
-Needs TimeFirst Pilot's repository beside this one. Everything is signed with TimeFirst's key.
+Everything is signed with TimeFirst's key.
 """
 import bisect, collections, hashlib, io, json, random, re, shutil, statistics, subprocess, sys, tarfile, time
 from pathlib import Path
@@ -23,37 +23,35 @@ import watch
 
 ROOT = watch.ROOT
 BENCH = watch.WORK / 'bench'
-# Name, repository, class of the app, and the versions: label and the start of the commit's subject, None for the
-# working tree. The middle one is the baseline in docs/performance.md.
+# Name, folder, class of the app, and the versions: label and tag, None for the working tree. The middle one is the
+# baseline in docs/performance.md. Up to 1.10.0 TimeFirst's tags have no name in front.
 APPS = [
-    ('TF', ROOT, 'TimeFirstApp', [('1.7.1', 'Version 1.7.1:'), ('1.8.0', 'Version 1.8.0:'), ('NOW', None)]),
-    ('Pilot', ROOT.parent / 'PilotPlate', 'TimeFirstPilotApp',
-     [('1.7.1', 'Version 1.7.1:'), ('1.8.0', 'Version 1.8.0:'), ('NOW', None)]),
+    ('TF', 'timefirst', 'TimeFirstApp', [('1.7.1', 'v1.7.1'), ('1.8.0', 'v1.8.0'), ('NOW', None)]),
+    ('Pilot', 'pilot', 'TimeFirstPilotApp', [('1.7.1', 'pilot-v1.7.1'), ('1.8.0', 'pilot-v1.8.0'), ('NOW', None)]),
 ]
 BUDGET_DEVICES = ['fr965', 'fr265s', 'fenix7']
 # A moment for the builds that need a fixed one.
 MOMENT = 'Gregorian.moment({:year => 2026, :month => 6, :day => 15, :hour => 8, :minute => 8})'
 
 
-def extract(repo, app, label, subject):
-    """A fresh copy of one version."""
+def extract(part, app, label, tag):
+    """A fresh copy of one version, laid out as before the two apps had one repository."""
     folder = BENCH / 'src' / f'{app}-{label}'
+    if not tag:
+        return watch.flat(part, folder)
     shutil.rmtree(folder, ignore_errors=True)
-    if not subject:
-        shutil.copytree(repo, folder, ignore=shutil.ignore_patterns('.git', 'bin', 'docs', 'tools'))
-        return folder
-    log = subprocess.run(['git', '-C', repo, 'log', '--format=%H %s'], capture_output=True, text=True, check=True)
-    ref = next(line.split()[0] for line in log.stdout.splitlines() if line.split(' ', 1)[1].startswith(subject))
     folder.mkdir(parents=True)
-    archive = subprocess.run(['git', '-C', repo, 'archive', ref], capture_output=True, check=True).stdout
+    archive = subprocess.run(['git', '-C', ROOT, 'archive', tag], capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(folder, filter='data')
-    return folder
+    if not (folder / 'shared').exists():
+        return folder
+    return watch.flat(part, BENCH / 'src' / f'{app}-{label}-flat', folder)
 
 
 def versions():
-    return [(app, column, label, kind, extract(repo, app, label, subject))
-            for app, repo, kind, list_ in APPS for column, (label, subject) in enumerate(list_)]
+    return [(app, column, label, kind, extract(part, app, label, tag))
+            for app, part, kind, list_ in APPS for column, (label, tag) in enumerate(list_)]
 
 
 def sources(folder, device):
@@ -176,7 +174,7 @@ def program(all_versions, device, name='TF Bench', profile=False, rounds=5):
 
 def compiled(jobs):
     """(folder, name, device) each, release builds, three at a time."""
-    return watch.parallel([lambda j=j: watch.compile(j[0], j[1], '-r', '-d', j[2]) for j in jobs])
+    return watch.parallel([lambda j=j: watch.compile('timefirst', j[0], j[1], '-r', '-d', j[2]) for j in jobs])
 
 
 def simulate(runs, pattern, limit):
@@ -244,8 +242,8 @@ def measure(devices):
             continue
         print(f'\n{device}, ms: mean / median (min-max, n). Change of the mean. Raw lines: {log}')
         print('\n'.join(line for line in text.splitlines() if line.startswith('R;')))
-        for app, repo, kind, list_ in APPS:
-            old, newer, head = [f'{app} {label}' for label, subject in list_]
+        for app, part, kind, list_ in APPS:
+            old, newer, head = [f'{app} {label}' for label, tag in list_]
             rows = [[app, old.split()[1], newer.split()[1], head.split()[1], f'vs {newer.split()[1]}',
                      f'vs {old.split()[1]}']]
             for scene in dict.fromkeys(s for v, s in results if v == head):
@@ -270,16 +268,16 @@ def faces():
     """The faces as they are, so that a profile from the watch is that of daily use. Own ids and names: they are put
     beside the faces from the store."""
     builds = []
-    for app, repo, kind, list_ in APPS:
+    for app, part, kind, list_ in APPS:
         name, file = f'{app} Test', f'{app}Test'
-        folder = extract(repo, app, 'test', None)
+        folder = extract(part, app, 'test', None)
         manifest_file = folder / 'manifest.xml'
         manifest_file.write_text(re.sub(r' id="[0-9A-F]{32}"', f' id="{app_id(name)}"', manifest_file.read_text(),
                                         count=1))
         strings = folder / 'resources/strings/strings.xml'
         strings.write_text(re.sub(r'(<string id="AppName">)[^<]*', r'\g<1>' + name, strings.read_text()))
         builds.append((folder, file))
-    files = watch.parallel([lambda f=f, n=n: watch.compile(f, n, '-k', '-d', 'fr965') for f, n in builds])
+    files = watch.parallel([lambda f=f, n=n: watch.compile('timefirst', f, n, '-k', '-d', 'fr965') for f, n in builds])
     (ROOT / 'bin').mkdir(exist_ok=True)
     for (folder, name), file in zip(builds, files):
         for part in (f'{name}.prg', f'{name}.prg.debug.xml'):
@@ -312,7 +310,7 @@ def profile(recorded=None):
     if recorded is None:
         head = [v for v in versions() if v[2] == 'NOW']
         folder = program(head, 'fr965', 'TF Prof', True, 1)
-        file, = watch.parallel([lambda: watch.compile(folder, 'TFProf', '-k', '-d', 'fr965')])
+        file, = watch.parallel([lambda: watch.compile('timefirst', folder, 'TFProf', '-k', '-d', 'fr965')])
         (ROOT / 'bin').mkdir(exist_ok=True)
         # The debug file belongs to exactly this build: a profile of an older one cannot be read with it.
         for name in ('TFProf.prg', 'TFProf.prg.debug.xml'):

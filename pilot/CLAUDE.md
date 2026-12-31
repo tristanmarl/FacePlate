@@ -1,40 +1,6 @@
-# CLAUDE.md
+# TimeFirst Pilot
 
-TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders keep the old names): the same watches, toolchain and style. Data, icons, settings, tests and tools are in files that are the same in both repos, `../FacePlate/CLAUDE.md` lists them. **Change one, copy it to the other**, `tools/watch.py` refuses to build while they differ. The rules and known facts there apply here too.
-
-## State
-
-1.10.0 (submitted 2026-12-31): new dial, see the decisions below and `../FacePlate/docs/changelog.md`.
-
-1.9.0 (submitted 2026-12-31): grouped settings, 7 entries instead of 16, see `../FacePlate/docs/changelog.md`.
-
-Also in 1.9.0: stronger marks in always-on (AMOLED), see the decisions below. Light at 10:08 in green, computed from simulator captures on the fr965, before to now: hands only 0.7 to 1.0 % of full white (Bright 2.0 to 3.1), whole dial 2.1 to 2.3 (Bright 3.6 to 3.7). 24 hours simulated on the fr965 with the whole dial, Bright, As awake, yellow, full ring and triangle and the time zone marker: no burn-in, peak 5.63 % of the allowed 10 %. Unit tests passed on fr965 and fr70, viewed on fr965 and fr265s. Not worn on a watch, new store pictures made.
-
-And the triangle shows its value in always-on with the hands only, read once a minute. Measured on Tristan's fr965 (means of 30 redraws, one run): always-on with the hands takes 27.9 ms with the full triangle, 28.8 with the battery in it, 32.1 with steps. That is 1 to 6 s more a day. All other redraws the same within 3 ms. Unit tests passed on fr965, fr70 and fenix7, viewed on fr965 (battery at 50 and 15 %, None) and fr265s (50 %).
-
-1.8.0 (submitted 2026-12-31): matte dial, the first start on the fr965 takes 285 instead of 761 ms, see `../FacePlate/docs/changelog.md`.
-
-1.7.1 (submitted 2026-12-31): faster on the watch, the same look, no crash any more on the Forerunner 165, 165 Music and 70 (simulator), see `../FacePlate/docs/changelog.md`.
-
-1.7.0 (submitted 2026-12-31): second time zone as a field and as a white triangle on the minute ring, asked for by a user (see `../FacePlate/docs/changelog.md`). Unit tests passed on fr965 and fenix7, viewed in the simulator on fr965 (also at 12, on an hour mark and with the whole dial in always-on), fr265s and fenix7. Not on a watch.
-
-Also in 1.7.0: "Always-on color" (Lume, As awake; see `../FacePlate/docs/changelog.md`). As awake shows hands, marks and numerals in `LUME`. Lume is the same to the byte as in 1.6.1 (fr965, hands only). 24 hours simulated on the fr965 with As awake, Bright, whole dial, full ring and triangle and the time zone marker: no burn-in, peak 5.28 % of the allowed 10 %. Viewed on the fr965 only.
-
-1.6.1 (submitted 2026-12-30): Bright raises only the hands and the date, as far as they go; on the whole dial the date is drawn once more past the tint. 24 hours simulated on the fr965 with a full ring and triangle: no burn-in, peak 4.91 % of the allowed 10 %. Unit tests passed, viewed on the fr965 only, not on a watch.
-
-1.6.0 (submitted 2026-12-30): "Always-on brightness" (Normal, Bright; see `../FacePlate/docs/changelog.md`). Computed from simulator captures on the fr965, Normal to Bright: hands 0.7 to 1.4 % of full white, whole dial 2.1 to 4.1, at most 4.2. 24 hours simulated on the fr965, Bright with the whole dial: no burn-in, peak 5.22 % of the allowed 10 %. Packages for all 46 watches without errors, unit tests passed. Not on a watch.
-
-1.5.0 (submitted 2026-12-30): the settings open again (see `../FacePlate/docs/changelog.md`), always-on like a real watch in the dark (Tristan, chosen from drawings): solid hands glow only at a thin outline and their paint, the hour marks of the whole dial are outlines, one is left out where the sun dot would cut it. Light at 10:08, computed from screenshots: 0.71 % of full white with the hands only (1.18 before), 2.15 % with the whole dial (1.94). Simulator: packages for all 46 watches strict without warnings, unit tests passed, viewed on fr965, fr265s, fenix7 and fenix7s. Not run: the other sizes (466, 416, 390), burn-in, random states and timing (stopped, too long).
-
-1.4.0 (submitted 2026-12-30): new look (Tristan chose it from drawings, "Lume and glow", and kept it after seeing it built): on AMOLED a dark gray dial with a sloped ring, raised hour marks, steel hands lit from above with luminous paint and shadows, pale green numerals and triangle, a second hand with a counterweight. Always-on glows green, the data stays gray. MIP keeps the black dial and white numerals and gets the lit hands and raised marks. Simulator only, not on a watch: viewed on fr965 (10:08, 3:15, 6:30, 12:00, 16:45, see-through hands, low battery, both kinds of always-on, preview), fr265s and fenix7; strict builds without warnings for all 46 watches. About 48 of 123.8 kB, 67 with the preview. The surface takes about 120 ms once at the start, a redraw about 30 ms (27 before, both with the sweeping hand and the same script). With the whole dial in always-on, falling asleep and waking up take about 90 ms, because the face changes its colors; with the hands only nothing changes. The whole glowing dial lights 1.9 % of full white at 10:08. 24 hours simulated with the whole dial on the fr965: no burn-in, luminance 3.7 to 3.8 % of the allowed 10 %.
-
-1.3.0 (submitted 2026-12-29): always-on can show the whole dial on AMOLED (`ALWAYS_ON` 1, off by default). Simulated 24 hours of burn-in on the fr965: no burn-in, peak luminance 4.07 % of the allowed 10 %. Computed from screenshots at 10:08: 2.0 % of full white instead of 1.2 %, so about 70 % more light. Drawing takes about 15 ms once a minute (10 ms with the hands only). Builds strict without warnings for all 46 watches. Viewed on fr965 (with a low battery too), fr265s and fenix9pro51mm; the menu also on fenix7, which does not offer it. The looks from before (awake, and the hands only in always-on) are the same to the pixel as in 1.2.0 on the fr965. Not on a watch.
-
-1.2.0 (submitted 2026-12-29): the triangle shows a value of choice, fields for digital time, UTC, week and sleep score, weekday in the watch's language, symbol when the phone is out of reach, 14 MIP watches. Builds strict without warnings for all 46 watches, viewed in the simulator on fr965, fr265s, fenix847mm, fenix7, fenix7s and enduro3, not on a watch. Drawing takes as long as before, about 44 kB on the face.
-
-1.1.0 (ring and sun dot can be off, hands can cover the data, viewed in the simulator on 2026-12-29 on fr965 and fr265s; 0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
-
-1.0.0 was submitted to the store on 2026-12-28 and approved the same day, 1.1.0, 1.2.0 and 1.3.0 on 2026-12-29, 1.4.0 on 2026-12-30. Store limits: see `../FacePlate/CLAUDE.md`.
+The analog sibling of TimeFirst: the same watches, data, icons, settings and tools. `../CLAUDE.md` has the rules, the store and the known facts for both, here is only what is Pilot's own. Past versions are in `../docs/changelog.md`.
 
 ## Decisions by Tristan
 
@@ -68,7 +34,7 @@ Also in 1.7.0: "Always-on color" (Lume, As awake; see `../FacePlate/docs/changel
 - `SPOTS` has the centers of all data for drawing and for press and hold (`typeAt()`, has a unit test), `shifts` how far each has moved, so press and hold follows. The date opens the calendar.
 - The menu shows the current choice below each setting (`choiceName()`).
 - A look is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. A tap on the arrows tries the next one (`onTap`, `onSelect` does not tell where a tap was), START or a tap elsewhere stores it, BACK does not. Data is chosen from a list.
-- The menu is grouped, see `../FacePlate/CLAUDE.md`. What is stored and what may change: see `../FacePlate/CLAUDE.md`. Both apps use the same order and names.
+- The menu is grouped, what is stored and what may change: see `../CLAUDE.md`. Both apps use the same order and names.
 - `setFill` would also make the name in the preview see-through, so it is drawn with lines only.
 - The digital time is the only field without an icon, it explains itself.
 - The triangle fills by area, not by height, hence the square root. It is drawn on its own (`_shownTriangle`), a new value does not redraw the dial.
@@ -77,7 +43,7 @@ Also in 1.7.0: "Always-on color" (Lume, As awake; see `../FacePlate/docs/changel
 - `setFill` overrides `setColor` for all later fills and has no reset. On AMOLED the shadows need it, so everything filled on the screen itself goes through `fillColor()`; `_face` and `dialBack` are drawn with `setColor` only. MIP uses it only for see-through hands. `setColor` ignores alpha. `0xFFFFFFFF` is `COLOR_TRANSPARENT` (-1), not white, hence `LIGHT`. The Forerunner 165, 165 Music and 70 do not have it (`_alpha`): no shadows there, see-through hands are only an outline.
 - To check on the watch: icons and triangle keep their colors while awake for several seconds. If they turn black, `setFill` survives between frames there.
 - `dialBack` is a second bitmap with what never changes: surface, hour marks, dots, numerals. `prepare()` makes both on the first redraw that needs them, both stay in `onHide()` (16 bit since 2026-12-31, two of 32 bit kept the fr965 from opening the settings, two of 16 do not), because drawing the dial again takes long there. The dial therefore has to be the daylight one and may not depend on a setting. It is shared with the preview; null on MIP or without memory, the dial is then drawn on black. `clean()` copies a piece of it back before something new is drawn, so nothing on `_face` may be wiped with black. In always-on (`_night`, part of `_shown`) the surface is black.
-- No finished picture with the hands below the sweeping second hand: tried on 2026-12-31, slower on the fr965 (see `../FacePlate/CLAUDE.md`).
+- No finished picture with the hands below the sweeping second hand: tried on 2026-12-31, slower on the fr965 (see `../CLAUDE.md`).
 - `drawSurface()`, `bitmap()` and `NIGHT` are in the shared `DataFace.mc`, `DIAL` in `Look.mc`. `dialBack` is only here. Set the color before **every** `fillRectangle` on a bitmap: without it 200 short rows take 220 instead of 20 ms in the simulator.
 - The hands are two shapes, the light half on the whole one: two halves side by side leave a gap at 9 o'clock. The light comes from above, `sin(angle) >= 0` lights the left half.
 - `_face` is an off-screen bitmap with everything but the hands. `updateFace()` draws only what is new, after `load()`, with a new minute or a new heart rate: the changed ring marks (`_shownLit`), the triangle, the changed fields and the date (`_shownSpots`), and all of it only with another color or sunset or when the phone comes or goes (`_shown`). **Anything new on `_face` must go into one of these**, or it stays old. Drawing all takes about 60 to 90 ms, 10 to 20 of it for the 48 marks (50 before 2026-12-30): a line or a rectangle on a bitmap takes 1 ms, but only a quarter or less right after `setColor()`, and `setPenWidth()` makes it slow again.

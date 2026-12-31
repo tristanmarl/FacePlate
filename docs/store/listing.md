@@ -52,9 +52,59 @@ Prefer hands? TimeFirst Pilot is the analog version.
 
 Free and open source. Questions, problems, ideas: https://github.com/tristanmarl/TimeFirst/issues
 
+## What's new
+
+The history of all versions, the newest at the top. A new version goes above the others.
+
+1.7.1 (December 31, 2026)
+- Much faster when you come back to the watch face, for example from the settings or a widget
+- Faster when you raise your wrist
+- Fixed: a crash on the Forerunner 70 and vívoactive 6 with floors as an arc
+
+1.7.0 (December 31, 2026)
+- Second time zone: the UTC field can now show 22 cities too, with daylight saving
+- Always-on color: keep the green glow or use the colors of the awake face
+
+1.6.1 (December 30, 2026)
+- Always-on brightness: Bright now makes the time and date as bright as they can be, your data stays as dim as with Normal
+
+1.6.0 (December 30, 2026)
+- New setting for AMOLED watches: Always-on brightness
+
+1.5.0 (December 30, 2026)
+- Fixed: "Customize" did not open the settings on some watches
+- The two fields on the right are mirrored, with their icons on the outside
+
+1.4.1 (December 30, 2026)
+- A calmer look: the time sits straight on the dark dial, without a frame, with two arcs of the same length
+
+1.4.0 (December 30, 2026)
+- A new look: a dark dial, cleaner digits and finer arcs
+- On AMOLED watches the time glows green in always-on
+
+1.3.0 (December 29, 2026)
+- On AMOLED watches always-on can show all your data
+
+1.2.0 (December 29, 2026)
+- Now also for watches with MIP displays
+- New fields: sleep score (on watches that offer it), week number and UTC time
+- The date can follow the language of your watch
+- Seconds can be switched off
+- A small symbol shows when your phone is out of reach
+
+1.1.0 (December 29, 2026)
+- Each arc can be switched off, down to just time and date
+- Clearer names in the settings
+
+1.0.1 (December 28, 2026)
+- New default look: yellow, colored icons, battery in the top arc
+
+1.0.0 (December 28, 2026)
+- First release
+
 ## Form
 
-- Version: 1.7.1. What's new: Much faster when you come back to the watch face, for example from the settings or a widget, and faster when you raise your wrist. Fixed: a crash on the Forerunner 70 and vívoactive 6 with floors as an arc. Settings you chose stay as they are.
+- Version: 1.7.1. What's new: the whole text below
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`

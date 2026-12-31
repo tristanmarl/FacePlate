@@ -8,7 +8,7 @@ TimeFirst Pilot: Clean Analog
 
 A clean pilot's watch, with data that makes way for the hands.
 
-All settings are on the watch: hold UP (or open the watch face menu), Watch Face, TimeFirst Pilot, Customize.
+Looking for settings? They are on the watch, not in the phone app: hold UP (or open the watch face menu), Watch Face, TimeFirst Pilot, Customize.
 
 On many analog faces the hands cover the data. On TimeFirst Pilot the fields and the date move aside, every minute, so you can read them at almost any time of day. Large numerals, wide hands, a clear dial: time first, data second.
 

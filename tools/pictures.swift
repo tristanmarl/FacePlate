@@ -56,6 +56,8 @@ func hero(_ name: String, _ lines: [String], _ front: CGImage, _ back: CGImage, 
 func labeled(_ i: CGImage, _ tf: Bool) -> CGImage {
     let page = tf ? card("TIME FIRST", "Then the date, then your data") : card("PILOT LOOK", "Large numerals, wide hands, a clear dial")
     let c = page.c, X: CGFloat = 400, Y: CGFloat = 484, m: CGFloat = 217
+    // Everything below the title a little higher, for the line at the bottom.
+    c.saveGState(); c.translateBy(x: 0, y: 16)
     page.screen(i, X, Y, 464)
     /// A point of the 454 px face on the card.
     func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: X + (x - 227) * m / 227, y: Y + (y - 227) * m / 227) }
@@ -73,15 +75,18 @@ func labeled(_ i: CGImage, _ tf: Bool) -> CGImage {
         label("Battery", "or another value", 28, 214, right: false, [p(150, 202), p(284, 202), polar(-22, 219)])
         label("Date", "", 772, 330, right: true, [p(692, 318), p(660, 318), at(394, 124)])
         label("Time", "", 28, 496, right: false, [p(118, 484), at(78, 227)])
-        label("4 fields", "you choose", 28, 726, right: false, [p(158, 714), p(206, 714), at(79, 362)])
-        label("Step goal", "or another value", 772, 726, right: true, [p(608, 714), p(566, 714), polar(151, 219)])
+        label("4 fields", "you choose", 28, 700, right: false, [p(158, 688), p(206, 688), at(79, 362)])
+        label("Step goal", "or another value", 772, 700, right: true, [p(608, 688), p(566, 688), polar(151, 219)])
     } else {
         label("Battery", "or another value", 28, 214, right: false, [p(150, 202), p(346, 202), at(212, 48)])
         label("Step goal", "or another value", 772, 214, right: true, [p(608, 202), p(546, 202), polar(39, 216)])
         label("Date", "", 772, 424, right: true, [p(692, 412), p(664, 412), at(407, 203)])
-        label("3 fields", "you choose", 28, 726, right: false, [p(158, 714), p(190, 714), at(59, 246)])
-        label("Next sunset", "or sunrise", 772, 726, right: true, [p(650, 688), polar(123.5, 221)], dot: false)
+        label("3 fields", "you choose", 28, 700, right: false, [p(158, 688), p(190, 688), at(59, 246)])
+        label("Next sunset", "or sunrise", 772, 700, right: true, [p(650, 662), polar(123.5, 221)], dot: false)
     }
+    c.restoreGState()
+    // Many look for them in the store app first.
+    page.put(line("Settings are on the watch, not in the phone app", "Bold", 32, W), 400, 786, 0.5)
     return page.done()
 }
 func bytes(_ i: CGImage) -> [UInt8] { let c = context(i.width, i.height); c.draw(i, in: CGRect(x: 0, y: 0, width: i.width, height: i.height)); return Array(UnsafeBufferPointer(start: c.data!.assumingMemoryBound(to: UInt8.self), count: i.width * i.height * 4)) }

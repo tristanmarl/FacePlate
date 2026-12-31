@@ -22,14 +22,40 @@ class FaceView extends DataFace {
     private const SHADE = 0x8C9298;
     // Numerals, triangle and hands have luminous paint, which in always-on glows green (NIGHT) or stays as pale.
     private const LUME = 0xE4F3D3;
+    // Date and values on AMOLED, calmer than numerals and hands. MIP needs the contrast of WHITE.
+    private const DATA = 0xB8BEC4;
     // The date in always-on with the hands only.
     private const DIM = 0x9C9C9C;
 
-    // The triangle is at 12, the date at 3, a field at 9.
+    // The digits of the numerals and their centers. The triangle is at 12, the date at 3, a field at 9.
     private const NUMERALS = [
-        [1, 313, 78], [2, 376, 141], [4, 376, 313], [5, 313, 376], [6, 227, 399],
-        [7, 141, 376], [8, 78, 313], [10, 78, 141], [11, 141, 78]
+        [1, 315, 78], [2, 376, 141], [4, 376, 313], [5, 313, 376], [6, 227, 399],
+        [7, 141, 376], [8, 78, 313], [1, 62, 141], [0, 89, 141], [1, 133, 78], [1, 153, 78]
     ] as Array<Array<Number> >;
+    // The digits 0 to 8 as strokes with round ends, relative to their center: lines through points, then arcs
+    // (y of the center, radius, from, to in degrees, counterclockwise). There is no 3 on the dial.
+    private const DIGIT_LINES = [
+        [[-10, -7, -10, 7], [10, -7, 10, 7]],
+        [[-6, -11, 2, -17, 2, 17]],
+        [[-10, -8, -10, -7], [7, 0, -10, 17, 10, 17]],
+        [],
+        [[2, -17, -10, 8, 10, 8], [4, -2, 4, 17]],
+        [[9, -17, -8, -17, -9, 2], [-8, 13, -7, 14]],
+        [[-10, -7, -10, 7], [8, -13, 7, -14]],
+        [[-10, -17, 10, -17, -3, 17]],
+        []
+    ] as Array<Array<Array<Number> > >;
+    private const DIGIT_ARCS = [
+        [[-7, 10, 0, 180], [7, 10, 180, 360]],
+        [],
+        [[-7, 10, 315, 180]],
+        [],
+        [],
+        [[7, 10, 215, 150]],
+        [[-7, 10, 35, 180], [7, 10, 0, 360]],
+        [],
+        [[-9, 8, 0, 360], [7, 10, 0, 360]]
+    ] as Array<Array<Array<Number> > >;
 
     // The hands, pointing to 12, relative to the center: outline, then the white root of see-through hands, which ends
     // before the data.
@@ -50,7 +76,6 @@ class FaceView extends DataFace {
     private const SECOND_SHADOW = [[-2, 54], [-2, -212], [2, -212], [2, 54]] as Array<Array<Number> >;
 
     // Garmin's scalable system fonts, nothing is bundled.
-    private var _numeralFont as FontType;
     private var _dataFont as FontType;
     private var _aodDateFont as FontType;
     // For weekdays that are longer than in English.
@@ -113,7 +138,6 @@ class FaceView extends DataFace {
 
     function initialize() {
         DataFace.initialize();
-        _numeralFont = font("RobotoCondensedBold", 59);
         _dataFont = font("RobotoCondensedBold", 43);
         _aodDateFont = font("RobotoCondensedRegular", 43);
         _smallDateFont = font("RobotoCondensedBold", 36);
@@ -531,39 +555,57 @@ class FaceView extends DataFace {
         return _night ? (_lume ? GLOW : LUME) : (MIP ? WHITE : LUME);
     }
 
+    // In always-on the tint makes it darker, so it starts from WHITE.
+    private function dataColor() as Number {
+        return MIP || _night ? WHITE : DATA;
+    }
+
+    // Gray icons are darker than the values, for the same reason only while awake on AMOLED.
+    protected function shade(color as Number) as Number {
+        return !MIP && !_night && (color == ICON || color == ICON_DIM) ? mix(color, 0x000000, 30) : color;
+    }
+
     // Hour marks and numerals.
     private function drawDial(dc as Canvas) as Void {
-        // Raised hour marks, lit like the hands. The light half lies on the whole mark, two halves side by side leave a
-        // gap at 9 o'clock.
+        // Solid hour marks in the paint of the numerals: bars at the quarters, squares between them.
         var sun = _sunAngle;
         var zone = _zoneAngle;
+        dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 12; i++) {
             var angle = i * Math.PI / 6;
-            var mark = turn([[-5, -205], [5, -205], [5, -223], [-5, -223]] as Array<Array<Number> >, angle, C, C);
-            if (_night) {
-                // A mark that the sun or the time zone would cut is left out.
-                if ((sun == null || Math.cos(sun - angle) < 0.997)
-                        && (zone == null || Math.cos(zone - angle) < 0.997)) {
-                    dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
-                    dc.fillPolygon(mark);
-                }
-            } else {
-                dc.setColor(SHADE, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(mark);
-                var side = i < 6 ? -5 : 5;
-                dc.setColor(LIGHT, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(turn([[0, -205], [side, -205], [side, -223], [0, -223]] as Array<Array<Number> >, angle,
+            // In always-on a mark that the sun or the time zone would cut is left out.
+            if (!_night || (sun == null || Math.cos(sun - angle) < 0.997)
+                    && (zone == null || Math.cos(zone - angle) < 0.997)) {
+                var inner = i % 3 == 0 ? -203 : -211;
+                dc.fillPolygon(turn([[-6, inner], [6, inner], [6, -223], [-6, -223]] as Array<Array<Number> >, angle,
                     C, C));
             }
         }
 
-        dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(195, 36, 4);
         dc.fillCircle(259, 36, 4);
         for (var i = 0; i < NUMERALS.size(); i++) {
-            var numeral = NUMERALS[i];
-            text(dc, numeral[1], numeral[2], _numeralFont, numeral[0].toString(),
-                Graphics.TEXT_JUSTIFY_CENTER);
+            drawDigit(dc, NUMERALS[i][0], NUMERALS[i][1], NUMERALS[i][2]);
+        }
+    }
+
+    // Not a font: none that all watches have looks like the numerals of a pilot's watch. The color is set again for
+    // each stroke, without it a stroke on a bitmap takes much longer in the simulator.
+    private function drawDigit(dc as Canvas, digit as Number, x as Number, y as Number) as Void {
+        dc.setPenWidth(7);
+        var lines = DIGIT_LINES[digit];
+        for (var i = 0; i < lines.size(); i++) {
+            var line = lines[i];
+            for (var j = 0; j < line.size() - 2; j += 2) {
+                dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(x + line[j], y + line[j + 1], x + line[j + 2], y + line[j + 3]);
+            }
+        }
+        var arcs = DIGIT_ARCS[digit];
+        for (var i = 0; i < arcs.size(); i++) {
+            var arc = arcs[i];
+            dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(x, y + arc[0], arc[1], Graphics.ARC_COUNTER_CLOCKWISE, arc[2], arc[3]);
         }
     }
 
@@ -588,7 +630,7 @@ class FaceView extends DataFace {
         y += C + shifts[3];
         var font = dateFont(dc, day + number, _dataFont);
         var left = x + 364 - dc.getTextWidthInPixels(day + number, font) / 2;
-        dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(dataColor(), Graphics.COLOR_TRANSPARENT);
         text(dc, left, y, font, day, Graphics.TEXT_JUSTIFY_LEFT);
         dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
         text(dc, left + dc.getTextWidthInPixels(day, font), y, font, number, Graphics.TEXT_JUSTIFY_LEFT);
@@ -720,7 +762,7 @@ class FaceView extends DataFace {
         if (icon > 0) {
             drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
         }
-        dc.setColor(alert(_fields[index], WHITE), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(alert(_fields[index], dataColor()), Graphics.COLOR_TRANSPARENT);
         text(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 

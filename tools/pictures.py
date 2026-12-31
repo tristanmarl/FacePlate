@@ -85,6 +85,7 @@ def pilot(moving):
         '            var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;=>'
         '            var second = 37500;',
         'var value = pulse();=>var value = _values[i];',
+        '            loadTriangle();=>',
         f'''{LOAD}=>{COMMON}
 {LOAD}
         loadData();

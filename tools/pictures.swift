@@ -89,7 +89,7 @@ switch a[1] {
 case "window":
     for w in CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as! [[String: Any]] where w["kCGWindowOwnerPID"] as! Int == Int(a[2])! && (w["kCGWindowName"] as? String ?? "").contains("CIQ Simulator") { print(w["kCGWindowNumber"]!); break }
 case "tf", "pp":
-    let tf = a[1] == "tf", F = (0..<(tf ? 13 : 12)).map { face(a[2] + String(format: "/%02d.png", $0)) }, o = a[3] + "/store"
+    let tf = a[1] == "tf", F = (0..<12).map { face(a[2] + String(format: "/%02d.png", $0)) }, o = a[3] + "/store"
     let grid = card("EIGHT COLORS", "Pick one with a live preview")
     for i in 0..<8 { let x = CGFloat(106 + 196 * (i % 4)), y = CGFloat(300 + i / 4 * 300); grid.screen(F[i], x, y, 186); grid.put(line(NAMES[i], "Bold", 38, HEX[i]), x, y + 135, 0.5) }
     if tf {
@@ -103,8 +103,6 @@ case "tf", "pp":
         jpg(pair("ALWAYS-ON", "Only the hands, or the whole dial", F[8], F[9], "Hands", "Whole dial"), o + "/screen-04-always-on.jpg")
         png(cover(F[0]), o + "/cover-500.png"); png(hero("Pilot", ["Clean analog watch face.", "The data makes way for", "the hands."], F[0], F[11], HEX[0]), o + "/hero-1440x720.png")
     }
-    // The looks side by side, for the repository.
-    let S = Page(4 * 470 + 10, 480, 0x1D1E22); for (n, i) in (tf ? [3, 10, 12, 8] : [0, 11, 8, 9]).enumerated() { S.screen(F[i], CGFloat(240 + 470 * n), 240, 450) }; png(S.done(), a[3] + "/simulator.png")
 case "gif":
     let F = (0..<31).map { face(a[2] + String(format: "/%02d.png", $0)) }
     gif(F.map { let p = Page(600, 600); p.put(line("THE DATA MAKES WAY", "Bold", 49, 0xEEF1F3), 300, 68, 0.5); p.screen($0, 300, 345, 480); return small(p.done(), 500, 500) }, a[3] + "/store/screen-02-data-makes-way.gif", 96, 146)

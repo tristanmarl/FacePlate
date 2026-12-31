@@ -66,15 +66,10 @@ class FaceView extends DataFace {
         _aodDataFont = font("RobotoCondensedRegular", 44);
     }
 
-    // The two pictures, on the first redraw. They stay while the face is hidden, see free().
+    // The picture, on the first redraw. It stays while the face is hidden, see free().
     private function prepare() as Void {
         try {
             _back = bitmap();
-            if (!MIP && dialBack == null) {
-                var back = bitmap();
-                drawSurface(back.getDc());
-                dialBack = back;
-            }
         } catch (e instanceof Lang.Exception) {
             // Works without them.
         }
@@ -94,10 +89,10 @@ class FaceView extends DataFace {
         }
     }
 
-    // The pictures stay, coming back draws only what has changed.
+    // The picture stays, coming back draws only what has changed.
     function onHide() as Void {
-        // Without memory for one of them, the next redraw tries again.
-        if (_back == null || (!MIP && dialBack == null)) {
+        // Without memory for it, the next redraw tries again.
+        if (_back == null) {
             free();
         }
     }
@@ -238,13 +233,7 @@ class FaceView extends DataFace {
 
     // The dial with the arcs, the time has to follow.
     private function drawArcs(dc as Canvas) as Void {
-        var back = dialBack;
-        if (back == null) {
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.clear();
-        } else {
-            dc.drawBitmap(0, 0, back);
-        }
+        drawSurface(dc);
         dc.setPenWidth(6);
         drawArc(dc, 0, 0, 0);
         drawArc(dc, 1, 0, 0);
@@ -278,13 +267,8 @@ class FaceView extends DataFace {
     private function drawTime(dc as Canvas, x as Number, hour as String, minute as String) as Void {
         // Only the dial below the time, the arcs stay.
         dc.setClip(47, 150, 360, 145);
-        var back = dialBack;
-        if (back == null) {
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-            dc.clear();
-        } else {
-            dc.drawBitmap(0, 0, back);
-        }
+        dc.setColor(DIAL, DIAL);
+        dc.clear();
         dc.clearClip();
         dc.setColor(WHITE, Graphics.COLOR_TRANSPARENT);
         text(dc, x - 21, 279, _timeFont, hour, Graphics.TEXT_JUSTIFY_RIGHT);

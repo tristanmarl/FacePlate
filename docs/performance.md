@@ -1,29 +1,29 @@
 # Performance baseline
 
-Both apps, version 1.7.1, measured on 2026-12-31. Compare new versions with this one. All times are milliseconds, lower is better.
+Both apps, versions 1.7.0, 1.7.1 and 1.8.0 (matte dial). Measured on 2026-12-31. Compare new versions with this. All times are milliseconds, lower is better.
 
 Watch and simulator times cannot be compared with each other: on the watch system calls and calculations are slow, in the simulator drawing is.
 
 ## On a Forerunner 965
 
-Firmware 29.05, means of 3 rounds with `tools/bench.py prg`, read off the watch's screen.
+Firmware 29.05, means of 3 rounds with `tools/bench.py prg`, all from one run, read off the watch's screen.
 
-| Scene | TimeFirst 1.7.0 | TimeFirst 1.7.1 | Pilot 1.7.0 | Pilot 1.7.1 |
-|---|---:|---:|---:|---:|
-| `first` | 793.3 | 668.3 | 891.1 | 765.8 |
-| `second` | 18.5 | 18.4 | 24.2 | 21.2 * |
-| `minute` | 39.6 | 33.0 | 74.6 | 61.3 * |
-| `wake` | 69.6 | 40.9 | 109.9 | 60.2 |
-| `return` | 785.9 | 43.9 | 864.6 | 80.1 |
-| `aod` | 5.3 | 5.3 | 28.1 | 27.3 |
-| `aodAll` | 82.4 | 54.0 | 109.1 | 79.4 |
-| `aodNew` | 73.9 | 57.1 | 108.3 | 90.1 |
-| `zone` | 20.8 | 20.5 | 24.1 | 21.2 * |
-| `wakeZone` | 62.7 | 45.7 | 102.8 | 64.6 |
-| `sweep` | | | 24.3 | not measured |
-| `interval` | 34.1 | 32.9 | 40.6 | 35.9 * |
+| Scene | TimeFirst 1.7.0 | 1.7.1 | 1.8.0 | Pilot 1.7.0 | 1.7.1 | 1.8.0 |
+|---|---:|---:|---:|---:|---:|---:|
+| `first` | 800.9 | 665.2 | 143.2 | 880.0 | 760.6 | 284.8 |
+| `second` | 19.4 | 18.6 | 18.9 | 24.1 | 21.4 | 23.7 |
+| `minute` | 39.9 | 33.1 | 32.3 | 74.5 | 61.1 | 60.9 |
+| `wake` | 62.9 | 39.1 | 38.2 | 103.7 | 55.4 | 55.9 |
+| `return` | 775.9 | 41.2 | 41.6 | 862.2 | 76.8 | 76.6 |
+| `aod` | 5.5 | 5.2 | 5.2 | 27.3 | 26.6 | 26.7 |
+| `aodAll` | 77.0 | 53.1 | 52.9 | 102.6 | 76.4 | 75.8 |
+| `aodNew` | 70.7 | 55.9 | 55.9 | 105.7 | 86.3 | 85.9 |
+| `zone` | 20.8 | 20.7 | 20.9 | 24.2 | 21.1 | 21.5 |
+| `wakeZone` | 57.6 | 42.9 | 43.2 | 99.4 | 60.3 | 59.6 |
+| `sweep` |  |  |  | 25.2 | 18.0 | 18.1 |
+| `interval` | 35.9 | 33.9 | 32.6 | 39.0 | 34.1 | 38.5 |
 
-The released Pilot 1.7.1 itself was not timed on the watch. Its values are from two test builds of the same day: the last one had one more picture, with the hands, which was then taken out. Scenes that used it are marked * and come from the build before, with 32 bit pictures instead of 16.
+Pilot's `second` and `interval` differ between 1.7.1 and 1.8.0, although nothing they run has changed. `zone`, the same redraw with another field, does not. So differences of 2 to 4 ms can be chance.
 
 ### What Garmin's functions cost there
 
@@ -38,28 +38,28 @@ With the profiler, which adds some time of its own.
 | all complications of a face together | 2.3 to 2.7 |
 | all stored settings of a face together | 0.8 to 0.9 |
 | `setColor()`, `fillRectangle()` | 0.06, 0.07 |
-| `drawSurface()`, the gray dial, once per start | 350 |
+| `drawSurface()` up to 1.7.1, a gradient in 1400 rows, once per start | 350 |
 
 ## In the simulator
 
-Forerunner 965, SDK 9.2.0, Apple M1, `tools/bench.py time`, means of 30 calls (`sweep` 80, `interval` 25).
+Forerunner 965, SDK 9.2.0, Apple M1, `tools/bench.py time`, medians of 30 calls (`sweep` 80, `interval` 25), all from one run.
 
-| Scene | TimeFirst 1.7.0 | TimeFirst 1.7.1 | Pilot 1.7.0 | Pilot 1.7.1 |
-|---|---:|---:|---:|---:|
-| `first` | 164.1 | 112.6 | 191.3 | 136.0 |
-| `second` | 22.6 | 22.5 | 13.5 | 13.3 |
-| `minute` | 32.1 | 31.7 | 19.8 | 19.0 |
-| `wake` | 23.2 | 22.9 | 15.7 | 13.9 |
-| `return` | 163.3 | 22.8 | 187.7 | 15.4 |
-| `aod` | 8.3 | 8.0 | 8.1 | 8.2 |
-| `aodAll` | 21.2 | 21.0 | 17.4 | 17.2 |
-| `aodNew` | 23.5 | 23.5 | 28.1 | 27.5 |
-| `zone` | 24.6 | 23.7 | 13.5 | 13.3 |
-| `wakeZone` | 27.6 | 24.5 | 16.0 | 14.3 |
-| `sweep` | | | 13.4 | 13.1 |
-| `interval` | 25.6 | 24.6 | 17.0 | 16.5 |
+| Scene | TimeFirst 1.7.0 | 1.7.1 | 1.8.0 | Pilot 1.7.0 | 1.7.1 | 1.8.0 |
+|---|---:|---:|---:|---:|---:|---:|
+| `first` | 182 | 120.5 | 45 | 198.5 | 135.5 | 76 |
+| `second` | 23 | 23 | 23 | 14 | 13.5 | 14 |
+| `minute` | 33 | 33 | 29.5 | 22 | 21 | 21 |
+| `wake` | 23 | 23 | 23 | 16 | 14 | 14 |
+| `return` | 176.5 | 23 | 23 | 201.5 | 15 | 15 |
+| `aod` | 8.5 | 8 | 8 | 8 | 8 | 9 |
+| `aodAll` | 22 | 22 | 22 | 19 | 18 | 18 |
+| `aodNew` | 24 | 24 | 24 | 29 | 27 | 28 |
+| `zone` | 24 | 24 | 24 | 14 | 13 | 14 |
+| `wakeZone` | 25 | 25 | 25 | 16 | 14 | 15 |
+| `sweep` |  |  |  | 13 | 13 | 13 |
+| `interval` | 26 | 25 | 25 | 17 | 17 | 17 |
 
-The same code, measured twice in this run, differed by up to 5 %. Smaller changes mean nothing.
+The same code, measured twice in one run, differed by up to 5 % in the means. Smaller changes mean nothing.
 
 ## Memory
 
@@ -70,11 +70,15 @@ Bytes in use in the simulator, `tools/bench.py memory`. A watch face may use 126
 | TimeFirst 1.7.0 | Forerunner 965 | 42336 | 51720 | 31020 |
 | TimeFirst 1.7.1 | Forerunner 965 | 43976 | 57200 | 31116 |
 | TimeFirst 1.7.1 | fēnix 7 | 45216 | 58544 | 30780 |
+| TimeFirst 1.8.0 | Forerunner 965 | 43232 | 56392 | 30588 |
+| TimeFirst 1.8.0 | fēnix 7 | 44656 | 57920 | 30300 |
 | Pilot 1.7.0 | Forerunner 965 | 54952 | 70840 | 39100 |
 | Pilot 1.7.1 | Forerunner 965 | 59568 | 79520 | 39852 |
 | Pilot 1.7.1 | fēnix 7 | 59032 | 77496 | 38668 |
+| Pilot 1.8.0 | Forerunner 965 | 59120 | 79008 | 39468 |
+| Pilot 1.8.0 | fēnix 7 | 58568 | 76968 | 38268 |
 
-Graphics memory still free with the settings preview open, the worst case, both apps: 53 % on the Forerunner 170, 57 % on the Forerunner 165, 88 % on the fēnix 7S. Measured with a script that is not in this repository.
+Graphics memory still free with the settings preview open, the worst case, both apps in 1.7.1: 53 % on the Forerunner 170, 57 % on the Forerunner 165, 88 % on the fēnix 7S. Measured with a script that is not in this repository. Since 1.8.0 TimeFirst holds one picture as large as the screen instead of two.
 
 ## The scenes
 
@@ -96,4 +100,4 @@ The benchmark app shows fixed values: it may not read complications and does not
 
 ## Measuring again
 
-`tools/bench.py time` takes about two minutes, nothing else should run meanwhile. It compares 1.7.0, 1.7.1 and the working tree in one app, so all have the same conditions. Better than comparing with the tables here: measure 1.7.1 again in the same run. `tools/bench.py prg` builds the same app for the watch. The versions are at the top of `tools/bench.py`, all commands in its first lines.
+`tools/bench.py time` takes about two minutes, nothing else should run meanwhile. It compares 1.7.1, 1.8.0 and the working tree in one app, so all have the same conditions. Better than comparing with the tables here: measure 1.8.0 again in the same run. `tools/bench.py prg` builds the same app for the watch. The versions are at the top of `tools/bench.py`, all commands in its first lines.

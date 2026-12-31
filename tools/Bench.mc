@@ -17,7 +17,7 @@ const CALLS = 6;
 
 const SCENES = ["first", "second", "minute", "wake", "return", "aod", "aodAll", "aodNew", "zone", "wakeZone",
     "sweep", "interval"] as Array<String>;
-// From this one up to SWEEP: what is new since 1.7.0.
+// From this one up to SWEEP: the second time zone and the other always-on colors.
 const NEW_SCENES = 7;
 // Pilot only: eight redraws a second, as its second hand sweeps.
 const SWEEP = 10;

@@ -10,11 +10,6 @@ import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
-// The dial with all that never changes. It is drawn when a face first needs it and copied from then on. It stays while
-// the face is hidden, drawing it again took 350 ms on a watch. The preview in the settings is a second face and shares
-// it. Null on MIP and without graphics memory, then the surface is black.
-var dialBack as BufferedBitmap? = null;
-
 // What a face knows, its surface and how its icons look. The same file in TimeFirst and TimeFirst Pilot.
 class DataFace extends WatchUi.WatchFace {
     protected const WHITE = 0xEEF1F3;
@@ -24,8 +19,6 @@ class DataFace extends WatchUi.WatchFace {
     protected const NIGHT = 0x46945E;
     // The same at its brightest.
     protected const GLOW = 0x78FFA2;
-    // The display has 16 bit colors. Neighboring rows change their color at different places, that hides the steps.
-    private const DITHER = [0, 2, 1, 3] as Array<Number>;
 
     // English whatever the watch's language is, unless the setting DATE says otherwise.
     protected const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
@@ -118,37 +111,13 @@ class DataFace extends WatchUi.WatchFace {
             :alphaBlending => Graphics.ALPHA_BLENDING_PARTIAL}).get() as BufferedBitmap;
     }
 
-    // Dark gray, lit from above. In pixels of the screen and without a canvas: with every call scaled this took more
-    // than half of what a watch may compute in one go. In rows, which take a tenth of the time of circles in the
-    // simulator, but only if the color is set before every row. 0x080808 is the smallest step of the display.
-    protected function drawSurface(dc as Dc) as Void {
-        var size = toScreen(454);
-        // The ring slopes toward the center, so its lower part faces the light.
-        for (var y = 0; y < size; y += 2) {
-            dc.setColor((y * 20 / size + DITHER[y / 2 & 3]) / 4 * 0x080808, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(0, y, size, 2);
-        }
-        // Five discs, lighter toward the center, each from the middle up and down.
-        var center = size / 2;
-        var step = toScreen(10);
-        for (var i = 0; i < 5; i++) {
-            var color = (i + 1) * 0x080808;
-            var radius = toScreen(i == 0 ? 200 : 210 - 40 * i);
-            for (var y = 0; y < radius; y++) {
-                var r = i == 0 ? radius : radius - DITHER[y & 3] * step;
-                if (r > y) {
-                    var half = Math.sqrt(r * r - y * y).toNumber();
-                    dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                    dc.fillRectangle(center - half, center + y, 2 * half, 1);
-                    dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                    dc.fillRectangle(center - half, center - 1 - y, 2 * half, 1);
-                }
-            }
-        }
-        dc.setAntiAlias(true);
+    // Matte dark gray, with a thin line between ring and dial.
+    protected function drawSurface(dc as Canvas) as Void {
+        dc.setColor(DIAL, DIAL);
+        dc.clear();
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(3);
-        dc.drawCircle(center, center, toScreen(200));
+        dc.drawCircle(227, 227, 200);
     }
 
     protected function loadLook() as Void {

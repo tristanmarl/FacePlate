@@ -493,7 +493,7 @@ class DataFace extends WatchUi.WatchFace {
             case Weather.CONDITION_PARTLY_CLOUDY:
             case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_THIN_CLOUDS:
-                tint(dc, _sunRises ? ICON_DIM : 0xFFB020, ICON_DIM);
+                tint(dc, _sunRises ? shade(ICON_DIM) : 0xFFB020, ICON_DIM);
                 dc.fillCircle(x + 8, y - 20, 8);
                 break;
             case Weather.CONDITION_THUNDERSTORMS:

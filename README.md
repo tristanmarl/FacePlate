@@ -12,6 +12,26 @@
 
 Watch face for Garmin watches with a round AMOLED or MIP display, such as the Forerunner 965 and 265 or the fēnix 7 and 8. Time and date first, then two configurable arcs and four configurable fields. Default: battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. Below 20 % the battery always shows.
 
+## Features
+
+- **Arcs:** each shows Body Battery, sleep score, battery, stress, steps, floors, intensity minutes (toward Garmin's goals), daylight (from sunrise to sunset) or none, with its icon and exact value next to it. Daylight shows the next sunrise or sunset. The segments have the accent color and get lighter toward the full end.
+- **Fields:** each shows one of Garmin's values, the chance of rain, the ISO week, the second time zone or none, with an icon. Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
+- **Sleep score:** only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
+- **Second time zone:** UTC (the default) or one of 22 cities, with daylight saving. The list of cities opens when a field is set to "Second time zone", all fields share one city.
+- **Press and hold** on a field or an arc opens Garmin's app for it, on the date the calendar.
+- **Phone out of reach:** a crossed out phone appears left of the time.
+- **Always-on (AMOLED):** time and date, or all data. The time glows green like lume, or keeps the colors of the awake face (the accent for the minutes). Everything moves one pixel a minute within 4 px of the center (burn-in protection).
+- **Units:** 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.
+- **Language:** menu and field names are in English. The date can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
+
+## Settings
+
+On the watch only: watch face list > TimeFirst > Customize.
+
+- What can be set: the four fields and two arcs (under "Data"), the color, the icons (colored or gray), the seconds (on or off), always-on with its color and brightness, the city of the second time zone, and the language of the date.
+- Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- "Date language" is only there if the watch has another language than English that the face can write.
+
 ## Watches
 
 Round watches with Connect IQ 5.2 or newer. AMOLED:
@@ -33,22 +53,11 @@ There the colors are the closest of the 64, without gradients and shades, and th
 
 Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
-## Rules
+## Technical rules
 
-- Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
+- Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network. There is no `settings.xml` on purpose.
 - Data is read once per wake-up; only the heart rate is read on every redraw. A field with the second time zone is also written again then, from the clock and the zone's offset read at wake-up. Always-on draws only date and time and reads no other data, unless it is set to all data: then, and always on MIP displays, everything is updated once a minute.
-- The four fields, the two arcs, the color, the icons (colored or gray), the seconds (on or off), always-on (time and date, or all data), its color (green or as awake) and its brightness, the city of the second time zone, and the language of the date are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel. The arcs and fields are under "Data". "Date language" is only there if the watch has another language than English that the face can write.
-- English only, whatever the watch language is: menu and field names. The date can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
-- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain, the ISO week, the second time zone or none; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
-- The second time zone is UTC (the default) or one of 22 cities, with daylight saving. The list of cities opens when a field is set to "Second time zone", all fields share one city.
-- The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
-- A crossed out phone left of the time means that the phone is out of reach.
-- An arc can show Body Battery, sleep score, battery, stress, steps, floors, intensity minutes (toward Garmin's goals), daylight (from sunrise to sunset) or none. It is made of segments in the accent color, lighter toward the full end. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
-- Press and hold on a field or an arc opens Garmin's app for it, on the date the calendar.
-- Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
-- 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.
-- The time in always-on glows green like lume, or keeps the colors of the awake face (the accent for the minutes).
-- Always-on (AMOLED) moves one pixel a minute through a loop within 4 px of the center (burn-in protection). The active view lasts about ten seconds and stays put.
+- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`) and a few own ones; values come from the SDK, the menu names from `NAMES`, and each icon is drawn in `drawIcon`.
 - One layout in the pixels of a 454 x 454 display. For other sizes `source-scaled/Canvas.mc` scales every drawing call and tap, `source-full/Canvas.mc` leaves 454 x 454 as it is. `source-mip/Look.mc` picks the closest of the 64 colors, `source-amoled/Look.mc` keeps them.
 - `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` (without the benchmark, `tools/bench.py` and `tools/Bench.mc`) are the same in [TimeFirst Pilot](https://github.com/tristanmarl/TimeFirst-Pilot). `tools/watch.py` compares them if both folders are next to each other.
 - How the code works, on one page: [docs/architecture.md](docs/architecture.md). What changed in each version: [docs/changelog.md](docs/changelog.md).

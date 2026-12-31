@@ -6,6 +6,10 @@ What changed in each version and what was checked, the newest first. These are w
 
 Both apps: the next sunrise or sunset and daylight are right when the sun sets after midnight (`sunEvent()`), as in a northern summer. New unit tests `sunsetCanBeAfterMidnight` and `oddDataDraws`. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps. Not on a watch.
 
+Pilot: solid hour marks in the color of the numerals, bars at the quarters and squares between them, awake and in the whole dial of always-on (Tristan, as on a classic pilot's watch). The numerals are drawn in code with round ends instead of Roboto. On AMOLED date and values are light gray and the gray icons darker, MIP and always-on are unchanged. Simulator: unit tests passed on fr965, fr70 and fenix7, viewed on fr965 (also with colored icons and asleep with the whole dial), fr265s and fenix7. The first redraw takes 87 instead of 77 ms there (median, fr965, simulator), the others are unchanged. Not on a watch. Burn-in was not run again: the marks light about the same area as before (2112 instead of 2160 px, computed), the numerals were not computed. The store pictures are made again.
+
+Both apps: store text and first store picture say that the settings are on the watch and not in the phone app, because users look there first. Not uploaded yet. The READMEs have features, settings and technical rules apart.
+
 ## 1.9.0
 
 1.9.0 (submitted 2026-12-31, both apps): grouped settings (Tristan, 2026-12-31), 6 entries instead of 14 in TimeFirst and 7 instead of 16 in Pilot, see the decisions and "How it works". No stored number has changed. TimeFirst lost the outlined digits, a stored 1 reads as the default. Icons and seconds (Pilot: icons and sun dot) are switches now, "Lume" is called "Green" in the menu. Simulator: unit tests passed on fr965, fenix7 and fr70 in both apps, clicked through on fr965 (both apps) and fr265s (TimeFirst), viewed on fenix7 (TimeFirst). Not on a watch, packages for all 46 watches built. `era` showed no crash reports for either app before that (latest store version only). New store pictures only for Pilot, TimeFirst looks the same.

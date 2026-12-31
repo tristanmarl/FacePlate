@@ -8,7 +8,7 @@ TimeFirst: Big Readable Digital
 
 The time, big and clear. Then the date. Then your data.
 
-All settings are on the watch: hold UP (or open the watch face menu), Watch Face, TimeFirst, Customize.
+Looking for settings? They are on the watch, not in the phone app: hold UP (or open the watch face menu), Watch Face, TimeFirst, Customize.
 
 TimeFirst is a digital watch face for round Garmin watches, AMOLED and MIP, made to be read at a glance: large digits, high contrast, one accent color, and every value with an icon and its exact number.
 

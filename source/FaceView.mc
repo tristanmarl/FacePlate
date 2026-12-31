@@ -8,6 +8,11 @@ import Toybox.Time.Gregorian;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
+// The dial with all that never changes. It is drawn when a face first needs it and copied from then on. It stays while
+// the face is hidden, drawing it again takes long. The preview in the settings is a second face and shares
+// it. Null on MIP and without graphics memory, then the surface is black.
+var dialBack as BufferedBitmap? = null;
+
 // Coordinates are pixels of a 454 x 454 display, Canvas.mc scales them for the other sizes.
 class FaceView extends DataFace {
     private const C = 227;
@@ -126,8 +131,10 @@ class FaceView extends DataFace {
             _face = bitmap();
             if (!MIP && dialBack == null) {
                 var back = bitmap();
-                drawSurface(back.getDc());
-                drawDial(canvas(back.getDc()));
+                var dc = canvas(back.getDc());
+                dc.setAntiAlias(true);
+                drawSurface(dc);
+                drawDial(dc);
                 dialBack = back;
             }
         } catch (e instanceof Lang.Exception) {

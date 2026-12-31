@@ -62,6 +62,10 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 The history of all versions, the newest at the top. A new version goes above the others.
 
+1.8.0 (December 31, 2026)
+- A calmer look on AMOLED watches: the dial is matte dark gray now, without a gradient
+- The watch face starts much faster on AMOLED watches
+
 1.7.1 (December 31, 2026)
 - Fixed: the watch face crashed at the start on the Forerunner 165, 165 Music and 70. It has no shadows there, and see-through hands are outlines
 - Fixed: a crash on the Forerunner 70 and vívoactive 6 with floors on the ring
@@ -106,7 +110,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.7.1. What's new: the whole text below
+- Version: 1.8.0. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

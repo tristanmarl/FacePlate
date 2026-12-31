@@ -6,6 +6,8 @@ const MIP = true;
 
 const ICON_DIM = 0x555555;
 
+const DIAL = 0x000000;
+
 // The closest of the 64 colors. Grays stay gray and get brighter rather than darker: rounded one by one, the three
 // parts of 0x7A8792 would become teal.
 function tone(color as Number) as Number {

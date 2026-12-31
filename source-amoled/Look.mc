@@ -7,6 +7,9 @@ const MIP = false;
 // The parts of gray icons that stand back.
 const ICON_DIM = 0x7D868E;
 
+// The dial while awake.
+const DIAL = 0x101010;
+
 function tone(color as Number) as Number {
     return color;
 }

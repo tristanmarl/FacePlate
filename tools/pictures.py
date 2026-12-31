@@ -46,17 +46,17 @@ def texts(*values):
 
 
 def time_first():
-    """0 to 7 the colors, 8 other data, 9 time and date only, 10 and 11 always-on, 12 gray icons."""
-    return 13, [
-        '        var now = Time.now();=>        nextScene(13); var now = sceneNow(608);',
+    """0 to 7 the colors, 8 other data, 9 time and date only, 10 and 11 always-on."""
+    return 12, [
+        '        var now = Time.now();=>        nextScene(12); var now = sceneNow(608);',
         'today.sec.format("%02d")=>"12"',
         '            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == ZONE_TIME) {=>'
         '            if (_fields[i] == ZONE_TIME) {',
         f'''{LOAD}=>{COMMON}
 {LOAD}
         loadData();
-        var s = _scene; _asleep = s == 10 || s == 11; _alwaysOn = s == 11 ? 2 : 0; _colored = s != 12;
-        _accent = ACCENTS[s < 8 ? s : (s == 8 ? 0 : (s == 12 ? 2 : 3))];
+        var s = _scene; _asleep = s == 10 || s == 11; _alwaysOn = s == 11 ? 2 : 0; _colored = true;
+        _accent = ACCENTS[s < 8 ? s : (s == 8 ? 0 : 3)];
         {FIXED}
         _fields = {types('CURRENT_WEATHER', 'SUNRISE', 'HEART_RATE', 'CALORIES')}; _values = {texts('12°', '16:07', 62, 164)};
         _arcTypes = {types('BATTERY', 'STEPS')}; _arcValues = {texts('84%', 7420)};

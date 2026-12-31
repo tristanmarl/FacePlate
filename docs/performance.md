@@ -1,6 +1,6 @@
 # Performance baseline
 
-Both apps, versions 1.7.0, 1.7.1 and 1.8.0 (matte dial). Measured on 2026-12-31. Compare new versions with this. All times are milliseconds, lower is better.
+Both apps, versions 1.7.0, 1.7.1, 1.8.0 (matte dial) and, on the watch only, 1.9.0. Measured on 2026-12-31. Compare new versions with this. All times are milliseconds, lower is better.
 
 Watch and simulator times cannot be compared with each other: on the watch system calls and calculations are slow, in the simulator drawing is.
 
@@ -24,6 +24,27 @@ Firmware 29.05, means of 3 rounds with `tools/bench.py prg`, all from one run, r
 | `interval` | 35.9 | 33.9 | 32.6 | 39.0 | 34.1 | 38.5 |
 
 Pilot's `second` and `interval` differ between 1.7.1 and 1.8.0, although nothing they run has changed. `zone`, the same redraw with another field, does not. So differences of 2 to 4 ms can be chance.
+
+### 1.9.0
+
+The same watch and day, but a separate run with 5 rounds, without 1.8.0 in it. The code is that of 1.9.0, built before the version number changed. Pilot twice: the triangle with the battery (default) and with steps.
+
+| Scene | TimeFirst | Pilot, battery | Pilot, steps |
+|---|---:|---:|---:|
+| `first` | 144.4 | 286.6 | 284.5 |
+| `second` | 19.7 | 21.3 | 21.6 |
+| `minute` | 32.6 | 64.2 | 60.9 |
+| `wake` | 38.7 | 56.2 | 57.0 |
+| `return` | 41.5 | 76.9 | 76.7 |
+| `aod` | 5.3 | 28.8 | 32.1 |
+| `aodAll` | 52.7 | 76.3 | 76.4 |
+| `aodNew` | 56.0 | 89.2 | 86.6 |
+| `zone` | 20.8 | 21.5 | 21.5 |
+| `wakeZone` | 43.1 | 60.1 | 60.5 |
+| `sweep` |  | 17.8 | 17.9 |
+| `interval` | 32.7 | 34.6 | 34.6 |
+
+Only Pilot's `aod` is meant to differ: since 1.9.0 the triangle shows its value there. In the same run, with a full triangle and the new hour marks, it took 27.9 ms. The rest is as in 1.8.0, within the 2 to 4 ms that can be chance.
 
 ### What Garmin's functions cost there
 

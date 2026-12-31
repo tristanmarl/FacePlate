@@ -824,6 +824,7 @@ class FaceView extends DataFace {
     // A solid hand is steel, lit from above, with luminous paint. A see-through hand is a light frame with a solid
     // root, its blade has 20 % of the frame's color. In always-on a solid hand shows its edge and paint, a
     // see-through one all of it.
+    // rafiki: ignore[too-many-arguments] plain values, an object for them would be made at every redraw
     private function drawHand(dc as Canvas, hand as Number, shape as Array<Array<Number> >,
             root as Array<Array<Number> >, lume as Array<Array<Number> >, angle as Decimal, x as Number, y as Number,
             dim as Boolean) as Void {

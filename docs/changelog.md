@@ -6,6 +6,8 @@ What changed in each version and what was checked, the newest first. These are w
 
 One repository for both apps, Pilot came in with its history. Shared files are in `shared` once instead of copied, `tools/watch.py` and the other tools take the app as a name. Nothing changed in the code of the faces.
 
+GitHub lints the code at every push (`.github/workflows/lint.yml`). It had one finding, the nine parameters of `drawHand()` in Pilot, which stay.
+
 Checked against 1.10.0 from the two repositories: every program in TimeFirst's packages is the same to the byte, Pilot's have the same bytes in another order, because the compiler reads the files in another order. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps, all captures of `tools/pictures.py` for Pilot's animation and all still pictures are the same (fr965), times as in 1.10.0. The GIFs get another color table in every run, so they differ even without a change. Not on a watch.
 
 ## 1.10.0

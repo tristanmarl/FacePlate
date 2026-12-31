@@ -107,6 +107,7 @@ Exact download counts of all apps: run `tools/downloads.js` on apps.garmin.com i
 
 ## Rules
 
+- GitHub lints every push with rafiki (`.github/workflows/lint.yml`, default rules, pinned version, no secrets). An exception is a comment in the code with its reason. Builds, tests, signing and the store stay on the Mac.
 - While developing: a build, the unit tests and one look at the result. A release of a small change adds only the packages. A changed drawing also gets one look on `fr265s` and `fenix7`. Random states, timing and burn-in run only if the change touches them, as a script. No agents for simulator checks; say time and cost before anything longer than a few minutes (Tristan, 2026-12-30, wants more speed and fewer tokens).
 - Never commit, print or upload signing keys. Do not check in `bin/` or SDK files.
 - Do not create a remote, push or publish to the store unless Tristan asks.

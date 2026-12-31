@@ -12,7 +12,7 @@
 
 Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED or MIP display such as the Forerunner 965 and 265 or the fēnix 7 and 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6. The dial itself shows the rest:
 
-- The triangle at 12 is the battery and empties from the top. It can show any value of the minute ring instead, or be plain. A battery below 20 % turns it red, the top field then shows the exact value, unless a field shows it already, and in always-on the mark at 12 is red.
+- The triangle at 12 is the battery and empties from the top. It can show any value of the minute ring instead, or be plain. A battery below 20 % turns it red, the top field then shows the exact value, unless a field shows it already, and in always-on with the hands only the triangle is red.
 - The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, sleep score, battery, stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
 - The amber dot sits where the hour hand will be at the next sunrise or sunset. It can be off.
 - A white triangle can show the second time zone where its hour hand would be, the same zone as the field: UTC (the default) or one of 22 cities, with daylight saving. The marker is off by default.

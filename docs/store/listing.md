@@ -65,6 +65,7 @@ The history of all versions, the newest at the top. A new version goes above the
 Next version (not submitted)
 - Shorter settings: your data and always-on have their own menus
 - The cities of the second time zone open when you choose it for a field or switch on its marker
+- AMOLED: always-on is easier to read at an angle, with brighter hour marks, stronger at 3, 6 and 9, and the triangle at 12
 
 1.8.0 (December 31, 2026)
 - A calmer look on AMOLED watches: the dial is matte dark gray now, without a gradient

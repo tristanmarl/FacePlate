@@ -56,6 +56,9 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 The history of all versions, the newest at the top. A new version goes above the others.
 
+1.10.0 (December 31, 2026)
+- Fixed: the next sunrise or sunset and daylight were wrong when the sun sets after midnight
+
 1.9.0 (December 31, 2026)
 - Shorter settings: your data and always-on have their own menus
 - The cities of the second time zone open when you choose it for a field
@@ -113,7 +116,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.9.0. What's new: the whole text below
+- Version: 1.10.0. What's new: the whole text below
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`

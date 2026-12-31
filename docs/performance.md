@@ -1,6 +1,6 @@
 # Performance baseline
 
-Both apps, versions 1.7.0, 1.7.1, 1.8.0 (matte dial) and, on the watch only, 1.9.0. Measured on 2026-12-31. Compare new versions with this. All times are milliseconds, lower is better.
+Both apps, versions 1.7.0, 1.7.1, 1.8.0 (matte dial) and, on the watch only, 1.9.0 and 1.10.0 (Pilot's drawn numerals). Measured on 2026-12-31. Compare new versions with this. All times are milliseconds, lower is better.
 
 Watch and simulator times cannot be compared with each other: on the watch system calls and calculations are slow, in the simulator drawing is.
 
@@ -45,6 +45,27 @@ The same watch and day, but a separate run with 5 rounds, without 1.8.0 in it. T
 | `interval` | 32.7 | 34.6 | 34.6 |
 
 Only Pilot's `aod` is meant to differ: since 1.9.0 the triangle shows its value there. In the same run, with a full triangle and the new hour marks, it took 27.9 ms. The rest is as in 1.8.0, within the 2 to 4 ms that can be chance.
+
+### 1.10.0
+
+The same watch and day, 3 rounds with 1.8.0 in the same run, read off the watch's screen.
+
+| Scene | TimeFirst 1.8.0 | 1.10.0 | Pilot 1.8.0 | 1.10.0 |
+|---|---:|---:|---:|---:|
+| `first` | 144.5 | 144.2 | 283.7 | 281.8 |
+| `second` | 18.9 | 18.8 | 21.4 | 21.5 |
+| `minute` | 32.3 | 32.8 | 60.9 | 60.7 |
+| `wake` | 39.2 | 39.4 | 56.5 | 56.8 |
+| `return` | 42.5 | 43.9 | 77.5 | 77.2 |
+| `aod` | 5.3 | 5.2 | 26.6 | 28.3 |
+| `aodAll` | 53.8 | 53.9 | 76.8 | 77.3 |
+| `aodNew` | 57.2 | 57.1 | 86.9 | 87.5 |
+| `zone` | 21.2 | 21.0 | 21.5 | 21.5 |
+| `wakeZone` | 44.3 | 44.1 | 60.4 | 61.1 |
+| `sweep` |  |  | 17.8 | 17.9 |
+| `interval` | 32.7 | 32.7 | 34.9 | 34.3 |
+
+Pilot's numerals as strokes instead of Roboto and its new hour marks cost nothing, also not in `first`, where the dial is drawn. In the simulator `first` takes 10 ms longer. `aod` differs since 1.9.0, see there.
 
 ### What Garmin's functions cost there
 

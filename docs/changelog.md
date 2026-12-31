@@ -2,11 +2,13 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in [store/listing.md](store/listing.md).
 
-## Not released yet
+## 1.10.0
 
-Both apps: the next sunrise or sunset and daylight are right when the sun sets after midnight (`sunEvent()`), as in a northern summer. New unit tests `sunsetCanBeAfterMidnight` and `oddDataDraws`. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps. Not on a watch.
+Not submitted yet.
 
-Pilot: solid hour marks in the color of the numerals, bars at the quarters and squares between them, awake and in the whole dial of always-on (Tristan, as on a classic pilot's watch). The numerals are drawn in code with round ends instead of Roboto. On AMOLED date and values are light gray and the gray icons darker, MIP and always-on are unchanged. Simulator: unit tests passed on fr965, fr70 and fenix7, viewed on fr965 (also with colored icons and asleep with the whole dial), fr265s and fenix7. The first redraw takes 87 instead of 77 ms there (median, fr965, simulator), the others are unchanged. Not on a watch. Burn-in was not run again: the marks light about the same area as before (2112 instead of 2160 px, computed), the numerals were not computed. The store pictures are made again.
+Both apps: the next sunrise or sunset and daylight are right when the sun sets after midnight (`sunEvent()`), as in a northern summer. New unit tests `sunsetCanBeAfterMidnight` and `oddDataDraws`. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps. On Tristan's fr965 only timed.
+
+Pilot: solid hour marks in the color of the numerals, bars at the quarters and squares between them, awake and in the whole dial of always-on (Tristan, as on a classic pilot's watch). The numerals are drawn in code with round ends instead of Roboto. On AMOLED date and values are light gray and the gray icons darker, MIP and always-on are unchanged. Simulator: unit tests passed on fr965, fr70 and fenix7, viewed on fr965 (also with colored icons and asleep with the whole dial), fr265s and fenix7. The first redraw takes 87 instead of 77 ms there (median, fr965, simulator), the others are unchanged. On Tristan's fr965 all times are as in 1.8.0, see `performance.md`, and "Customize" opens with the new dial (test build, 2026-12-31), not worn yet. 24 hours simulated on the fr965 with the whole dial, Bright, As awake, yellow, full ring and triangle and the time zone marker: no burn-in, peak 5.91 % of the allowed 10 % (5.63 in 1.9.0). The store pictures are made again.
 
 Both apps: store text and first store picture say that the settings are on the watch and not in the phone app, because users look there first. Not uploaded yet. The READMEs have features, settings and technical rules apart.
 

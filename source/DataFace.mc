@@ -80,7 +80,7 @@ class DataFace extends WatchUi.WatchFace {
 
     // Read once per wake-up in loadData(). Asking for the first two takes 10 and 2 ms on a watch.
     private var _device as System.DeviceSettings? = null;
-    private var _activity as ActivityMonitor.Info? = null;
+    protected var _activity as ActivityMonitor.Info? = null;
     protected var _is24Hour as Boolean = true;
     protected var _phoneLost as Boolean = false;
     protected var _battery as Number = 0;

@@ -1,3 +1,4 @@
+import Toybox.ActivityMonitor;
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
@@ -210,9 +211,7 @@ class FaceView extends DataFace {
     private function load() as Void {
         loadData();
         _ringPart = percentOf(_ring);
-        // Without a value it is a plain white triangle.
-        var part = _triangle == EMPTY ? 100 : percentOf(_triangle);
-        _trianglePart = part < 0 ? 0 : (part > 100 ? 100 : part);
+        fillTriangle(_triangle);
 
         // Its place on the 12 hour dial.
         var next = _nextSun;
@@ -225,6 +224,27 @@ class FaceView extends DataFace {
             _values[i] = fieldValue(_fields[i]);
         }
         _placedMinute = -1;
+    }
+
+    // Without a value it is a plain full triangle.
+    private function fillTriangle(type as Number) as Void {
+        var part = type == EMPTY ? 100 : percentOf(type);
+        _trianglePart = part < 0 ? 0 : (part > 100 ? 100 : part);
+    }
+
+    // For always-on with the hands only, once a minute: the triangle is all the data there. A low battery takes it, as
+    // it takes the top field while awake.
+    private function loadTriangle() as Void {
+        _battery = System.getSystemStats().battery.toNumber();
+        var type = _battery < 20 ? Complications.COMPLICATION_TYPE_BATTERY as Number : _triangle;
+        if (type == Complications.COMPLICATION_TYPE_STEPS || type == Complications.COMPLICATION_TYPE_FLOORS_CLIMBED
+                || type == Complications.COMPLICATION_TYPE_INTENSITY_MINUTES) {
+            var activity = ActivityMonitor.getInfo();
+            _activity = activity;
+            var steps = activity.steps;
+            _steps = steps == null ? 0 : steps;
+        }
+        fillTriangle(type);
     }
 
     private function ringColor() as Number {
@@ -258,6 +278,7 @@ class FaceView extends DataFace {
         }
         var face = _face;
         if (dim && (!_wholeDial || face == null)) {
+            loadTriangle();
             drawNightMarks(dc, x, y);
             dc.setColor(_bright ? WHITE : DIM, Graphics.COLOR_TRANSPARENT);
             var shift = freeShift(3, 364, 120, hourAngle, today.min);
@@ -376,6 +397,18 @@ class FaceView extends DataFace {
         // Red with a low battery.
         fillColor(dc, _battery < 20 ? 0xB23F42 : color);
         dc.fillPolygon([[x, y - 200], [x - 24, y - 160], [x + 24, y - 160]] as Array<Point2D>);
+        if (_trianglePart < 100) {
+            fillColor(dc, Graphics.COLOR_BLACK);
+            dc.fillPolygon(emptyPart(x, y));
+        }
+    }
+
+    // Of the triangle, from its top: it fills by area. x and y are the center of the face.
+    private function emptyPart(x as Number, y as Number) as Array<Point2D> {
+        var empty = Math.sqrt(1 - _trianglePart / 100.0).toFloat();
+        return [
+            [x, y - 192], [x - 18 * empty, y - 192 + 29 * empty], [x + 18 * empty, y - 192 + 29 * empty]
+        ] as Array<Point2D>;
     }
 
     // There is room for 120 pixels, the widest English date.
@@ -545,11 +578,8 @@ class FaceView extends DataFace {
             outline(dc, points, 2);
         }
         if (_trianglePart < 100) {
-            var empty = Math.sqrt(1 - _trianglePart / 100.0).toFloat();
             dc.setColor(0x1C2126, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([
-                [227, 35], [C - 18 * empty, 35 + 29 * empty], [C + 18 * empty, 35 + 29 * empty]
-            ] as Array<Point2D>);
+            dc.fillPolygon(emptyPart(C, C));
         }
     }
 

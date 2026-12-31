@@ -62,6 +62,9 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 The history of all versions, the newest at the top. A new version goes above the others.
 
+1.10.1 (December 31, 2026)
+- Fixed: on some AMOLED watches the face could stay bright instead of changing to always-on, for example after a notification
+
 1.10.0 (December 31, 2026)
 - New dial: solid hour marks, longer at 12, 3, 6 and 9, and new numerals with round ends
 - AMOLED: date and values are light gray and gray icons darker, so the hands and the numerals stand out
@@ -120,7 +123,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.10.0. What's new: the whole text below
+- Version: 1.10.1. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

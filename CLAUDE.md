@@ -4,7 +4,7 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
-1.7.0 (2026-12-31, both apps): second time zone as a field and as a white triangle on the minute ring, asked for by a user (see `../FacePlate/CLAUDE.md`). Unit tests passed on fr965 and fenix7, viewed in the simulator on fr965 (also at 12, on an hour mark and with the whole dial in always-on), fr265s and fenix7. Not on a watch.
+1.7.0 (submitted 2026-12-31): second time zone as a field and as a white triangle on the minute ring, asked for by a user (see `../FacePlate/CLAUDE.md`). Unit tests passed on fr965 and fenix7, viewed in the simulator on fr965 (also at 12, on an hour mark and with the whole dial in always-on), fr265s and fenix7. Not on a watch.
 
 Also in 1.7.0: "Always-on color" (Lume, As awake; see `../FacePlate/CLAUDE.md`). As awake shows hands, marks and numerals in `LUME`. Lume is the same to the byte as in 1.6.1 (fr965, hands only). 24 hours simulated on the fr965 with As awake, Bright, whole dial, full ring and triangle and the time zone marker: no burn-in, peak 5.28 % of the allowed 10 %. Viewed on the fr965 only.
 

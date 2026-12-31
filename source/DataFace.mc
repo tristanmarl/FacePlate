@@ -147,14 +147,11 @@ class DataFace extends WatchUi.WatchFace {
         _nextSun = null;
         _daylight = 0;
         if (sunrise != null && sunset != null) {
-            // Both are seconds since local midnight; the next one counts.
-            _sunRises = now < sunrise || now >= sunset;
-            // Empty at night.
-            if (sunset > sunrise && now < sunset) {
-                _daylight = 100 * (now - sunrise) / (sunset - sunrise);
-            }
-            var next = _sunRises ? sunrise : sunset;
+            var event = sunEvent(now, sunrise, sunset);
+            var next = event[0];
             _nextSun = next;
+            _sunRises = event[1] == 1;
+            _daylight = event[2];
             _sun = hourText(next / 3600) + ":" + (next / 60 % 60).format("%02d");
         }
     }
@@ -573,6 +570,22 @@ function mix(a as Number, b as Number, percent as Number) as Number {
 
 function percent(value as Number?, goal as Number?) as Number {
     return value == null || goal == null || goal == 0 ? 0 : 100 * value / goal;
+}
+
+// The next sunrise or sunset, 1 if it is the sunrise, and the part of the day that has passed in percent, 0 at night.
+// All times are seconds since local midnight. In a northern summer the sun can set after it: Garmin does not say
+// whether such a sunset is a small number or one beyond 24 hours, both work.
+function sunEvent(now as Number, sunrise as Number, sunset as Number) as Array<Number> {
+    if (sunset <= sunrise) {
+        sunset += 86400;
+    }
+    if (now < sunset - 86400) {
+        // Still the day that began yesterday.
+        now += 86400;
+    }
+    var rises = now < sunrise || now >= sunset;
+    return [(rises ? sunrise : sunset) % 86400, rises ? 1 : 0,
+        rises ? 0 : 100 * (now - sunrise) / (sunset - sunrise)] as Array<Number>;
 }
 
 // 12840 is 12.8k, rounded down: five digits would touch the next icon, and a goal never shows early.

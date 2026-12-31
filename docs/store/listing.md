@@ -8,13 +8,16 @@ TimeFirst: Big Readable Digital
 
 The time, big and clear. Then the date. Then your data.
 
+All settings are on the watch: hold UP (or open the watch face menu), Watch Face, TimeFirst, Customize.
+
 TimeFirst is a digital watch face for round Garmin watches, AMOLED and MIP, made to be read at a glance: large digits, high contrast, one accent color, and every value with an icon and its exact number.
 
 TWO ARCS WITH THEIR EXACT VALUE
 Battery at the top and steps toward your goal at the bottom. Or choose Body Battery, sleep score, stress, floors, intensity minutes or daylight. Below 20 % the battery always shows, in red.
 
 FOUR FIELDS OF YOUR CHOICE
-Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, UTC time, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
+Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
+The second time zone is UTC (the default) or one of 22 cities, with daylight saving, set under "Second time zone".
 
 PRESS AND HOLD
 Hold a field, an arc or the date to open the matching Garmin app.
@@ -25,6 +28,7 @@ YOUR LOOK
 - As much or as little as you like: arcs, fields and seconds can be switched off, down to just time and date
 - Date in English or in the language of your watch
 - AMOLED: always-on display with just time and date, digits filled or outlined, or with all your data, normal or bright
+- Always-on time in green like lume, or in the colors of the awake face with your accent for the minutes
 - MIP: the whole face stays visible, updated every minute
 
 PHONE OUT OF REACH
@@ -50,7 +54,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.6.1. What's new: Always-on brightness: Bright now makes the time and date as bright as they can be. Your data stays as dim as with Normal, so the time stands out. Settings you chose stay as they are.
+- Version: 1.7.0. What's new: Second time zone: the UTC field can now show 22 cities too, with daylight saving. Choose one under "Second time zone", it starts with UTC. Always-on color: keep the green glow or use the colors of the awake face. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`

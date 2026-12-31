@@ -81,3 +81,22 @@ function colorsFitTheDisplay(logger as Logger) as Boolean {
     Test.assertEqual(tone(0x303236), 0x555555);
     return true;
 }
+
+(:test)
+function zonesAreKnown(logger as Logger) as Boolean {
+    // 12:00 UTC on 2026-01-15 and 2026-07-15.
+    var winter = new Time.Moment(1768478400);
+    var summer = new Time.Moment(1784116800);
+    var newYork = ZONES[ZONE_NAMES.indexOf("New York")];
+    Test.assertEqual(zoneOffset(1, winter) as Number, 0);
+    Test.assertEqual(zoneOffset(newYork, winter) as Number, -18000);
+    Test.assertEqual(zoneOffset(newYork, summer) as Number, -14400);
+    Test.assertEqual(zoneOffset(ZONES[ZONE_NAMES.indexOf("Delhi")], winter) as Number, 19800);
+
+    Test.assertEqual(ZONE_NAMES.size(), ZONES.size());
+    Test.assertEqual(ZONE_PLACES.size(), ZONES.size());
+    for (var i = 0; i < ZONES.size(); i++) {
+        Test.assertMessage(zoneOffset(ZONES[i], winter) != null, ZONE_NAMES[i]);
+    }
+    return true;
+}

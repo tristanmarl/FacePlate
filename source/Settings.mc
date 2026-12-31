@@ -2,6 +2,9 @@ import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Position;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 // How settings are stored, chosen and tried out. The same file in TimeFirst and TimeFirst Pilot. What there is to
@@ -20,10 +23,42 @@ const COLORS = [
 const EMPTY = 0;
 const RAIN = 1000;
 const WEEK = 1001;
-const UTC = 1002;
+const ZONE_TIME = 1002;
 const TIME = 1003;
 // COMPLICATION_TYPE_SLEEP_SCORE, which needs API 6.0.2: the name alone would crash older watches.
 const SLEEP_SCORE = 42;
+
+// The second time zone in the order of the menu: UTC, then the cities from west to east. The watch stores the number,
+// so a new city gets a new number and may stand anywhere.
+const ZONES = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+] as Array<Number>;
+
+const ZONE_NAMES = [
+    "UTC", "Honolulu", "Anchorage", "Los Angeles", "Denver", "Phoenix", "Chicago", "New York", "Halifax",
+    "Sao Paulo", "London", "Paris", "Athens", "Moscow", "Dubai", "Karachi", "Delhi", "Dhaka", "Bangkok",
+    "Singapore", "Tokyo", "Sydney", "Auckland"
+] as Array<String>;
+
+// Latitude and longitude in degrees, in the order of ZONES.
+const ZONE_PLACES = [
+    null, [21.31, -157.86], [61.22, -149.90], [34.05, -118.24], [39.74, -104.99], [33.45, -112.07],
+    [41.88, -87.63], [40.71, -74.01], [44.65, -63.57], [-23.55, -46.63], [51.51, -0.13], [48.86, 2.35],
+    [37.98, 23.73], [55.76, 37.62], [25.20, 55.27], [24.86, 67.01], [28.61, 77.21], [23.81, 90.41],
+    [13.76, 100.50], [1.35, 103.82], [35.68, 139.69], [-33.87, 151.21], [-36.85, 174.76]
+] as Array<Array<Float>?>;
+
+// Seconds east of UTC, with daylight saving. Null if Garmin does not know it. It knows the zone of a place, this needs
+// no permission.
+function zoneOffset(zone as Number, now as Moment) as Number? {
+    var place = ZONE_PLACES[ZONES.indexOf(zone)];
+    if (place == null) {
+        return 0;
+    }
+    var location = new Position.Location({:latitude => place[0], :longitude => place[1], :format => :degrees});
+    var local = Gregorian.localMoment(location, now);
+    return local == null ? null : local.getOffset();
+}
 
 // The current choice, for the menu.
 function choiceName(index as Number) as String {
@@ -68,7 +103,7 @@ function pointOf(event as ClickEvent) as Array<Number> {
 
 // Garmin's app for a field, an arc or the date. False if there is none.
 function openApp(type as Number) as Boolean {
-    if (type == EMPTY || type == UTC || type == TIME) {
+    if (type == EMPTY || type == ZONE_TIME || type == TIME) {
         return false;
     }
     if (type == RAIN) {

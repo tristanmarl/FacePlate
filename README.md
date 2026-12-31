@@ -36,16 +36,18 @@ Worn on a Forerunner 965. The other watches are checked in the simulator only.
 ## Rules
 
 - Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no timers, no network.
-- Data is read once per wake-up; only the heart rate and the UTC time are read on every redraw. Always-on draws only date and time and reads no other data, unless it is set to all data: then, and always on MIP displays, everything is updated once a minute.
-- The four fields, the two arcs, the color, the icons (gray or colored), the seconds (on or off), always-on (filled or outlined digits, or all data) and its brightness, and the language of the date are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
+- Data is read once per wake-up; only the heart rate is read on every redraw. A field with the second time zone is also written again then, from the clock and the zone's offset read at wake-up. Always-on draws only date and time and reads no other data, unless it is set to all data: then, and always on MIP displays, everything is updated once a minute.
+- The four fields, the two arcs, the color, the icons (gray or colored), the seconds (on or off), always-on (filled or outlined digits, or all data), its color (lume or as awake) and its brightness, the second time zone, and the language of the date are set on the watch only: watch face list > TimeFirst > Customize. There is no `settings.xml` on purpose. Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - English only, whatever the watch language is: menu and field names. The date can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
-- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain, the ISO week, the UTC time or none; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
+- Fields are Garmin's native complications (`FIELDS` in `TimeFirstApp.mc`), the chance of rain, the ISO week, the second time zone or none; values come from the SDK, the menu names from `NAMES`, and each field has an icon drawn in `drawIcon`.
+- The second time zone is UTC (the default) or one of 22 cities, with daylight saving, set under "Second time zone".
 - The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
 - A crossed out phone left of the time means that the phone is out of reach.
 - An arc can show Body Battery, sleep score, battery, stress, steps, floors, intensity minutes (toward Garmin's goals), daylight (from sunrise to sunset) or none. It is made of segments in the accent color, lighter toward the full end. Its icon and exact value stand next to it; daylight shows the next sunrise or sunset.
 - Press and hold on a field or an arc opens Garmin's app for it, on the date the calendar.
 - Steps from 10000 are shortened in a field (12.8k) and exact next to an arc.
 - 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.
+- The time in always-on glows green like lume, or keeps the colors of the awake face (the accent for the minutes).
 - Always-on (AMOLED) moves one pixel a minute through a loop within 4 px of the center (burn-in protection). The active view lasts about ten seconds and stays put.
 - One layout in the pixels of a 454 x 454 display. For other sizes `source-scaled/Canvas.mc` scales every drawing call and tap, `source-full/Canvas.mc` leaves 454 x 454 as it is. `source-mip/Look.mc` picks the closest of the 64 colors, `source-amoled/Look.mc` keeps them.
 - `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` are the same in [TimeFirst Pilot](https://github.com/tristanmarl/TimeFirst-Pilot). `tools/watch.py` compares them if both folders are next to each other.

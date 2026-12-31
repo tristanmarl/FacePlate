@@ -4,11 +4,11 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
-Next version (not submitted): grouped settings, 7 entries instead of 16, see State in `../FacePlate/CLAUDE.md`.
+1.9.0 (prepared 2026-12-31, not submitted): grouped settings, 7 entries instead of 16, see State in `../FacePlate/CLAUDE.md`.
 
-Also in the next version: stronger marks in always-on (AMOLED), see the decisions below. Light at 10:08 in green, computed from simulator captures on the fr965, before to now: hands only 0.7 to 1.0 % of full white (Bright 2.0 to 3.1), whole dial 2.1 to 2.3 (Bright 3.6 to 3.7). 24 hours simulated on the fr965 with the whole dial, Bright, As awake, yellow, full ring and triangle and the time zone marker: no burn-in, peak 5.63 % of the allowed 10 %. Unit tests passed on fr965 and fr70, viewed on fr965 and fr265s. Not worn on a watch, store pictures not made again.
+Also in 1.9.0: stronger marks in always-on (AMOLED), see the decisions below. Light at 10:08 in green, computed from simulator captures on the fr965, before to now: hands only 0.7 to 1.0 % of full white (Bright 2.0 to 3.1), whole dial 2.1 to 2.3 (Bright 3.6 to 3.7). 24 hours simulated on the fr965 with the whole dial, Bright, As awake, yellow, full ring and triangle and the time zone marker: no burn-in, peak 5.63 % of the allowed 10 %. Unit tests passed on fr965 and fr70, viewed on fr965 and fr265s. Not worn on a watch, new store pictures made.
 
-And the triangle shows its value in always-on with the hands only, read once a minute. Measured on Tristan's fr965 (means of 30 redraws, one run): always-on with the hands takes 27.9 ms with the full triangle, 28.8 with the battery in it, 32.1 with steps. That is 1 to 6 s more a day. All other redraws the same within 3 ms. Unit tests passed on fr965, fr70 and fenix7, viewed on fr965 only (battery at 50 and 15 %, None).
+And the triangle shows its value in always-on with the hands only, read once a minute. Measured on Tristan's fr965 (means of 30 redraws, one run): always-on with the hands takes 27.9 ms with the full triangle, 28.8 with the battery in it, 32.1 with steps. That is 1 to 6 s more a day. All other redraws the same within 3 ms. Unit tests passed on fr965, fr70 and fenix7, viewed on fr965 (battery at 50 and 15 %, None) and fr265s (50 %).
 
 1.8.0 (submitted 2026-12-31): matte dial, the first start on the fr965 takes 285 instead of 761 ms, see State in `../FacePlate/CLAUDE.md`.
 

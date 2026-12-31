@@ -258,14 +258,7 @@ class FaceView extends DataFace {
         }
         var face = _face;
         if (dim && (!_wholeDial || face == null)) {
-            dc.setPenWidth(4);
-            for (var i = 0; i < 60; i += 5) {
-                var mark = _marks[i];
-                // 12 is longer, to see which way is up, and red with a low battery.
-                dc.setColor(i == 0 && _battery < 20 ? 0xB23F42 : (_lume ? 0x36734A : mix(LUME, 0x000000, 55)),
-                    Graphics.COLOR_TRANSPARENT);
-                dc.drawLine(mark[0] + x - C, mark[1] + y - C + (i == 0 ? 20 : 0), mark[2] + x - C, mark[3] + y - C);
-            }
+            drawNightMarks(dc, x, y);
             dc.setColor(_bright ? WHITE : DIM, Graphics.COLOR_TRANSPARENT);
             var shift = freeShift(3, 364, 120, hourAngle, today.min);
             var date = dayName(today) + number;
@@ -358,6 +351,31 @@ class FaceView extends DataFace {
         }
         fillColor(dc, Graphics.COLOR_BLACK);
         dc.fillCircle(x, y, withSeconds ? 2 : 5);
+    }
+
+    // The marks of always-on with the hands only, as bright as the hands. Heavy at the quarters and with the triangle
+    // of the dial at 12, to see which way is up with a tilted wrist.
+    private function drawNightMarks(dc as Canvas, x as Number, y as Number) as Void {
+        var color = glow(LUME);
+        for (var i = 0; i < 12; i++) {
+            var mark = _marks[i * 5];
+            var sin = (mark[2] - C) / 223;
+            var cos = (mark[3] - C) / 223;
+            var quarter = i % 3 == 0;
+            // Short at 12 and 3, next to the triangle and the date.
+            var inner = i == 0 || i == 3 ? 209 : (quarter ? 195 : 207);
+            // The ends are round and stay on the screen when the face moves.
+            var outer = quarter ? 218 : 220;
+            dc.setPenWidth(quarter ? 9 : 5);
+            dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(x + inner * sin, y + inner * cos, x + outer * sin, y + outer * cos);
+        }
+        fillColor(dc, color);
+        dc.fillCircle(x - 32, y - 191, 4);
+        dc.fillCircle(x + 32, y - 191, 4);
+        // Red with a low battery.
+        fillColor(dc, _battery < 20 ? 0xB23F42 : color);
+        dc.fillPolygon([[x, y - 200], [x - 24, y - 160], [x + 24, y - 160]] as Array<Point2D>);
     }
 
     // There is room for 120 pixels, the widest English date.
@@ -490,11 +508,11 @@ class FaceView extends DataFace {
             var angle = i * Math.PI / 6;
             var mark = turn([[-5, -205], [5, -205], [5, -223], [-5, -223]] as Array<Array<Number> >, angle, C, C);
             if (_night) {
-                // Only the edge shows. A mark that the sun or the time zone would cut is left out.
+                // A mark that the sun or the time zone would cut is left out.
                 if ((sun == null || Math.cos(sun - angle) < 0.997)
                         && (zone == null || Math.cos(zone - angle) < 0.997)) {
                     dc.setColor(paint(), Graphics.COLOR_TRANSPARENT);
-                    outline(dc, mark, 2);
+                    dc.fillPolygon(mark);
                 }
             } else {
                 dc.setColor(SHADE, Graphics.COLOR_TRANSPARENT);

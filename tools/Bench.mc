@@ -17,7 +17,7 @@ const CALLS = 6;
 
 const SCENES = ["first", "second", "minute", "wake", "return", "aod", "aodAll", "aodNew", "zone", "wakeZone",
     "sweep", "interval"] as Array<String>;
-// From this one up to SWEEP, not the oldest version: what it does not have.
+// From this one up to SWEEP: what is new since 1.7.0.
 const NEW_SCENES = 7;
 // Pilot only: eight redraws a second, as its second hand sweeps.
 const SWEEP = 10;
@@ -194,10 +194,7 @@ class BenchView extends WatchUi.View {
         for (var i = 0; i < CALLS; i++) {
             add(FIRST, 0, true, 0);
         }
-        var scenes = [1, 2, 3, 4, 5, 6] as Array<Number>;
-        if (COLUMNS[v] > 0) {
-            scenes.addAll([7, 8, 9] as Array<Number>);
-        }
+        var scenes = [1, 2, 3, 4, 5, 6, 7, 8, 9] as Array<Number>;
         if (APPS[v] == 1) {
             scenes.add(SWEEP);
         }

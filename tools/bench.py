@@ -23,11 +23,12 @@ import watch
 
 ROOT = watch.ROOT
 BENCH = watch.WORK / 'bench'
-# Name, repository, class of the app, and the versions: label and the start of the commit's subject, None for the\n# working tree.
+# Name, repository, class of the app, and the versions: label and the start of the commit's subject, None for the
+# working tree. The middle one is the baseline in docs/performance.md.
 APPS = [
-    ('TF', ROOT, 'TimeFirstApp', [('1.4.1', 'Version 1.4.1:'), ('1.7.0', 'Version 1.7.0:'), ('NOW', None)]),
+    ('TF', ROOT, 'TimeFirstApp', [('1.7.0', 'Version 1.7.0:'), ('1.7.1', 'Version 1.7.1:'), ('NOW', None)]),
     ('Pilot', ROOT.parent / 'PilotPlate', 'TimeFirstPilotApp',
-     [('1.4.0', 'Version 1.4.0:'), ('1.7.0', 'Version 1.7.0:'), ('NOW', None)]),
+     [('1.7.0', 'Version 1.7.0:'), ('1.7.1', 'Version 1.7.1:'), ('NOW', None)]),
 ]
 BUDGET_DEVICES = ['fr965', 'fr265s', 'fenix7']
 # A moment for the builds that need a fixed one.

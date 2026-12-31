@@ -69,6 +69,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _accent as Number = 0;
     protected var _colored as Boolean = false;
     protected var _asleep as Boolean = false;
+    // Asleep without having been told, see followScreen().
+    private var _untold as Boolean = false;
     // Icons are gray and darker, set while they are drawn for always-on.
     protected var _dim as Boolean = false;
     // Time and date in always-on are as bright as they can be.
@@ -96,6 +98,26 @@ class DataFace extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
+    }
+
+    protected function screenIsDim() as Boolean {
+        return System has :getDisplayMode && System.getDisplayMode() != System.DISPLAY_MODE_HIGH_POWER;
+    }
+
+    // First in every redraw. Some AMOLED watches dim the screen without onEnterSleep(), for example when the face comes
+    // back from a notification. The whole bright face would then trip the burn-in protection, and always-on stays off.
+    // Only what was found out here is taken back here: the settings show always-on on a bright screen.
+    protected function followScreen() as Void {
+        var dim = screenIsDim();
+        if (dim && !_asleep) {
+            onEnterSleep();
+            _untold = true;
+        } else if (!dim && _untold) {
+            if (_asleep) {
+                onExitSleep();
+            }
+            _untold = false;
+        }
     }
 
     // As large as the screen, in 16 bit: without :alphaBlending the Forerunner 965 takes 32. It does not open the

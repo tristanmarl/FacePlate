@@ -276,6 +276,7 @@ class FaceView extends DataFace {
     }
 
     function onUpdate(screen as Dc) as Void {
+        followScreen();
         var dc = canvas(screen);
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var minuteAngle = (today.min * 60 + today.sec) * Math.PI / 1800;

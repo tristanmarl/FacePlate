@@ -228,3 +228,53 @@ function oddDataDraws(logger as Logger) as Boolean {
     face.free();
     return true;
 }
+
+// A face on a watch that dims its screen when the test wants.
+(:test)
+class DimFace extends FaceView {
+    var dim as Boolean = false;
+
+    function initialize() {
+        FaceView.initialize();
+    }
+
+    protected function screenIsDim() as Boolean {
+        return dim;
+    }
+
+    function asleepAfterRedraw(screen as BufferedBitmap) as Boolean {
+        onUpdate(screen.getDc());
+        return _asleep;
+    }
+}
+
+(:test)
+function missedSleepIsNoticed(logger as Logger) as Boolean {
+    var screen = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)})
+        .get() as BufferedBitmap;
+    var face = new DimFace();
+    face.onShow();
+    Test.assertMessage(!face.asleepAfterRedraw(screen), "awake on a bright screen");
+    // Back from a notification, the screen went dim meanwhile.
+    face.onHide();
+    face.dim = true;
+    face.onShow();
+    Test.assertMessage(face.asleepAfterRedraw(screen), "asleep without being told");
+    face.dim = false;
+    Test.assertMessage(!face.asleepAfterRedraw(screen), "awake again without being told");
+    // Told to wake up before the screen is bright.
+    face.dim = true;
+    face.onEnterSleep();
+    face.onExitSleep();
+    face.asleepAfterRedraw(screen);
+    face.dim = false;
+    Test.assertMessage(!face.asleepAfterRedraw(screen), "not stuck in always-on");
+    // The settings show always-on on a bright screen, and so do the first redraws after waking up.
+    face.onEnterSleep();
+    Test.assertMessage(face.asleepAfterRedraw(screen), "asleep because it was told");
+    face.onExitSleep();
+    Test.assertMessage(!face.asleepAfterRedraw(screen), "awake because it was told");
+    face.onHide();
+    face.free();
+    return true;
+}

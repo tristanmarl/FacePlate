@@ -10,6 +10,8 @@ GitHub lints the code at every push (`.github/workflows/lint.yml`). It had one f
 
 `tools/watch.py check` compares the code with what each of the 46 watches has, before every build, package and test. Tried on 1.7.0, it finds the two crashes fixed in 1.7.1, on the same watches, and `COMPLICATION_TYPE_SLEEP_SCORE` on the 26 without it. Nothing in the code of today.
 
+Both apps: always-on is also drawn when the watch dims its screen without `onEnterSleep()` (`followScreen()`, asks `System.getDisplayMode()` at every redraw, all 32 AMOLED watches have it, MIP does not need it). Reported by others on Venu 4, Venu X1, fenix E and epix Pro, for example when the face comes back from a notification: the bright face then trips the burn-in protection, and always-on stays off until the face is started again. Never seen on Tristan's fr965. New unit test `missedSleepIsNoticed`. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps, and the new one fails without the fix. On Tristan's fr965 the question takes less than 0.04 ms (6 to 8 ms for 200, five runs), the faces themselves have not run there with it. Not in a release yet.
+
 Checked against 1.10.0 from the two repositories: every program in TimeFirst's packages is the same to the byte, Pilot's have the same bytes in another order, because the compiler reads the files in another order. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps, all captures of `tools/pictures.py` for Pilot's animation and all still pictures are the same (fr965), times as in 1.10.0. The GIFs get another color table in every run, so they differ even without a change. Not on a watch.
 
 ## 1.10.0

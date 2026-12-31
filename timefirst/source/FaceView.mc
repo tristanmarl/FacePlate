@@ -132,6 +132,7 @@ class FaceView extends DataFace {
     }
 
     function onUpdate(screen as Dc) as Void {
+        followScreen();
         var dc = canvas(screen);
         var now = Time.now();
         var today = Gregorian.info(now, Time.FORMAT_SHORT);

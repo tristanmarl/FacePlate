@@ -23,12 +23,6 @@ class DataFace extends WatchUi.WatchFace {
     // English whatever the watch's language is, unless the setting DATE says otherwise.
     protected const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
 
-    // Not written with the Latin, Greek or Cyrillic letters of Roboto, or too long (Vietnamese).
-    protected const ENGLISH_ONLY = [
-        System.LANGUAGE_ARA, System.LANGUAGE_CHS, System.LANGUAGE_CHT, System.LANGUAGE_HEB, System.LANGUAGE_JPN,
-        System.LANGUAGE_KOR, System.LANGUAGE_THA, System.LANGUAGE_VIE
-    ] as Array<System.Language>;
-
     // Field icons, relative to the icon's center and the text baseline.
     protected const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
     protected const FLAME = [
@@ -125,8 +119,7 @@ class DataFace extends WatchUi.WatchFace {
         _colored = setting(ICONS) == 1;
         _bright = setting(BRIGHTNESS) == 1;
         _lume = setting(AOD_COLOR) == 0;
-        _translated = setting(DATE) == 1
-            && ENGLISH_ONLY.indexOf(System.getDeviceSettings().systemLanguage) < 0;
+        _translated = setting(DATE) == 1 && dateTranslates();
     }
 
     protected function loadData() as Void {

@@ -10,10 +10,10 @@ const ARC_TIPS = [
 ] as Array<Number>;
 
 // Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
-// 5 the digits in always-on (0 filled, 1 outlined), 6 the top arc, 7 the bottom arc, 8 the icons
-// (0 gray, 1 colored), 9 the date (0 English, 1 the watch's language), 10 the seconds (0 off, 1 on),
-// 11 the light of always-on (0 normal, 1 bright), 12 the second time zone (1 UTC, from 2 a city, see ZONES),
-// 13 the color of always-on (0 lume, 1 as awake).
+// 5 always-on (0 time and date, 2 all data; 1 was outlined digits until 1.8.0 and must not be used again),
+// 6 the top arc, 7 the bottom arc, 8 the icons (0 gray, 1 colored), 9 the date (0 English, 1 the watch's language),
+// 10 the seconds (0 off, 1 on), 11 the light of always-on (0 normal, 1 bright), 12 the second time zone (1 UTC,
+// from 2 a city, see ZONES), 13 the color of always-on (0 green, 1 as awake).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 4;
 const ALWAYS_ON = 5;
@@ -102,16 +102,13 @@ function choiceNames(index as Number) as Array<String> {
         return COLORS;
     }
     if (index == ALWAYS_ON) {
-        return ["Filled", "Outlined", "All data"] as Array<String>;
+        return ["Time & date", "All data"] as Array<String>;
     }
     if (index == AOD_COLOR) {
-        return ["Lume", "As awake"] as Array<String>;
+        return ["Green", "As awake"] as Array<String>;
     }
     if (index == BRIGHTNESS) {
         return ["Normal", "Bright"] as Array<String>;
-    }
-    if (index == ICONS) {
-        return ["Gray", "Colored"] as Array<String>;
     }
     if (index == DATE) {
         return ["English", "As on watch"] as Array<String>;
@@ -119,7 +116,7 @@ function choiceNames(index as Number) as Array<String> {
     if (index == ZONE) {
         return ZONE_NAMES;
     }
-    if (index == SECONDS) {
+    if (index == ICONS || index == SECONDS) {
         return ["On", "Off"] as Array<String>;
     }
     return index < 4 ? NAMES : ARC_NAMES;
@@ -130,15 +127,15 @@ function choiceValues(index as Number) as Array<Number> {
         return ACCENTS;
     }
     if (index == ALWAYS_ON) {
-        return [0, 1, 2] as Array<Number>;
+        return [0, 2] as Array<Number>;
     }
-    if (index == ICONS || index == DATE || index == BRIGHTNESS || index == AOD_COLOR) {
+    if (index == DATE || index == BRIGHTNESS || index == AOD_COLOR) {
         return [0, 1] as Array<Number>;
     }
     if (index == ZONE) {
         return ZONES;
     }
-    if (index == SECONDS) {
+    if (index == ICONS || index == SECONDS) {
         return [1, 0] as Array<Number>;
     }
     return index < 4 ? FIELDS : ARCS;
@@ -146,7 +143,24 @@ function choiceValues(index as Number) as Array<Number> {
 
 // Tried out on the face itself, everything else is chosen from a list.
 function isLook(index as Number) as Boolean {
-    return index > 3 && index != TOP_ARC && index != BOTTOM_ARC && index != ZONE;
+    return index == ACCENT || index == ALWAYS_ON || index == AOD_COLOR || index == BRIGHTNESS || index == DATE;
+}
+
+// On or off, right in the menu.
+function isSwitch(index as Number) as Boolean {
+    return index == ICONS || index == SECONDS;
+}
+
+// Whether a choice asks for the city of the second time zone too.
+function needsZone(index as Number, value as Number) as Boolean {
+    return index < 4 && value == ZONE_TIME;
+}
+
+// The data from top to bottom.
+function dataMenu() as Menu2 {
+    return settingsMenu("Data",
+        ["Top arc", "Top left", "Top right", "Bottom left", "Bottom right", "Bottom arc"] as Array<String>,
+        [TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC] as Array<Number>);
 }
 
 // The middle of the name in the preview, low enough to leave the icons visible.
@@ -177,22 +191,10 @@ class TimeFirstApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        // Looks first, then the data from top to bottom, then what is rarely changed.
-        var names = ["Color", "Icons", "Top arc", "Top left field", "Top right field", "Bottom left field",
-            "Bottom right field", "Bottom arc", "Second time zone", "Seconds", "Always-on",
-            "Always-on color", "Always-on brightness", "Date language"] as Array<String>;
-        var indexes = [ACCENT, ICONS, TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, ZONE, SECONDS, ALWAYS_ON, AOD_COLOR,
-            BRIGHTNESS, DATE] as Array<Number>;
-        if (MIP) {
-            // It has no dim face.
-            names.remove("Always-on");
-            indexes.remove(ALWAYS_ON);
-            names.remove("Always-on color");
-            indexes.remove(AOD_COLOR);
-            names.remove("Always-on brightness");
-            indexes.remove(BRIGHTNESS);
-        }
-        return [settingsMenu("TimeFirst", names, indexes), new SettingsDelegate()];
+        var menu = settingsMenu("TimeFirst",
+            ["Color", "Data", "Always-on", "Colored icons", "Seconds", "Date language"] as Array<String>,
+            [ACCENT, DATA_MENU, ALWAYS_ON_MENU, ICONS, SECONDS, DATE] as Array<Number>);
+        return [menu, new SettingsDelegate(menu)];
     }
 }
 

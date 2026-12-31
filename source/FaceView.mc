@@ -16,11 +16,6 @@ class FaceView extends DataFace {
         "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
     ] as Array<String>;
 
-    // Steps around a circle of 3 px.
-    private const OUTLINE = [
-        [3, 0], [2, 2], [0, 3], [-2, 2], [-3, 0], [-2, -2], [0, -3], [2, -2]
-    ] as Array<Array<Number> >;
-
     // Of each arc.
     private const SEGMENTS = 27;
 
@@ -40,7 +35,7 @@ class FaceView extends DataFace {
     private var _shownTime as String = "";
     private var _prepared as Boolean = false;
 
-    // Always-on: 0 filled digits, 1 outlined digits, 2 filled digits with all data.
+    // Always-on: 0 time and date, 2 with all data.
     private var _alwaysOn as Number = 0;
     private var _seconds as Boolean = true;
 
@@ -239,17 +234,10 @@ class FaceView extends DataFace {
         drawArc(dc, 1, 0, 0);
     }
 
-    // Part of the time in always-on. The SDK has no outlined text: the outline is the text drawn
-    // around its place, with the text itself in black on top.
+    // Part of the time in always-on.
     private function drawDimTime(dc as Canvas, x as Number, y as Number, value as String,
             color as Number, justify as TextJustification) as Void {
         dc.setColor(glow(color), Graphics.COLOR_TRANSPARENT);
-        if (_alwaysOn == 1) {
-            for (var i = 0; i < OUTLINE.size(); i++) {
-                text(dc, x + OUTLINE[i][0], y + OUTLINE[i][1], _aodTimeFont, value, justify);
-            }
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        }
         text(dc, x, y, _aodTimeFont, value, justify);
     }
 

@@ -17,7 +17,7 @@ Battery at the top and steps toward your goal at the bottom. Or choose Body Batt
 
 FOUR FIELDS OF YOUR CHOICE
 Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
-The second time zone is UTC (the default) or one of 22 cities, with daylight saving, set under "Second time zone".
+The second time zone is UTC (the default) or one of 22 cities, with daylight saving: choose "Second time zone" for a field, then the city.
 
 PRESS AND HOLD
 Hold a field, an arc or the date to open the matching Garmin app.
@@ -27,7 +27,7 @@ YOUR LOOK
 - Gray or colored icons
 - As much or as little as you like: arcs, fields and seconds can be switched off, down to just time and date
 - Date in English or in the language of your watch
-- AMOLED: always-on display with just time and date, digits filled or outlined, or with all your data, normal or bright
+- AMOLED: always-on display with just time and date or with all your data, normal or bright
 - Always-on time in green like lume, or in the colors of the awake face with your accent for the minutes
 - MIP: the whole face stays visible, updated every minute
 
@@ -55,6 +55,11 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 ## What's new
 
 The history of all versions, the newest at the top. A new version goes above the others.
+
+Next version (not submitted)
+- Shorter settings: your data and always-on have their own menus
+- The cities of the second time zone open when you choose it for a field
+- Outlined digits in always-on are gone, whoever used them gets filled ones
 
 1.8.0 (December 31, 2026)
 - A calmer look on AMOLED watches: the dial is matte dark gray now, without a gradient

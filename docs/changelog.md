@@ -4,6 +4,8 @@ What changed in each version and what was checked, the newest first. These are w
 
 ## 1.10.1
 
+Submitted 2026-12-31, both apps.
+
 Both apps: always-on is also drawn when the watch dims its screen without `onEnterSleep()` (`followScreen()`, asks `System.getDisplayMode()` at every redraw, all 32 AMOLED watches have it, MIP does not need it). Reported by others on Venu 4, Venu X1, fenix E and epix Pro, for example when the face comes back from a notification: the bright face then trips the burn-in protection, and always-on stays off until the face is started again. Never seen on Tristan's fr965. New unit test `missedSleepIsNoticed`. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps, and the new one fails without the fix. On Tristan's fr965 the question takes less than 0.04 ms (6 to 8 ms for 200, five runs), the faces themselves have not run there with it.
 
 Packages for all 46 watches built, unit tests passed again on fr965, fr70 and fenix7 in both apps with the version set. `era` showed no crash reports for 1.10.0 of either app before that.

@@ -3,12 +3,24 @@ import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Position;
+import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 // How settings are stored, chosen and tried out. The same file in TimeFirst and TimeFirst Pilot. What there is to
-// choose is in the app's own file: DEFAULTS, FIELDS, choiceNames(), choiceValues(), isLook().
+// choose is in the app's own file: DEFAULTS, FIELDS, choiceNames(), choiceValues(), isLook(), isSwitch(), needsZone(),
+// dataMenu().
+
+// Entries of the main menu that open a menu of their own, not settings.
+const DATA_MENU = 100;
+const ALWAYS_ON_MENU = 101;
+
+// Not written with the Latin, Greek or Cyrillic letters of Roboto, or too long (Vietnamese).
+const ENGLISH_ONLY = [
+    System.LANGUAGE_ARA, System.LANGUAGE_CHS, System.LANGUAGE_CHT, System.LANGUAGE_HEB, System.LANGUAGE_JPN,
+    System.LANGUAGE_KOR, System.LANGUAGE_THA, System.LANGUAGE_VIE
+] as Array<System.Language>;
 
 // In the order of COLORS. Yellow is the Forerunner 970's band, orange the fenix 9's.
 const ACCENTS = [
@@ -60,9 +72,19 @@ function zoneOffset(zone as Number, now as Moment) as Number? {
     return local == null ? null : local.getOffset();
 }
 
-// The current choice, for the menu.
+// The current choice, for the menu. Where it is the second time zone, the city.
 function choiceName(index as Number) as String {
-    return choiceNames(index)[choiceValues(index).indexOf(setting(index))];
+    var value = setting(index);
+    if (needsZone(index, value)) {
+        return ZONE_NAMES[ZONES.indexOf(setting(ZONE))];
+    }
+    return choiceNames(index)[choiceValues(index).indexOf(value)];
+}
+
+// Whether the setting DATE makes a difference: not in English, and not in a language that stays English.
+function dateTranslates() as Boolean {
+    var language = System.getDeviceSettings().systemLanguage;
+    return language != System.LANGUAGE_ENG && ENGLISH_ONLY.indexOf(language) < 0;
 }
 
 // A look being tried out in the preview, not stored yet.
@@ -86,13 +108,39 @@ function complicationOf(type as Number) as Complication? {
     }
 }
 
-// The menu of the settings. names and indexes are in the order of the menu, the watch stores the index.
+// A menu of settings. names and indexes are in the order of the menu, the watch stores the index.
 function settingsMenu(title as String, names as Array<String>, indexes as Array<Number>) as Menu2 {
     var menu = new WatchUi.Menu2({:title => title});
     for (var i = 0; i < names.size(); i++) {
-        menu.addItem(new WatchUi.MenuItem(names[i], choiceName(indexes[i]), indexes[i], null));
+        var index = indexes[i];
+        // A MIP watch has no dim face.
+        if (index == ALWAYS_ON_MENU && MIP || index == DATE && !dateTranslates()) {
+            continue;
+        }
+        if (index >= DATA_MENU) {
+            menu.addItem(new WatchUi.MenuItem(names[i], null, index, null));
+        } else if (isSwitch(index)) {
+            menu.addItem(new WatchUi.ToggleMenuItem(names[i], null, index, setting(index) == 1, null));
+        } else {
+            menu.addItem(new WatchUi.MenuItem(names[i], choiceName(index), index, null));
+        }
     }
     return menu;
+}
+
+// The list of a setting's choices, the current one in focus.
+function choiceList(title as String, index as Number) as Menu2 {
+    var names = choiceNames(index);
+    var values = choiceValues(index);
+    var list = new WatchUi.Menu2({:title => title});
+    for (var i = 0; i < names.size(); i++) {
+        // Not every watch has a sleep score.
+        if (values[i] != SLEEP_SCORE || complicationOf(SLEEP_SCORE) != null) {
+            list.addItem(new WatchUi.MenuItem(names[i], null, values[i], null));
+        }
+    }
+    list.setFocus(list.findItemById(setting(index)));
+    return list;
 }
 
 // Where a tap was, in the coordinates of the face.
@@ -121,51 +169,70 @@ function openApp(type as Number) as Boolean {
 }
 
 class SettingsDelegate extends WatchUi.Menu2InputDelegate {
-    function initialize() {
+    private var _menu as Menu2;
+
+    function initialize(menu as Menu2) {
         Menu2InputDelegate.initialize();
+        _menu = menu;
     }
 
     function onSelect(item as MenuItem) as Void {
         var index = item.getId() as Number;
-        if (isLook(index)) {
+        if (item instanceof WatchUi.ToggleMenuItem) {
+            Application.Storage.setValue(index, item.isEnabled() ? 1 : 0);
+        } else if (index == DATA_MENU) {
+            open(dataMenu());
+        } else if (index == ALWAYS_ON_MENU) {
+            open(settingsMenu("Always-on", ["Show", "Color", "Brightness"] as Array<String>,
+                [ALWAYS_ON, AOD_COLOR, BRIGHTNESS] as Array<Number>));
+        } else if (isLook(index)) {
             // A look: tried out on the face itself.
             var view = new PreviewView(index);
-            WatchUi.pushView(view, new PreviewDelegate(view, item), WatchUi.SLIDE_LEFT);
-            return;
+            WatchUi.pushView(view, new PreviewDelegate(view, _menu, index), WatchUi.SLIDE_LEFT);
+        } else {
+            WatchUi.pushView(choiceList(item.getLabel(), index), new ChoiceDelegate(_menu, index),
+                WatchUi.SLIDE_LEFT);
         }
-        var names = choiceNames(index);
-        var values = choiceValues(index);
-        var menu = new WatchUi.Menu2({:title => item.getLabel()});
-        for (var i = 0; i < names.size(); i++) {
-            // Not every watch has a sleep score.
-            if (values[i] != SLEEP_SCORE || complicationOf(SLEEP_SCORE) != null) {
-                menu.addItem(new WatchUi.MenuItem(names[i], null, values[i], null));
-            }
-        }
-        menu.setFocus(menu.findItemById(setting(index)));
-        WatchUi.pushView(menu, new ChoiceDelegate(item), WatchUi.SLIDE_LEFT);
+    }
+
+    private function open(menu as Menu2) as Void {
+        WatchUi.pushView(menu, new SettingsDelegate(menu), WatchUi.SLIDE_LEFT);
     }
 }
 
-// Stores the choice, shows it in the menu before and goes back there.
-function choose(item as MenuItem, value as Number) as Void {
-    var index = item.getId() as Number;
+// Stores the choice, shows it in the menu before and goes back there. The second time zone asks for its city first.
+function choose(menu as Menu2, index as Number, value as Number) as Void {
     Application.Storage.setValue(index, value);
-    item.setSubLabel(choiceName(index));
-    WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    // Several entries can show the city, so all of them.
+    var item = menu.getItem(0);
+    for (var i = 1; item != null; i++) {
+        var id = item.getId() as Number;
+        if (id < DATA_MENU && !(item instanceof WatchUi.ToggleMenuItem)) {
+            item.setSubLabel(choiceName(id));
+        }
+        item = menu.getItem(i);
+    }
+    if (needsZone(index, value)) {
+        WatchUi.switchToView(choiceList("Second time zone", ZONE), new ChoiceDelegate(menu, ZONE),
+            WatchUi.SLIDE_LEFT);
+    } else {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    }
 }
 
 class ChoiceDelegate extends WatchUi.Menu2InputDelegate {
-    // The setting in the menu before.
-    private var _setting as MenuItem;
+    // The menu before and the setting that is chosen.
+    private var _menu as Menu2;
+    private var _index as Number;
 
-    function initialize(setting as MenuItem) {
+    function initialize(menu as Menu2, index as Number) {
         Menu2InputDelegate.initialize();
-        _setting = setting;
+        _menu = menu;
+        _index = index;
     }
 
     function onSelect(item as MenuItem) as Void {
-        choose(_setting, item.getId() as Number);
+        choose(_menu, _index, item.getId() as Number);
     }
 }
 
@@ -217,12 +284,14 @@ class PreviewView extends WatchUi.View {
 // BACK leaves everything as it was.
 class PreviewDelegate extends WatchUi.BehaviorDelegate {
     private var _view as PreviewView;
-    private var _setting as MenuItem;
+    private var _menu as Menu2;
+    private var _index as Number;
 
-    function initialize(view as PreviewView, setting as MenuItem) {
+    function initialize(view as PreviewView, menu as Menu2, index as Number) {
         BehaviorDelegate.initialize();
         _view = view;
-        _setting = setting;
+        _menu = menu;
+        _index = index;
     }
 
     function onNextPage() as Boolean {
@@ -247,7 +316,7 @@ class PreviewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     private function keep() as Boolean {
-        choose(_setting, triedValue);
+        choose(_menu, _index, triedValue);
         return true;
     }
 

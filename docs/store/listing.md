@@ -62,6 +62,10 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 The history of all versions, the newest at the top. A new version goes above the others.
 
+Next version (not submitted)
+- Shorter settings: your data and always-on have their own menus
+- The cities of the second time zone open when you choose it for a field or switch on its marker
+
 1.8.0 (December 31, 2026)
 - A calmer look on AMOLED watches: the dial is matte dark gray now, without a gradient
 - The watch face starts much faster on AMOLED watches

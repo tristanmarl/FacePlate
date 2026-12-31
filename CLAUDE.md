@@ -4,6 +4,8 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
+Next version (not submitted): grouped settings, 7 entries instead of 16, see State in `../FacePlate/CLAUDE.md`.
+
 1.8.0 (submitted 2026-12-31): matte dial, the first start on the fr965 takes 285 instead of 761 ms, see State in `../FacePlate/CLAUDE.md`.
 
 1.7.1 (submitted 2026-12-31): faster on the watch, the same look, no crash any more on the Forerunner 165, 165 Music and 70 (simulator), see State in `../FacePlate/CLAUDE.md`.
@@ -50,14 +52,14 @@ Also in 1.7.0: "Always-on color" (Lume, As awake; see `../FacePlate/CLAUDE.md`).
 
 - MIP: asleep the whole face stays, without the second hand and with new data every minute. See-through hands work there too, the blade is gray.
 - `ICON_WIDTHS` follows the order of `FIELDS`, so every icon has the same gap to its value.
-- Settings: 0 to 2 are the fields, 3 the accent, 4 the second hand, 5 the ring (`EMPTY` for none), 6 the hands (0 the data moves, 1 see-through, 2 cover the data), 7 the icons, 8 the sun dot (0 off, 1 on; chosen from a list, because the name in the preview may cover the dot), 9 the language of the weekday (0 English, 1 the watch's), 10 the triangle (from `RINGS`), 11 always-on (0 hands, 1 whole dial), 12 its light (0 normal, 1 bright), 13 the second time zone (a number from `ZONES`), 14 its marker (0 off, 1 on), 15 the color of always-on (0 lume, 1 as awake).
+- Settings: 0 to 2 are the fields, 3 the accent, 4 the second hand, 5 the ring (`EMPTY` for none), 6 the hands (0 the data moves, 1 see-through, 2 cover the data), 7 the icons, 8 the sun dot (0 off, 1 on), 9 the language of the weekday (0 English, 1 the watch's), 10 the triangle (from `RINGS`), 11 always-on (0 hands, 1 whole dial), 12 its light (0 normal, 1 bright), 13 the second time zone (a number from `ZONES`), 14 its marker (0 off, 1 on; a list and not a switch, because "On" opens the cities), 15 the color of always-on (0 lume, 1 as awake).
 - The marker moves by whole minute marks, every 12 minutes (`zoneMark()`), because each step draws all of `_face` again. It lies on top of the sun dot where they meet.
 - `RINGS` lists what the ring and the triangle can show, `percentOf()` returns percent. The fields are set in `load()`, so the low battery value goes away after charging. `shownField()` has that rule for drawing and for press and hold.
 - Values from 10000 are short, 12840 is 12.8k, rounded down (`shorten()`). TimeFirst does the same in its fields and shows the exact steps next to an arc.
 - `SPOTS` has the centers of all data for drawing and for press and hold (`typeAt()`, has a unit test), `shifts` how far each has moved, so press and hold follows. The date opens the calendar.
 - The menu shows the current choice below each setting (`choiceName()`).
 - A look is chosen on the face itself: `PreviewView` draws a `FaceView`, because a watch face cannot be pushed, and `setting()` returns the tried value meanwhile. A tap on the arrows tries the next one (`onTap`, `onSelect` does not tell where a tap was), START or a tap elsewhere stores it, BACK does not. Data is chosen from a list.
-- The menu order is in `getSettingsView()`: looks first, then the data as on the face, rarely used things last. What is stored and what may change: see `../FacePlate/CLAUDE.md`. Both apps use the same order and names.
+- The menu is grouped, see `../FacePlate/CLAUDE.md`. What is stored and what may change: see `../FacePlate/CLAUDE.md`. Both apps use the same order and names.
 - `setFill` would also make the name in the preview see-through, so it is drawn with lines only.
 - The digital time is the only field without an icon, it explains itself.
 - The triangle fills by area, not by height, hence the square root. It is drawn on its own (`_shownTriangle`), a new value does not redraw the dial.

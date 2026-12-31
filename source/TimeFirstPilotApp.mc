@@ -10,7 +10,7 @@ import Toybox.WatchUi;
 // 9 the weekday (0 English, 1 the watch's language), 10 the triangle, 11 always-on
 // (0 the hands, 1 the whole dial), 12 its light (0 normal, 1 bright), 13 the second time zone (1 UTC, from 2 a city,
 // see ZONES), 14 its marker on the dial (0 off, 1 on), 15 the color of
-// always-on (0 lume, 1 as awake).
+// always-on (0 green, 1 as awake).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 3;
 const SECOND_HAND = 4;
@@ -116,11 +116,10 @@ function choiceNames(index as Number) as Array<String> {
         case ALWAYS_ON:
             return ["Hands", "Whole dial"] as Array<String>;
         case AOD_COLOR:
-            return ["Lume", "As awake"] as Array<String>;
+            return ["Green", "As awake"] as Array<String>;
         case BRIGHTNESS:
             return ["Normal", "Bright"] as Array<String>;
         case ICONS:
-            return ["Gray", "Colored"] as Array<String>;
         case SUN:
         case ZONE_MARKER:
             return ["On", "Off"] as Array<String>;
@@ -142,12 +141,12 @@ function choiceValues(index as Number) as Array<Number> {
         case RING:
         case TRIANGLE:
             return RINGS;
-        case ICONS:
         case DATE:
         case ALWAYS_ON:
         case BRIGHTNESS:
         case AOD_COLOR:
             return [0, 1] as Array<Number>;
+        case ICONS:
         case SUN:
         case ZONE_MARKER:
             return [1, 0] as Array<Number>;
@@ -157,10 +156,27 @@ function choiceValues(index as Number) as Array<Number> {
     return FIELDS;
 }
 
-// Tried out on the face itself, everything else is chosen from a list. The sun too, the name in the preview may
-// cover it.
+// Tried out on the face itself.
 function isLook(index as Number) as Boolean {
-    return index > 2 && index != RING && index != TRIANGLE && index != SUN && index != ZONE && index != ZONE_MARKER;
+    return index == ACCENT || index == SECOND_HAND || index == HANDS || index == ALWAYS_ON || index == AOD_COLOR
+        || index == BRIGHTNESS || index == DATE;
+}
+
+// On or off, right in the menu.
+function isSwitch(index as Number) as Boolean {
+    return index == ICONS || index == SUN;
+}
+
+// Whether a choice asks for the city of the second time zone too.
+function needsZone(index as Number, value as Number) as Boolean {
+    return index < 3 && value == ZONE_TIME || index == ZONE_MARKER && value == 1;
+}
+
+// The data as on the face, from the triangle down, then what is on the dial.
+function dataMenu() as Menu2 {
+    return settingsMenu("Data",
+        ["Triangle", "Top", "Left", "Bottom", "Minute ring", "Sun dot", "Time zone marker"] as Array<String>,
+        [TRIANGLE, 0, 1, 2, RING, SUN, ZONE_MARKER] as Array<Number>);
 }
 
 // The middle of the name in the preview, low enough to leave the icons visible.
@@ -198,23 +214,11 @@ class TimeFirstPilotApp extends Application.AppBase {
 
     // Shown by the watch as "Customize". There is no settings.xml, so the phone offers nothing.
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
-        // Looks first, then the data, then what is rarely changed.
-        var names = ["Color", "Icons", "Triangle", "Top field", "Left field", "Bottom field", "Minute ring",
-            "Sun dot", "Second time zone", "Time zone marker", "Second hand", "Data under hands", "Always-on",
-            "Always-on color", "Always-on brightness", "Date language"] as Array<String>;
-        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, ZONE, ZONE_MARKER, SECOND_HAND, HANDS,
-            ALWAYS_ON, AOD_COLOR, BRIGHTNESS, DATE]
-            as Array<Number>;
-        if (MIP) {
-            // It has no dim face.
-            names.remove("Always-on");
-            indexes.remove(ALWAYS_ON);
-            names.remove("Always-on color");
-            indexes.remove(AOD_COLOR);
-            names.remove("Always-on brightness");
-            indexes.remove(BRIGHTNESS);
-        }
-        return [settingsMenu("TimeFirst Pilot", names, indexes), new SettingsDelegate()];
+        var menu = settingsMenu("TimeFirst Pilot",
+            ["Color", "Data", "Always-on", "Second hand", "Data under hands", "Colored icons",
+                "Date language"] as Array<String>,
+            [ACCENT, DATA_MENU, ALWAYS_ON_MENU, SECOND_HAND, HANDS, ICONS, DATE] as Array<Number>);
+        return [menu, new SettingsDelegate(menu)];
     }
 }
 

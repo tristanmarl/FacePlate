@@ -30,3 +30,13 @@ function iconsHaveWidths(logger as Logger) as Boolean {
     Test.assertEqual(ICON_WIDTHS[FIELDS.indexOf(EMPTY)], 0);
     return true;
 }
+
+(:test)
+function zoneMarkFollowsTheHourHand(logger as Logger) as Boolean {
+    // Seconds since 00:00 UTC on 1970-01-01, expected mark: 00:00, 09:08, 21:08, 11:59, 12:00.
+    var times = [[0, 0], [32880, 45], [76080, 45], [43140, 59], [43200, 0]] as Array<Array<Number> >;
+    for (var i = 0; i < times.size(); i++) {
+        Test.assertEqual(zoneMark(times[i][0]), times[i][1]);
+    }
+    return true;
+}

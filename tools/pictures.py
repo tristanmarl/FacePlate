@@ -50,8 +50,8 @@ def time_first():
     return 13, [
         '        var now = Time.now();=>        nextScene(13); var now = sceneNow(608);',
         'today.sec.format("%02d")=>"12"',
-        '            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == UTC) {=>'
-        '            if (_fields[i] == UTC) {',
+        '            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == ZONE_TIME) {=>'
+        '            if (_fields[i] == ZONE_TIME) {',
         f'''{LOAD}=>{COMMON}
 {LOAD}
         loadData();

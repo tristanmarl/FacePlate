@@ -8,6 +8,8 @@ TimeFirst Pilot: Clean Analog
 
 A clean pilot's watch, with data that makes way for the hands.
 
+All settings are on the watch: hold UP (or open the watch face menu), Watch Face, TimeFirst Pilot, Customize.
+
 On many analog faces the hands cover the data. On TimeFirst Pilot the fields and the date move aside, every minute, so you can read them at almost any time of day. Large numerals, wide hands, a clear dial: time first, data second.
 
 THE DIAL SHOWS YOUR DAY
@@ -15,10 +17,11 @@ THE DIAL SHOWS YOUR DAY
 - Minute ring: steps toward your goal, or any of the other values
 - Battery below 20 %: always shown in red with its exact value
 - Amber dot: the next sunrise or sunset, where the hour hand will be
+- White triangle: the second time zone, where its hour hand would be, the same zone as the field: UTC (the default) or one of 22 cities, with daylight saving. The marker is off by default
 - Day and date at 3
 
 THREE FIELDS OF YOUR CHOICE
-Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, digital time, UTC time, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
+Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, digital time, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
 
 PRESS AND HOLD
 Hold a field, the triangle or the date to open the matching Garmin app.
@@ -31,6 +34,7 @@ YOUR LOOK
 - A clean dial if you like: fields, minute ring and sun dot can be switched off, the triangle can be plain
 - Weekday in English or in the language of your watch
 - AMOLED: always-on display with the hands, day and date, or with the whole dial, normal or bright
+- Always-on in green like lume, or in the pale paint of the awake face
 - MIP: the whole face stays visible, updated every minute
 
 PHONE OUT OF REACH
@@ -56,7 +60,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.6.1. What's new: Always-on brightness: Bright now makes the hands and the date as bright as they can be. The rest of the dial stays as dim as with Normal, so the time stands out. Settings you chose stay as they are.
+- Version: 1.7.0. What's new: Second time zone: UTC or one of 22 cities, with daylight saving, as a field and, if you like, as a white triangle on the dial ("Time zone marker"). Always-on color: keep the green glow or use the pale paint of the awake face. Settings you chose stay as they are.
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

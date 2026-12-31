@@ -4,6 +4,10 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
+1.7.0 (2026-12-31, both apps): second time zone as a field and as a white triangle on the minute ring, asked for by a user (see `../FacePlate/CLAUDE.md`). Unit tests passed on fr965 and fenix7, viewed in the simulator on fr965 (also at 12, on an hour mark and with the whole dial in always-on), fr265s and fenix7. Not on a watch.
+
+Also in 1.7.0: "Always-on color" (Lume, As awake; see `../FacePlate/CLAUDE.md`). As awake shows hands, marks and numerals in `LUME`. Lume is the same to the byte as in 1.6.1 (fr965, hands only). 24 hours simulated on the fr965 with As awake, Bright, whole dial, full ring and triangle and the time zone marker: no burn-in, peak 5.28 % of the allowed 10 %. Viewed on the fr965 only.
+
 1.6.1 (submitted 2026-12-30): Bright raises only the hands and the date, as far as they go; on the whole dial the date is drawn once more past the tint. 24 hours simulated on the fr965 with a full ring and triangle: no burn-in, peak 4.91 % of the allowed 10 %. Unit tests passed, viewed on the fr965 only, not on a watch.
 
 1.6.0 (submitted 2026-12-30): "Always-on brightness" (Normal, Bright; see `../FacePlate/CLAUDE.md`). Computed from simulator captures on the fr965, Normal to Bright: hands 0.7 to 1.4 % of full white, whole dial 2.1 to 4.1, at most 4.2. 24 hours simulated on the fr965, Bright with the whole dial: no burn-in, peak 5.22 % of the allowed 10 %. Packages for all 46 watches without errors, unit tests passed. Not on a watch.
@@ -26,7 +30,7 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 - Readability first. Inspired by a pilot's watch: triangle at 12, large numerals, wide hands. No brand name or logo anywhere.
 - One value per axis: fields at 12, 9 and 6 (each can be empty), the date at 3. No sub-dials, no second row.
 - What the dial can show itself gets no field: battery in the triangle (or another value of the ring, or plain white with None, Tristan, 2026-12-29), one value of choice in the minute ring (steps by default, with the number in the field at 6, so that ring and field explain each other), next sunrise or sunset as a dot. The numbers are available as fields. Ring and dot can be switched off (Tristan, 2026-12-29): without a value the ring is a plain minute track.
-- One accent for ring, day and second hand. Icons are gray (`ICON`, default) or colored, a setting. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. Hour and minute hand are steel with a pale green tint in the paint (`LUME`), the same tint as numerals and triangle; only always-on is really green (`GLOW`, `NIGHT`; Tristan, 2026-12-30). No other colored hands, Tristan finds them awful.
+- One accent for ring, day and second hand. Icons are gray (`ICON`, default) or colored, a setting. Red marks a battery below 20 %, colored heart and Pulse Ox icons are red too. Hour and minute hand are steel with a pale green tint in the paint (`LUME`), the same tint as numerals and triangle; only always-on is really green (`GLOW`, `NIGHT`; Tristan, 2026-12-30), unless its color is set to "As awake". No other colored hands, Tristan finds them awful.
 - Dark gray background on AMOLED (`drawSurface()`), black on MIP and in always-on. A radial gradient of circles took several hundred ms (simulator); in rows it takes about 120, once at the start. Awake it lights 8.9 % of full white at 10:08 (computed from a screenshot; the black dial had 8.8 % in the drawing, so hardly more).
 - Day and date at 3 like a real watch, in the size of the fields and without a window, also in always-on.
 - Sweeping second hand, eight steps a second, only while awake. Ticking and off are options, to compare battery use on the watch.
@@ -34,6 +38,7 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 - The ring has no icon or number, its color does not say what it shows. No daylight there, the amber dot shows the sun (white merged with the hour marks). With the silver accent the unlit marks are darker.
 - The hands lie on top like on a real watch, and the fields and the date move out of their way: 12 and 6 sideways, 9 and 3 up or down, at most once a minute. A value on top of the hand looked wrong to Tristan; hands 20 or 50 % see-through hide the values, and with a see-through frame the hands are too weak.
 - The setting "Data under hands" (`HANDS`, "Hands" before 1.1.0) has the alternative Tristan asked for: see-through (80 %, the frame stays), nothing moves, the frame may cover digits. Since 2026-12-29 also "Covered" (Tristan): solid hands, nothing moves, like on a real watch, in always-on too. The minute hand is narrower than the letters are high, so at a quarter past the upper edge of the date peeks out.
+- The second time zone can have a marker next to the sun dot, not instead of it (Tristan, 2026-12-31): a white triangle where its hour hand would be, off by default. It uses the zone of the field.
 - The hands are the brightest thing on the face.
 - Always-on uses the shape of the active hands, dimmed (`DIM`), so waking up only makes them brighter. No numerals and no triangle there, a longer mark shows 12 (Tristan tried the triangle twice and dropped it). Since 1.3.0 the whole dial is an option (Tristan, 2026-12-29).
 
@@ -41,7 +46,8 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 - MIP: asleep the whole face stays, without the second hand and with new data every minute. See-through hands work there too, the blade is gray.
 - `ICON_WIDTHS` follows the order of `FIELDS`, so every icon has the same gap to its value.
-- Settings: 0 to 2 are the fields, 3 the accent, 4 the second hand, 5 the ring (`EMPTY` for none), 6 the hands (0 the data moves, 1 see-through, 2 cover the data), 7 the icons, 8 the sun dot (0 off, 1 on; chosen from a list, because the name in the preview may cover the dot), 9 the language of the weekday (0 English, 1 the watch's), 10 the triangle (from `RINGS`), 11 always-on (0 hands, 1 whole dial), 12 its light (0 normal, 1 bright).
+- Settings: 0 to 2 are the fields, 3 the accent, 4 the second hand, 5 the ring (`EMPTY` for none), 6 the hands (0 the data moves, 1 see-through, 2 cover the data), 7 the icons, 8 the sun dot (0 off, 1 on; chosen from a list, because the name in the preview may cover the dot), 9 the language of the weekday (0 English, 1 the watch's), 10 the triangle (from `RINGS`), 11 always-on (0 hands, 1 whole dial), 12 its light (0 normal, 1 bright), 13 the second time zone (a number from `ZONES`), 14 its marker (0 off, 1 on), 15 the color of always-on (0 lume, 1 as awake).
+- The marker moves by whole minute marks, every 12 minutes (`zoneMark()`), because each step draws all of `_face` again. It lies on top of the sun dot where they meet.
 - `RINGS` lists what the ring and the triangle can show, `percentOf()` returns percent. The fields are set in `load()`, so the low battery value goes away after charging. `shownField()` has that rule for drawing and for press and hold.
 - Values from 10000 are short, 12840 is 12.8k, rounded down (`shorten()`). TimeFirst does the same in its fields and shows the exact steps next to an arc.
 - `SPOTS` has the centers of all data for drawing and for press and hold (`typeAt()`, has a unit test), `shifts` how far each has moved, so press and hold follows. The date opens the calendar.

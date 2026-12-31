@@ -8,7 +8,9 @@ import Toybox.WatchUi;
 // 5 the minute ring, 6 the hands (0 solid and the data makes way, 1 see-through, 2 solid over the data),
 // 7 the icons (0 gray, 1 colored), 8 the dot for the next sunrise or sunset (0 off, 1 on),
 // 9 the weekday (0 English, 1 the watch's language), 10 the triangle, 11 always-on
-// (0 the hands, 1 the whole dial), 12 its light (0 normal, 1 bright).
+// (0 the hands, 1 the whole dial), 12 its light (0 normal, 1 bright), 13 the second time zone (1 UTC, from 2 a city,
+// see ZONES), 14 its marker on the dial (0 off, 1 on), 15 the color of
+// always-on (0 lume, 1 as awake).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 3;
 const SECOND_HAND = 4;
@@ -20,6 +22,9 @@ const DATE = 9;
 const TRIANGLE = 10;
 const ALWAYS_ON = 11;
 const BRIGHTNESS = 12;
+const ZONE = 13;
+const ZONE_MARKER = 14;
+const AOD_COLOR = 15;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
@@ -32,6 +37,9 @@ const DEFAULTS = [
     1,
     0,
     Complications.COMPLICATION_TYPE_BATTERY,
+    0,
+    0,
+    1,
     0,
     0
 ] as Array<Number>;
@@ -56,7 +64,7 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
     WEEK,
     TIME,
-    UTC,
+    ZONE_TIME,
     Complications.COMPLICATION_TYPE_ALTITUDE,
     Complications.COMPLICATION_TYPE_VO2MAX_RUN,
     Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
@@ -68,7 +76,7 @@ const FIELDS = [
 const NAMES = [
     "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Active calories",
     "Body Battery", "Sleep score", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
-    "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "Digital time", "UTC time",
+    "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "Digital time", "Second time zone",
     "Altitude", "VO2 max", "Respiration", "Pulse Ox", "None"
 ] as Array<String>;
 
@@ -107,14 +115,19 @@ function choiceNames(index as Number) as Array<String> {
             return ["Moves aside", "Visible", "Covered"] as Array<String>;
         case ALWAYS_ON:
             return ["Hands", "Whole dial"] as Array<String>;
+        case AOD_COLOR:
+            return ["Lume", "As awake"] as Array<String>;
         case BRIGHTNESS:
             return ["Normal", "Bright"] as Array<String>;
         case ICONS:
             return ["Gray", "Colored"] as Array<String>;
         case SUN:
+        case ZONE_MARKER:
             return ["On", "Off"] as Array<String>;
         case DATE:
             return ["English", "As on watch"] as Array<String>;
+        case ZONE:
+            return ZONE_NAMES;
     }
     return NAMES;
 }
@@ -133,9 +146,13 @@ function choiceValues(index as Number) as Array<Number> {
         case DATE:
         case ALWAYS_ON:
         case BRIGHTNESS:
+        case AOD_COLOR:
             return [0, 1] as Array<Number>;
         case SUN:
+        case ZONE_MARKER:
             return [1, 0] as Array<Number>;
+        case ZONE:
+            return ZONES;
     }
     return FIELDS;
 }
@@ -143,7 +160,7 @@ function choiceValues(index as Number) as Array<Number> {
 // Tried out on the face itself, everything else is chosen from a list. The sun too, the name in the preview may
 // cover it.
 function isLook(index as Number) as Boolean {
-    return index > 2 && index != RING && index != TRIANGLE && index != SUN;
+    return index > 2 && index != RING && index != TRIANGLE && index != SUN && index != ZONE && index != ZONE_MARKER;
 }
 
 // The middle of the name in the preview, low enough to leave the icons visible.
@@ -157,6 +174,11 @@ function shownField(index as Number) as Number {
         return battery;
     }
     return setting(index);
+}
+
+// The minute mark, 0 to 59, where the hour hand would be that many seconds after 00:00: one step every 12 minutes.
+function zoneMark(seconds as Number) as Number {
+    return seconds % 43200 / 720;
 }
 
 // Centers of the three fields and the triangle, for drawing and for press and hold.
@@ -178,15 +200,17 @@ class TimeFirstPilotApp extends Application.AppBase {
     function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
         // Looks first, then the data, then what is rarely changed.
         var names = ["Color", "Icons", "Triangle", "Top field", "Left field", "Bottom field", "Minute ring",
-            "Sun dot", "Second hand", "Data under hands", "Always-on", "Always-on brightness",
-            "Date language"] as Array<String>;
-        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, SECOND_HAND, HANDS, ALWAYS_ON,
-            BRIGHTNESS, DATE]
+            "Sun dot", "Second time zone", "Time zone marker", "Second hand", "Data under hands", "Always-on",
+            "Always-on color", "Always-on brightness", "Date language"] as Array<String>;
+        var indexes = [ACCENT, ICONS, TRIANGLE, 0, 1, 2, RING, SUN, ZONE, ZONE_MARKER, SECOND_HAND, HANDS,
+            ALWAYS_ON, AOD_COLOR, BRIGHTNESS, DATE]
             as Array<Number>;
         if (MIP) {
             // It has no dim face.
             names.remove("Always-on");
             indexes.remove(ALWAYS_ON);
+            names.remove("Always-on color");
+            indexes.remove(AOD_COLOR);
             names.remove("Always-on brightness");
             indexes.remove(BRIGHTNESS);
         }

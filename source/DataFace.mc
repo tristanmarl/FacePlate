@@ -20,7 +20,7 @@ class DataFace extends WatchUi.WatchFace {
     protected const WHITE = 0xEEF1F3;
     // Gray icons. ICON_DIM in Look.mc is for the parts of them that stand back.
     protected const ICON = 0xB8C0C7;
-    // Luminous paint in always-on: the hands or the time.
+    // Luminous paint in always-on: the hands or the time, with the setting AOD_COLOR at Lume.
     protected const NIGHT = 0x46945E;
     // The same at its brightest.
     protected const GLOW = 0x78FFA2;
@@ -86,6 +86,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _dim as Boolean = false;
     // Time and date in always-on are as bright as they can be.
     protected var _bright as Boolean = false;
+    // Always-on glows green like luminous paint, otherwise its colors are those of the awake face.
+    protected var _lume as Boolean = true;
     // The date in the watch's language.
     protected var _translated as Boolean = false;
 
@@ -100,6 +102,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _nextSun as Number? = null;
     protected var _sunRises as Boolean = false;
     protected var _daylight as Number = 0;
+    // Of the second time zone, seconds east of UTC.
+    protected var _zoneOffset as Number? = 0;
 
     function initialize() {
         WatchFace.initialize();
@@ -148,6 +152,7 @@ class DataFace extends WatchUi.WatchFace {
         _accent = setting(ACCENT);
         _colored = setting(ICONS) == 1;
         _bright = setting(BRIGHTNESS) == 1;
+        _lume = setting(AOD_COLOR) == 0;
         _translated = setting(DATE) == 1
             && ENGLISH_ONLY.indexOf(System.getDeviceSettings().systemLanguage) < 0;
     }
@@ -159,6 +164,9 @@ class DataFace extends WatchUi.WatchFace {
         var bluetooth = settings.connectionInfo[:bluetooth];
         _phoneLost = bluetooth != null && bluetooth.state == System.CONNECTION_STATE_NOT_CONNECTED;
         _battery = System.getSystemStats().battery.toNumber();
+
+        // Once per wake-up, a field may show this time on every redraw.
+        _zoneOffset = zoneOffset(setting(ZONE), Time.now());
 
         var steps = ActivityMonitor.getInfo().steps;
         _steps = steps == null ? 0 : steps;
@@ -214,9 +222,13 @@ class DataFace extends WatchUi.WatchFace {
             var clock = System.getClockTime();
             return hourText(clock.hour) + ":" + clock.min.format("%02d");
         }
-        if (type == UTC) {
-            var utc = Gregorian.utcInfo(Time.now(), Time.FORMAT_SHORT);
-            return utc.hour.format("%02d") + ":" + utc.min.format("%02d");
+        if (type == ZONE_TIME) {
+            var offset = _zoneOffset;
+            if (offset == null) {
+                return "--";
+            }
+            var there = Gregorian.utcInfo(new Time.Moment(Time.now().value() + offset), Time.FORMAT_SHORT);
+            return there.hour.format("%02d") + ":" + there.min.format("%02d");
         }
         if (type == WEEK) {
             return "W" + week(Time.now());
@@ -423,7 +435,7 @@ class DataFace extends WatchUi.WatchFace {
                     dc.fillRectangle(x + 2, y - 10, 6, 6);
                 }
                 break;
-            case UTC:
+            case ZONE_TIME:
                 tint(dc, 0x5CC4FF, ICON);
                 // A globe.
                 dc.setPenWidth(2);
@@ -488,9 +500,13 @@ class DataFace extends WatchUi.WatchFace {
         return _dim ? mix(color, 0x000000, 30) : color;
     }
 
-    // The time in always-on.
-    protected function glow() as Number {
-        return _bright ? GLOW : NIGHT;
+    // The time or the hands in always-on, color is theirs while awake.
+    protected function glow(color as Number) as Number {
+        if (_lume) {
+            return _bright ? GLOW : NIGHT;
+        }
+        // As much darker as NIGHT is than GLOW.
+        return _bright ? color : mix(color, 0x000000, 42);
     }
 
     protected function drawWeather(dc as Canvas, x as Number, y as Number) as Void {

@@ -4,7 +4,7 @@ TimeFirst Pilot is the analog sibling of TimeFirst (`../FacePlate`, the folders 
 
 ## State
 
-1.8.0 (2026-12-31): matte dial, the first start on the fr965 takes 285 instead of 761 ms, see State in `../FacePlate/CLAUDE.md`.
+1.8.0 (submitted 2026-12-31): matte dial, the first start on the fr965 takes 285 instead of 761 ms, see State in `../FacePlate/CLAUDE.md`.
 
 1.7.1 (submitted 2026-12-31): faster on the watch, the same look, no crash any more on the Forerunner 165, 165 Music and 70 (simulator), see State in `../FacePlate/CLAUDE.md`.
 

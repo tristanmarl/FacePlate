@@ -1,3 +1,4 @@
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.Test;
@@ -97,6 +98,31 @@ function zonesAreKnown(logger as Logger) as Boolean {
     Test.assertEqual(ZONE_PLACES.size(), ZONES.size());
     for (var i = 0; i < ZONES.size(); i++) {
         Test.assertMessage(zoneOffset(ZONES[i], winter) != null, ZONE_NAMES[i]);
+    }
+    return true;
+}
+
+// Draws the face with every choice of every setting. A function that a watch lacks compiles and crashes only when it is
+// reached, so run this on the Forerunner 70 too: it lacks the most.
+(:test)
+function everyChoiceDraws(logger as Logger) as Boolean {
+    var screen = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)})
+        .get() as BufferedBitmap;
+    for (var i = 0; i < DEFAULTS.size(); i++) {
+        var face = new FaceView();
+        var values = choiceValues(i);
+        for (var j = 0; j < values.size(); j++) {
+            // The last line before a crash.
+            logger.debug("setting " + i + " at " + values[j]);
+            triedValue = values[j];
+            triedIndex = i;
+            face.onShow();
+            face.onUpdate(screen.getDc());
+        }
+        triedIndex = -1;
+        // Stops Pilot's timer, a watch has only a few.
+        face.onHide();
+        face.free();
     }
     return true;
 }

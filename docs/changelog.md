@@ -1,6 +1,12 @@
 # Changelog
 
-What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in [store/listing.md](store/listing.md).
+What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
+
+## Not released
+
+One repository for both apps, Pilot came in with its history. Shared files are in `shared` once instead of copied, `tools/watch.py` and the other tools take the app as a name. Nothing changed in the code of the faces.
+
+Checked against 1.10.0 from the two repositories: every program in TimeFirst's packages is the same to the byte, Pilot's have the same bytes in another order, because the compiler reads the files in another order. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps, all captures of `tools/pictures.py` for Pilot's animation and all still pictures are the same (fr965), times as in 1.10.0. The GIFs get another color table in every run, so they differ even without a change. Not on a watch.
 
 ## 1.10.0
 
@@ -77,3 +83,39 @@ Simulator numbers:
 - A redraw takes about 24 ms, 39 ms with a new minute, 51 ms when an arc has changed (37, 36 and 141 ms before 2026-12-28). Simulator time without the profiler, not watch time.
 - Light awake: 11.0 % of full white with the gradient, 10.6 % without, 11.4 % before with colored icons and full arcs.
 - Always-on: 24 h burn-in simulation without a warning, peak luminance 4.4 % (run with the German date, which is slightly shorter). Dimmed and made smaller after that run: at 10:08 it lights 7.6 % of the round screen instead of 9.1 %, with 38 % less light (computed from screenshots). All of this with blue: yellow gives about 23 % more light awake and 22 % more in always-on (computed from screenshots, 2026-12-28), still far below the 10 % limit.
+
+## TimeFirst Pilot, notes from its own repository
+
+Pilot had a repository of its own up to 1.10.0. These notes were in its `CLAUDE.md`, "below" means there.
+
+1.10.0 (submitted 2026-12-31): new dial, see the decisions below and the entry of that version.
+
+1.9.0 (submitted 2026-12-31): grouped settings, 7 entries instead of 16, see the entry of that version.
+
+Also in 1.9.0: stronger marks in always-on (AMOLED), see the decisions below. Light at 10:08 in green, computed from simulator captures on the fr965, before to now: hands only 0.7 to 1.0 % of full white (Bright 2.0 to 3.1), whole dial 2.1 to 2.3 (Bright 3.6 to 3.7). 24 hours simulated on the fr965 with the whole dial, Bright, As awake, yellow, full ring and triangle and the time zone marker: no burn-in, peak 5.63 % of the allowed 10 %. Unit tests passed on fr965 and fr70, viewed on fr965 and fr265s. Not worn on a watch, new store pictures made.
+
+And the triangle shows its value in always-on with the hands only, read once a minute. Measured on Tristan's fr965 (means of 30 redraws, one run): always-on with the hands takes 27.9 ms with the full triangle, 28.8 with the battery in it, 32.1 with steps. That is 1 to 6 s more a day. All other redraws the same within 3 ms. Unit tests passed on fr965, fr70 and fenix7, viewed on fr965 (battery at 50 and 15 %, None) and fr265s (50 %).
+
+1.8.0 (submitted 2026-12-31): matte dial, the first start on the fr965 takes 285 instead of 761 ms, see the entry of that version.
+
+1.7.1 (submitted 2026-12-31): faster on the watch, the same look, no crash any more on the Forerunner 165, 165 Music and 70 (simulator), see the entry of that version.
+
+1.7.0 (submitted 2026-12-31): second time zone as a field and as a white triangle on the minute ring, asked for by a user (see the entry of that version). Unit tests passed on fr965 and fenix7, viewed in the simulator on fr965 (also at 12, on an hour mark and with the whole dial in always-on), fr265s and fenix7. Not on a watch.
+
+Also in 1.7.0: "Always-on color" (Lume, As awake; see the entry of that version). As awake shows hands, marks and numerals in `LUME`. Lume is the same to the byte as in 1.6.1 (fr965, hands only). 24 hours simulated on the fr965 with As awake, Bright, whole dial, full ring and triangle and the time zone marker: no burn-in, peak 5.28 % of the allowed 10 %. Viewed on the fr965 only.
+
+1.6.1 (submitted 2026-12-30): Bright raises only the hands and the date, as far as they go; on the whole dial the date is drawn once more past the tint. 24 hours simulated on the fr965 with a full ring and triangle: no burn-in, peak 4.91 % of the allowed 10 %. Unit tests passed, viewed on the fr965 only, not on a watch.
+
+1.6.0 (submitted 2026-12-30): "Always-on brightness" (Normal, Bright; see the entry of that version). Computed from simulator captures on the fr965, Normal to Bright: hands 0.7 to 1.4 % of full white, whole dial 2.1 to 4.1, at most 4.2. 24 hours simulated on the fr965, Bright with the whole dial: no burn-in, peak 5.22 % of the allowed 10 %. Packages for all 46 watches without errors, unit tests passed. Not on a watch.
+
+1.5.0 (submitted 2026-12-30): the settings open again (see the entry of that version), always-on like a real watch in the dark (Tristan, chosen from drawings): solid hands glow only at a thin outline and their paint, the hour marks of the whole dial are outlines, one is left out where the sun dot would cut it. Light at 10:08, computed from screenshots: 0.71 % of full white with the hands only (1.18 before), 2.15 % with the whole dial (1.94). Simulator: packages for all 46 watches strict without warnings, unit tests passed, viewed on fr965, fr265s, fenix7 and fenix7s. Not run: the other sizes (466, 416, 390), burn-in, random states and timing (stopped, too long).
+
+1.4.0 (submitted 2026-12-30): new look (Tristan chose it from drawings, "Lume and glow", and kept it after seeing it built): on AMOLED a dark gray dial with a sloped ring, raised hour marks, steel hands lit from above with luminous paint and shadows, pale green numerals and triangle, a second hand with a counterweight. Always-on glows green, the data stays gray. MIP keeps the black dial and white numerals and gets the lit hands and raised marks. Simulator only, not on a watch: viewed on fr965 (10:08, 3:15, 6:30, 12:00, 16:45, see-through hands, low battery, both kinds of always-on, preview), fr265s and fenix7; strict builds without warnings for all 46 watches. About 48 of 123.8 kB, 67 with the preview. The surface takes about 120 ms once at the start, a redraw about 30 ms (27 before, both with the sweeping hand and the same script). With the whole dial in always-on, falling asleep and waking up take about 90 ms, because the face changes its colors; with the hands only nothing changes. The whole glowing dial lights 1.9 % of full white at 10:08. 24 hours simulated with the whole dial on the fr965: no burn-in, luminance 3.7 to 3.8 % of the allowed 10 %.
+
+1.3.0 (submitted 2026-12-29): always-on can show the whole dial on AMOLED (`ALWAYS_ON` 1, off by default). Simulated 24 hours of burn-in on the fr965: no burn-in, peak luminance 4.07 % of the allowed 10 %. Computed from screenshots at 10:08: 2.0 % of full white instead of 1.2 %, so about 70 % more light. Drawing takes about 15 ms once a minute (10 ms with the hands only). Builds strict without warnings for all 46 watches. Viewed on fr965 (with a low battery too), fr265s and fenix9pro51mm; the menu also on fenix7, which does not offer it. The looks from before (awake, and the hands only in always-on) are the same to the pixel as in 1.2.0 on the fr965. Not on a watch.
+
+1.2.0 (submitted 2026-12-29): the triangle shows a value of choice, fields for digital time, UTC, week and sleep score, weekday in the watch's language, symbol when the phone is out of reach, 14 MIP watches. Builds strict without warnings for all 46 watches, viewed in the simulator on fr965, fr265s, fenix847mm, fenix7, fenix7s and enduro3, not on a watch. Drawing takes as long as before, about 44 kB on the face.
+
+1.1.0 (ring and sun dot can be off, hands can cover the data, viewed in the simulator on 2026-12-29 on fr965 and fr265s; 0.1.0 was the beta) builds strict without warnings and was checked in the simulator on 2026-12-27: several times of day, always-on, press and hold on the three fields, settings menu. The beta runs on Tristan's fr965 since 2026-12-28 (Tristan), without results so far. About 40 of 123.8 kB; in the simulator (2026-12-28, without the profiler) a redraw takes about 11 ms and a wake-up 16 to 18 ms, with new data too (13 and 98 ms before).
+
+1.0.0 was submitted to the store on 2026-12-28 and approved the same day, 1.1.0, 1.2.0 and 1.3.0 on 2026-12-29, 1.4.0 on 2026-12-30.

@@ -54,7 +54,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## Form
 
-- Version: 1.7.0. What's new: Second time zone: the UTC field can now show 22 cities too, with daylight saving. Choose one under "Second time zone", it starts with UTC. Always-on color: keep the green glow or use the colors of the awake face. Settings you chose stay as they are.
+- Version: 1.7.1. What's new: Much faster when you come back to the watch face, for example from the settings or a widget, and faster when you raise your wrist. Fixed: a crash on the Forerunner 70 and vívoactive 6 with floors as an arc. Settings you chose stay as they are.
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`

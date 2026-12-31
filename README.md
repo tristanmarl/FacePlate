@@ -50,7 +50,7 @@ Worn on a Forerunner 965. The other watches are checked in the simulator only.
 - The time in always-on glows green like lume, or keeps the colors of the awake face (the accent for the minutes).
 - Always-on (AMOLED) moves one pixel a minute through a loop within 4 px of the center (burn-in protection). The active view lasts about ten seconds and stays put.
 - One layout in the pixels of a 454 x 454 display. For other sizes `source-scaled/Canvas.mc` scales every drawing call and tap, `source-full/Canvas.mc` leaves 454 x 454 as it is. `source-mip/Look.mc` picks the closest of the 64 colors, `source-amoled/Look.mc` keeps them.
-- `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` are the same in [TimeFirst Pilot](https://github.com/tristanmarl/TimeFirst-Pilot). `tools/watch.py` compares them if both folders are next to each other.
+- `source/DataFace.mc`, `source/Settings.mc`, `source/SharedTests.mc`, the `Canvas.mc` and `Look.mc` files, the jungle files and `tools` (without the benchmark, `tools/bench.py` and `tools/Bench.mc`) are the same in [TimeFirst Pilot](https://github.com/tristanmarl/TimeFirst-Pilot). `tools/watch.py` compares them if both folders are next to each other.
 
 ## Build
 

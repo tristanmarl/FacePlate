@@ -188,6 +188,7 @@ class PreviewView extends WatchUi.View {
     function onHide() as Void {
         triedIndex = -1;
         _face.onHide();
+        _face.free();
     }
 
     function onUpdate(screen as Dc) as Void {

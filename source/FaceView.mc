@@ -66,7 +66,7 @@ class FaceView extends DataFace {
         _aodDataFont = font("RobotoCondensedRegular", 44);
     }
 
-    // The two pictures, on the first redraw and again after onHide().
+    // The two pictures, on the first redraw. They stay while the face is hidden, see free().
     private function prepare() as Void {
         try {
             _back = bitmap();
@@ -94,10 +94,17 @@ class FaceView extends DataFace {
         }
     }
 
-    // The Forerunner 965 does not open the settings while the face holds two pictures as large as the screen.
+    // The pictures stay, coming back draws only what has changed.
     function onHide() as Void {
+        // Without memory for one of them, the next redraw tries again.
+        if (_back == null || (!MIP && dialBack == null)) {
+            free();
+        }
+    }
+
+    // The face's own picture. The preview frees it when it closes: it is a second face.
+    function free() as Void {
         _back = null;
-        dialBack = null;
         _shownArcs = "";
         _shownTime = "";
         _prepared = false;

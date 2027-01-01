@@ -4,7 +4,7 @@ What changed in each version and what was checked, the newest first. These are w
 
 ## 1.11.0
 
-Prepared on 2027-01-01, not submitted.
+Submitted on 2027-01-01, both apps.
 
 TimeFirst has a new layout (Tristan, sketched on 2027-01-01), see the decisions in `CLAUDE.md`: Body Battery in the top arc, icon and value in a gap of each arc, a small curved battery at 9 o'clock with a switch (setting 14), larger fields that make room when one is None, "Field 1" to "Field 4" in the menu, the crossed out phone above the seconds, no thin circle on the dial. The new default of the top arc changes the face of everybody who never chose one.
 

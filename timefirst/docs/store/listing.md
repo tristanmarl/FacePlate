@@ -2,7 +2,7 @@
 
 ## Title
 
-TimeFirst: Big Readable Digital
+TimeFirst: Big Readable Digital Time & Date
 
 ## Description
 

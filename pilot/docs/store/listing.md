@@ -2,7 +2,7 @@
 
 ## Title
 
-TimeFirst Pilot: Clean Analog
+TimeFirst Pilot: Clean Readable Analog
 
 ## Description
 

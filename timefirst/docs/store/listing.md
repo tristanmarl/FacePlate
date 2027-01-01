@@ -61,7 +61,7 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
 
 1.13.1
-- Fixed: on the Forerunner 255 and 255S series, Venu 3 and 3S, vívoactive 5 and Instinct 3 AMOLED the face could crash when another app had used up the graphics memory
+- Fixed: on the Forerunner 255 and 255S series, Venu 3 and 3S, vívoactive 5 and Instinct 3 AMOLED the face could crash when the graphics memory was full
 
 1.13.0
 - Now also for the Forerunner 255, 255S and their Music models, Venu 3 and 3S, vívoactive 5 and Instinct 3 AMOLED

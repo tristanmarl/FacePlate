@@ -62,6 +62,10 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
 
+1.12.0
+- Now also for the Forerunner 255, 255S and their Music models, Venu 3 and 3S, vívoactive 5 and Instinct 3 AMOLED
+- The settings no longer offer data that your watch does not have, such as floors on the Forerunner 70 and vívoactive 6
+
 1.11.1
 - AMOLED: gray icons are lighter and easier to read
 
@@ -130,7 +134,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.11.1. What's new: the whole text below
+- Version: 1.12.0. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`, the first one as `.gif`

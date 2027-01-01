@@ -2,7 +2,9 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
-## Not released yet
+## TimeFirst 1.13.0, TimeFirst Pilot 1.12.0
+
+Submitted on 2027-01-01.
 
 Both apps, nine more watches (Tristan, 2027-01-01), 55 now: Forerunner 255, 255 Music, 255S, 255S Music, Venu 3, 3S, vívoactive 5, Instinct 3 AMOLED 45 and 50 mm. They lack a scalable Roboto Condensed, so their builds carry it as bitmap fonts (`tools/fonts.swift`, `shared/fonts-…`). All others ask the watch for it as before. The files of the nine are larger for it, 180 to 385 kB instead of about 35 (fr965).
 
@@ -10,7 +12,7 @@ Both apps, nine more watches (Tristan, 2027-01-01), 55 now: Forerunner 255, 255 
 - "Recovery time" is not in the menu on Venu 3, 3S and vívoactive 5, "Floors climbed" not on vívoactive 5, Forerunner 70 and vívoactive 6: those watches do not have the values.
 - `tools/bench.py fonts` compares the watch's letters with the bundled ones on the fr965.
 
-Simulator: unit tests of both apps passed on fr255s, fr255, venu3, venu3s, vivoactive5, instinct3amoled50mm, fr965 and fr70. fr255m, fr255sm and instinct3amoled45mm were only built, they have the fonts and the screen of a tested one. Viewed: TimeFirst on fr255s, venu3 and vivoactive5, Pilot on fr255s and venu3, also with accents and Cyrillic in the date. Memory on fr255 and venu3 with the preview open: at most 82.6 of 126.8 kB, and all pictures could be made. Cost of the bundled fonts on the fr965: TimeFirst 7 to 16 ms more per redraw and 46 more for the first one, Pilot up to 10 and 57 (`docs/performance.md`). Not on one of the nine watches yet, burn-in not run again: always-on draws the same letters.
+Simulator: unit tests of both apps passed on fr255s, fr255, venu3, venu3s, vivoactive5, instinct3amoled50mm, fr965 and fr70. fr255m, fr255sm and instinct3amoled45mm were only built, they have the fonts and the screen of a tested one. Viewed: TimeFirst on fr255s, venu3 and vivoactive5, Pilot on fr255s and venu3, also with accents and Cyrillic in the date. Memory on fr255 and venu3 with the preview open: at most 82.6 of 126.8 kB, and all pictures could be made. Cost of the bundled fonts on the fr965: TimeFirst 7 to 16 ms more per redraw and 46 more for the first one, Pilot up to 10 and 57 (`docs/performance.md`). Not on one of the nine watches yet, burn-in not run again: always-on draws the same letters. Packages for all 55 watches built, `era` showed no crash reports for 1.12.0 and 1.11.1. Released without a check on one of the nine watches.
 
 ## TimeFirst 1.12.0, TimeFirst Pilot 1.11.1
 

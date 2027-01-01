@@ -67,6 +67,48 @@ The same watch and day, 3 rounds with 1.8.0 in the same run, read off the watch'
 
 Pilot's numerals as strokes instead of Roboto and its new hour marks cost nothing, also not in `first`, where the dial is drawn. In the simulator `first` takes 10 ms longer. `aod` differs since 1.9.0, see there.
 
+### Outlined icons, first version
+
+2027-01-01, 3 rounds, all from one run, read off the watch's screen. The working tree of that morning beside 1.10.1.
+
+| Scene | TimeFirst 1.10.1 | new | Pilot 1.10.1 | new |
+|---|---:|---:|---:|---:|
+| `first` | 145.8 | 148.1 | 260.2 | 286.6 |
+| `second` | 18.8 | 31.8 | 21.7 | 21.6 |
+| `minute` | 32.3 | 44.8 | 61.6 | 62.6 |
+| `wake` | 42.1 | 54.7 | 59.1 | 60.3 |
+| `return` | 44.7 | 58.1 | 80.1 | 81.4 |
+| `aod` | 6.1 | 6.0 | 28.5 | 28.4 |
+| `aodAll` | 57.3 | 73.1 | 79.6 | 84.6 |
+| `aodNew` | 57.7 | 75.4 | 89.4 | 97.7 |
+| `zone` | 16.3 | 33.1 | 21.4 | 21.4 |
+| `wakeZone` | 46.7 | 59.0 | 63.7 | 64.7 |
+| `sweep` |  |  | 17.8 | 17.9 |
+| `interval` | 34.0 | 41.1 | 34.5 | 34.1 |
+
+TimeFirst drew six outlined icons on every redraw: 13 ms more, much more than the 2 ms in the simulator. Pilot keeps its icons in a picture and was as fast as before, except for always-on with the whole dial. Since then TimeFirst keeps icons and values in its picture too, and draws only the number of the heart rate each time. In the simulator `second` went from 22.4 to 13.0 ms with that (1.10.1 beside it, means) and `first` from 44 to 94, because lines on a bitmap are slow there; the watch is in the next table. The scenes have fixed values: a wake-up with new values draws the whole picture again and takes longer than `wake`.
+
+### Outlined icons, kept in the picture
+
+The same watch and day, 3 rounds, all from one run, read off the watch's screen.
+
+| Scene | TimeFirst 1.10.1 | new | Pilot 1.10.1 | new |
+|---|---:|---:|---:|---:|
+| `first` | 146.1 | 159.2 | 271.0 | 287.3 |
+| `second` | 19.0 | 14.7 | 21.7 | 21.4 |
+| `minute` | 32.6 | 27.8 | 61.0 | 62.6 |
+| `wake` | 42.1 | 38.6 | 59.4 | 60.4 |
+| `return` | 44.6 | 41.4 | 81.1 | 81.2 |
+| `aod` | 5.7 | 6.1 | 28.4 | 28.6 |
+| `aodAll` | 54.3 | 77.2 | 79.4 | 83.6 |
+| `aodNew` | 57.3 | 75.9 | 93.3 | 93.9 |
+| `zone` | 15.8 | 17.1 | 21.7 | 21.5 |
+| `wakeZone` | 46.7 | 44.9 | 63.6 | 64.2 |
+| `sweep` |  |  | 17.7 | 17.9 |
+| `interval` | 34.0 | 26.7 | 34.9 | 34.1 |
+
+TimeFirst's redraw every second takes 4 ms less than in 1.10.1, the first one 13 ms more. Always-on with all data takes 23 ms more, once a minute: it has no kept picture.
+
 ### What Garmin's functions cost there
 
 With the profiler, which adds some time of its own.
@@ -102,6 +144,27 @@ Forerunner 965, SDK 9.2.0, Apple M1, `tools/bench.py time`, medians of 30 calls 
 | `interval` | 26 | 25 | 25 | 17 | 17 | 17 |
 
 The same code, measured twice in one run, differed by up to 5 % in the means. Smaller changes mean nothing.
+
+### After 1.10.1, the new layout and the outlined icons
+
+The working tree of 2027-01-01 beside 1.10.1, `tools/bench.py time`, medians of one run, before TimeFirst kept its icons in the picture.
+
+| Scene | TimeFirst 1.10.1 | new | Pilot 1.10.1 | new |
+|---|---:|---:|---:|---:|
+| `first` | 48 | 55.5 | 97 | 111.5 |
+| `second` | 23 | 25 | 14 | 14 |
+| `minute` | 32 | 33 | 22 | 21 |
+| `wake` | 24 | 25 | 15 | 15 |
+| `return` | 23 | 25 | 16 | 15.5 |
+| `aod` | 9 | 8.5 | 9 | 9 |
+| `aodAll` | 22 | 24 | 20 | 28 |
+| `aodNew` | 24 | 27 | 29 | 39 |
+| `zone` | 25 | 26.5 | 13 | 14 |
+| `wakeZone` | 26 | 26.5 | 15 | 15 |
+| `interval` | 26 | 28 | 17 | 17 |
+| `sweep` |  |  | 14 | 14 |
+
+The icons are many short lines now instead of a few filled shapes. TimeFirst draws them on every redraw, 2 ms more, Pilot only when a field changes or moves.
 
 ## Memory
 
@@ -142,4 +205,4 @@ The benchmark app shows fixed values: it may not read complications and does not
 
 ## Measuring again
 
-`tools/bench.py time` takes about two minutes, nothing else should run meanwhile. It compares 1.7.1, 1.8.0 and the working tree in one app, so all have the same conditions. Better than comparing with the tables here: measure 1.8.0 again in the same run. `tools/bench.py prg` builds the same app for the watch. The versions are at the top of `tools/bench.py`, all commands in its first lines.
+`tools/bench.py time` takes about two minutes, nothing else should run meanwhile. It compares 1.8.0, 1.10.1 and the working tree in one app, so all have the same conditions. Better than comparing with the tables here: measure 1.8.0 again in the same run. `tools/bench.py prg` builds the same app for the watch. The versions are at the top of `tools/bench.py`, all commands in its first lines.

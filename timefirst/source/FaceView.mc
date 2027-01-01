@@ -16,20 +16,31 @@ class FaceView extends DataFace {
         "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
     ] as Array<String>;
 
-    // Of each arc.
+    // Of each arc. Those from GAP_FROM to GAP_TO make room for icon and value, LIT are left.
     private const SEGMENTS = 27;
+    private const GAP_FROM = 10;
+    private const GAP_TO = 16;
+    private const LIT = 20;
+
+    // What drawData() draws: everything, all but the number of the heart rate, or only that.
+    private const ALL = 0;
+    private const KEPT = 1;
+    private const PULSE = 2;
 
     // Garmin's scalable system fonts, nothing is bundled.
     private var _timeFont as FontType;
     private var _dateFont as FontType;
     private var _smallDateFont as FontType;
-    private var _dataFont as FontType;
+    private var _labelFont as FontType;
     private var _secondFont as FontType;
     private var _aodTimeFont as FontType;
     private var _aodDateFont as FontType;
-    private var _aodDataFont as FontType;
+    private var _aodLabelFont as FontType;
+    // Of the fields by line height, negative in always-on. Made when first needed, see rowFont().
+    private var _fieldFonts as Dictionary<Number, FontType> = {} as Dictionary<Number, FontType>;
 
-    // The dial with the arcs and the time, each redrawn only when it changes.
+    // The dial with arcs, icons and values, and the time, each redrawn only when it changes. The heart rate is not in
+    // it: it changes all the time.
     private var _back as BufferedBitmap? = null;
     private var _shownArcs as String = "";
     private var _shownTime as String = "";
@@ -38,6 +49,7 @@ class FaceView extends DataFace {
     // Always-on: 0 time and date, 2 with all data.
     private var _alwaysOn as Number = 0;
     private var _seconds as Boolean = true;
+    private var _smallBattery as Boolean = true;
 
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
 
@@ -54,11 +66,11 @@ class FaceView extends DataFace {
         _timeFont = font("RobotoCondensedBold", 172);
         _dateFont = font("RobotoCondensedBold", 72);
         _smallDateFont = font("RobotoCondensedBold", 60);
-        _dataFont = font("RobotoCondensedBold", 44);
+        _labelFont = font("RobotoCondensedBold", 41);
         _secondFont = font("RobotoCondensedBold", 38);
         _aodTimeFont = font("RobotoCondensedRegular", 148);
         _aodDateFont = font("RobotoCondensedRegular", 59);
-        _aodDataFont = font("RobotoCondensedRegular", 44);
+        _aodLabelFont = font("RobotoCondensedRegular", 41);
     }
 
     // The picture, on the first redraw. It stays while the face is hidden, see free().
@@ -77,6 +89,7 @@ class FaceView extends DataFace {
         loadLook();
         _alwaysOn = setting(ALWAYS_ON);
         _seconds = setting(SECONDS) == 1;
+        _smallBattery = setting(BATTERY) == 1;
         load();
         // Being tried out in the settings.
         if (triedIndex == ALWAYS_ON || triedIndex == AOD_COLOR || triedIndex == BRIGHTNESS) {
@@ -123,11 +136,9 @@ class FaceView extends DataFace {
             } else {
                 var part = percentOf(_arcTypes[i]);
                 // Whole segments only, the last one lights up when the goal is reached.
-                _arcs[i] = SEGMENTS * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
+                _arcs[i] = LIT * (part < 0 ? 0 : (part > 100 ? 100 : part)) / 100;
             }
-            // Next to an arc there is room for the exact steps.
-            _arcValues[i] = _arcTypes[i] == Complications.COMPLICATION_TYPE_STEPS ? _steps.toString()
-                : fieldValue(_arcTypes[i]);
+            _arcValues[i] = fieldValue(_arcTypes[i]);
         }
     }
 
@@ -163,9 +174,13 @@ class FaceView extends DataFace {
                 dc.setPenWidth(6);
                 drawArc(dc, 0, x, y);
                 drawArc(dc, 1, x, y);
-                drawData(dc, x, y);
-            } else if (_battery < 20) {
+                drawData(dc, x, y, ALL);
+            } else if (!_smallBattery && _battery < 20) {
                 drawIcon(dc, C + x, 330 + y, Complications.COMPLICATION_TYPE_BATTERY as Number);
+            }
+            // With time and date only a low battery is worth the light.
+            if (_smallBattery && (_alwaysOn == 2 || _battery < 20)) {
+                drawBattery(dc, x, y);
             }
             _dim = false;
             return;
@@ -180,21 +195,28 @@ class FaceView extends DataFace {
             _prepared = true;
             prepare();
         }
+        for (var i = 0; i < 4; i++) {
+            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == ZONE_TIME) {
+                _values[i] = fieldValue(_fields[i]);
+            }
+        }
         var back = _back;
         if (back == null) {
             drawArcs(dc);
             drawTime(dc, middle, hour, minute);
         } else {
-            var backDc = canvas(back.getDc());
-            backDc.setAntiAlias(true);
-            var arcs = [_accent, alert(_arcTypes[0], 0), _arcs[0], alert(_arcTypes[1], 0), _arcs[1]].toString();
-            if (!arcs.equals(_shownArcs)) {
-                _shownArcs = arcs;
-                _shownTime = "";
-                drawArcs(backDc);
-            }
-            if (!_shownTime.equals(hour + minute)) {
-                _shownTime = hour + minute;
+            var arcs = keptData();
+            var time = hour + minute;
+            // getDc() alone takes 9 ms on a watch.
+            if (!arcs.equals(_shownArcs) || !time.equals(_shownTime)) {
+                var backDc = canvas(back.getDc());
+                backDc.setAntiAlias(true);
+                if (!arcs.equals(_shownArcs)) {
+                    _shownArcs = arcs;
+                    drawArcs(backDc);
+                    drawData(backDc, 0, 0, KEPT);
+                }
+                _shownTime = time;
                 drawTime(backDc, middle, hour, minute);
             }
             dc.drawBitmap(0, 0, back);
@@ -204,11 +226,11 @@ class FaceView extends DataFace {
         // English dates need up to 330, some languages more.
         var dateFont = dc.getTextWidthInPixels(date, _dateFont) > 335 ? _smallDateFont : _dateFont;
         var left = C - dc.getTextWidthInPixels(date, dateFont) / 2;
-        text(dc, left, 138, dateFont, date, Graphics.TEXT_JUSTIFY_LEFT);
+        text(dc, left, 132, dateFont, date, Graphics.TEXT_JUSTIFY_LEFT);
         // The day once more in the accent.
         left += dc.getTextWidthInPixels(day, dateFont);
         dc.setColor(_accent, Graphics.COLOR_TRANSPARENT);
-        text(dc, left, 138, dateFont, today.day.toString(), Graphics.TEXT_JUSTIFY_LEFT);
+        text(dc, left, 132, dateFont, today.day.toString(), Graphics.TEXT_JUSTIFY_LEFT);
 
         if (_seconds && !_asleep) {
             dc.setColor(0xC4C9CF, Graphics.COLOR_TRANSPARENT);
@@ -216,15 +238,23 @@ class FaceView extends DataFace {
                 today.sec.format("%02d"), Graphics.TEXT_JUSTIFY_LEFT);
         }
         if (_phoneLost) {
-            drawPhoneLost(dc, middle - 38 - dc.getTextWidthInPixels(hour, _timeFont), 279);
+            // Above the seconds.
+            drawPhoneLost(dc, middle + 195, 240);
         }
 
+        drawData(dc, 0, 0, back == null ? ALL : PULSE);
+    }
+
+    // All that the arcs, icons and values in the kept picture depend on. Of the heart rate only its length, which moves
+    // the icon of a field alone in its row.
+    private function keptData() as String {
+        var values = [] as Array<String>;
         for (var i = 0; i < 4; i++) {
-            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == ZONE_TIME) {
-                _values[i] = fieldValue(_fields[i]);
-            }
+            values.add(_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE ? _values[i].length().toString()
+                : _values[i]);
         }
-        drawData(dc, 0, 0);
+        return [_accent, _colored, _battery < 20, _smallBattery ? batteryCells() : 0, _condition, _sunRises,
+            _windBearing].toString() + _arcTypes + _arcs + _arcValues + _fields + values;
     }
 
     // The dial with the arcs, the time has to follow.
@@ -233,6 +263,49 @@ class FaceView extends DataFace {
         dc.setPenWidth(6);
         drawArc(dc, 0, 0, 0);
         drawArc(dc, 1, 0, 0);
+        if (_smallBattery) {
+            drawBattery(dc, 0, 0);
+        }
+    }
+
+    // Of five, rounded, at least one.
+    private function batteryCells() as Number {
+        return _battery < 20 ? 1 : (_battery + 10) / 20;
+    }
+
+    // The watch's battery at 9 o'clock: five cells in a curved outline with a cap on top. x and y are the way from its
+    // place.
+    private function drawBattery(dc as Canvas, x as Number, y as Number) as Void {
+        x += C;
+        y += C;
+        dc.setColor(shade(0x3A4147), Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawArc(x, y, 219, Graphics.ARC_COUNTER_CLOCKWISE, 170, 191);
+        dc.drawArc(x, y, 205, Graphics.ARC_COUNTER_CLOCKWISE, 170, 191);
+        // The ends, with cut corners: angle of the corners, angle of the end.
+        var ends = [[170, 169], [191, 192]] as Array<Array<Number> >;
+        for (var i = 0; i < 2; i++) {
+            var corners = [[219, ends[i][0]], [216, ends[i][1]], [208, ends[i][1]], [205, ends[i][0]]]
+                as Array<Array<Number> >;
+            for (var j = 0; j < 3; j++) {
+                var from = corners[j][1] * Math.PI / 180;
+                var to = corners[j + 1][1] * Math.PI / 180;
+                dc.drawLine(x + corners[j][0] * Math.cos(from), y - corners[j][0] * Math.sin(from),
+                    x + corners[j + 1][0] * Math.cos(to), y - corners[j + 1][0] * Math.sin(to));
+            }
+        }
+        dc.setPenWidth(6);
+        dc.drawArc(x, y, 212, Graphics.ARC_COUNTER_CLOCKWISE, 167, 169);
+
+        // From the bottom. The accent stands back a little, a low battery does not.
+        var lit = alert(Complications.COMPLICATION_TYPE_BATTERY as Number,
+            _dim ? 0x6A6E72 : (MIP ? _accent : mix(_accent, DIAL, 20)));
+        var cells = batteryCells();
+        dc.setPenWidth(7);
+        for (var i = 0; i < (_dim || MIP ? cells : 5); i++) {
+            dc.setColor(i < cells ? lit : 0x22272B, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(x, y, 212, Graphics.ARC_COUNTER_CLOCKWISE, 187 - 4 * i, 190 - 4 * i);
+        }
     }
 
     // Part of the time in always-on.
@@ -276,34 +349,117 @@ class FaceView extends DataFace {
         var step = index == 0 ? -5 : 5;
         var color = alert(_arcTypes[index], _dim ? 0x6A6E72 : _accent);
         var tip = color == _accent && !MIP ? ARC_TIPS[ACCENTS.indexOf(color)] : color;
-        for (var i = 0; _arcs[index] >= 0 && i < (_dim ? _arcs[index] : SEGMENTS); i++) {
-            dc.setColor(i < _arcs[index] ? mix(color, tip, i * 100 / SEGMENTS) : 0x3C4248,
-                Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; _arcs[index] >= 0 && i < SEGMENTS; i++) {
+            // Counted without the gap.
+            var lit = (i < GAP_FROM ? i : i - (GAP_TO - GAP_FROM + 1)) < _arcs[index];
+            if (i >= GAP_FROM && i <= GAP_TO || _dim && !lit) {
+                continue;
+            }
+            dc.setColor(lit ? mix(color, tip, i * 100 / SEGMENTS) : 0x3C4248, Graphics.COLOR_TRANSPARENT);
             dc.drawArc(C + x, C + y, 216, Graphics.ARC_COUNTER_CLOCKWISE, start + i * step, start + i * step + 4);
         }
     }
 
-    // The values of the arcs and the fields. x and y are the way from their places, not zero only in always-on.
-    private function drawData(dc as Canvas, x as Number, y as Number) as Void {
-        var font = _dim ? _aodDataFont : _dataFont;
-        for (var i = 0; i < 2; i++) {
-            // The icon says what an arc shows, the value is exact. Icon (32 px), gap (8 px) and value are centered as
-            // one.
-            var left = x + C - (40 + dc.getTextWidthInPixels(_arcValues[i], font)) / 2;
-            var bottom = y + (i == 0 ? 70 : 420);
-            drawIcon(dc, left + 16, bottom, _arcTypes[i]);
-            dc.setColor(alert(_arcTypes[i], _dim ? DIM : WHITE), Graphics.COLOR_TRANSPARENT);
-            text(dc, left + 40, bottom, font, _arcValues[i], Graphics.TEXT_JUSTIFY_LEFT);
+    // The values of the arcs and the fields, part is ALL, KEPT or PULSE. x and y are the way from their places, not zero
+    // only in always-on.
+    private function drawData(dc as Canvas, x as Number, y as Number, part as Number) as Void {
+        for (var i = 0; i < 2 && part != PULSE; i++) {
+            drawLabel(dc, i, x, y);
         }
-        for (var i = 0; i < 4; i++) {
+        var places = fieldPlaces(_fields);
+        var pulse = Complications.COMPLICATION_TYPE_HEART_RATE as Number;
+        for (var row = 0; row < 4; row += 2) {
+            if (part == PULSE && _fields[row] != pulse && _fields[row + 1] != pulse) {
+                continue;
+            }
+            var left = places[row];
+            var right = places[row + 1];
+            var size = _dim ? 44 : 48;
+            if (left != null && right != null) {
+                // The values start 27 px from the middle of their icons.
+                size = rowSize(dc, [_fields[row], _fields[row + 1]] as Array<Number>,
+                    [_values[row], _values[row + 1]] as Array<String>, right[0] - left[0] - 54);
+            }
+            for (var i = row; i < row + 2; i++) {
+                var place = places[i];
+                if (place != null && (part != PULSE || _fields[i] == pulse)) {
+                    drawField(dc, i, x + place[0], y + place[1], place[0] == C, size, part);
+                }
+            }
+        }
+    }
+
+    // Icon and value in the gap of an arc, centered as one. The icon has the accent, whatever the other icons have.
+    private function drawLabel(dc as Canvas, index as Number, x as Number, y as Number) as Void {
+        var type = _arcTypes[index];
+        if (type == EMPTY) {
+            return;
+        }
+        var font = _dim ? _aodLabelFont : _labelFont;
+        var icon = outlineWidth(type);
+        var left = x + C - (icon + 9 + dc.getTextWidthInPixels(_arcValues[index], font)) / 2;
+        var bottom = y + (index == 0 ? 43 : 437);
+        _ink = _dim ? null : _accent;
+        drawIcon(dc, left + icon / 2, bottom, type);
+        _ink = null;
+        dc.setColor(alert(type, _dim ? DIM : WHITE), Graphics.COLOR_TRANSPARENT);
+        text(dc, left + icon + 9, bottom, font, _arcValues[index], Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // x is the middle of the icon, or of icon and value if the field is alone in its row.
+    private function drawField(dc as Canvas, index as Number, x as Number, y as Number, alone as Boolean,
+            size as Number, part as Number) as Void {
+        var type = _fields[index];
+        var value = _values[index];
+        var font = rowFont(size);
+        var left = x + 27;
+        if (alone) {
+            var half = outlineWidth(type) / 2;
+            x += half - (half + 27 + valueWidth(dc, type, value, font)) / 2;
+            left = x + 27;
+        } else if (index % 2 == 1) {
             // The right column is mirrored, the icons are on the outside.
-            var right = i % 2 == 1;
-            var icon = x + (right ? 348 : 106);
-            var bottom = y + (i < 2 ? 337 : 378);
-            drawIcon(dc, icon, bottom, _fields[i]);
-            dc.setColor(_dim ? DIM : 0xC4C9CF, Graphics.COLOR_TRANSPARENT);
-            text(dc, icon + (right ? -25 : 25), bottom, font, _values[i],
-                right ? Graphics.TEXT_JUSTIFY_RIGHT : Graphics.TEXT_JUSTIFY_LEFT);
+            left = x - 27 - valueWidth(dc, type, value, font);
         }
+        if (part != PULSE) {
+            drawIcon(dc, x, y, type);
+        }
+        if (part == KEPT && type == Complications.COMPLICATION_TYPE_HEART_RATE) {
+            return;
+        }
+        dc.setColor(_dim ? DIM : 0xDFE3E6, Graphics.COLOR_TRANSPARENT);
+        // The middle of the digits.
+        left += drawArrow(dc, left, y - size * 3 / 10, type);
+        text(dc, left, y, font, value, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // The largest line height at which the two values of a row keep 18 px between them. The heart rate counts with
+    // three digits, so that the size does not jump.
+    function rowSize(dc as Canvas, types as Array<Number>, values as Array<String>, room as Number) as Number {
+        var size = _dim ? 44 : 48;
+        // Only small displays need the last one: their letters are rounded to whole pixels and wider.
+        while (size > 24) {
+            var font = rowFont(size);
+            var width = 0;
+            for (var i = 0; i < 2; i++) {
+                var value = types[i] == Complications.COMPLICATION_TYPE_HEART_RATE ? "000" : values[i];
+                width += valueWidth(dc, types[i], value, font);
+            }
+            if (width <= room - 18) {
+                break;
+            }
+            size -= 4;
+        }
+        return size;
+    }
+
+    private function rowFont(size as Number) as FontType {
+        var key = _dim ? -size : size;
+        var known = _fieldFonts[key];
+        if (known == null) {
+            known = font(_dim ? "RobotoCondensedRegular" : "RobotoCondensedBold", size);
+            _fieldFonts[key] = known;
+        }
+        return known;
     }
 }

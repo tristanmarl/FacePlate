@@ -9,11 +9,11 @@ const ARC_TIPS = [
     0xA6F0FF, 0xD6FF9E, 0xF0F46A, 0xF6FF8C, 0xFFC23C, 0xFFBE96, 0x8CC8FF, 0xF2F6F9
 ] as Array<Number>;
 
-// Settings: indexes 0 to 3 are the fields (top left, top right, bottom left, bottom right), 4 the accent,
+// Settings: indexes 0 to 3 are the fields (two rows, from left to right), 4 the accent,
 // 5 always-on (0 time and date, 2 all data; 1 was outlined digits until 1.8.0 and must not be used again),
 // 6 the top arc, 7 the bottom arc, 8 the icons (0 gray, 1 colored), 9 the date (0 English, 1 the watch's language),
 // 10 the seconds (0 off, 1 on), 11 the light of always-on (0 normal, 1 bright), 12 the second time zone (1 UTC,
-// from 2 a city, see ZONES), 13 the color of always-on (0 green, 1 as awake).
+// from 2 a city, see ZONES), 13 the color of always-on (0 green, 1 as awake), 14 the small battery (0 off, 1 on).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 4;
 const ALWAYS_ON = 5;
@@ -25,6 +25,7 @@ const SECONDS = 10;
 const BRIGHTNESS = 11;
 const ZONE = 12;
 const AOD_COLOR = 13;
+const BATTERY = 14;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
@@ -32,14 +33,15 @@ const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CALORIES,
     0xE8F53C,
     0,
-    Complications.COMPLICATION_TYPE_BATTERY,
+    Complications.COMPLICATION_TYPE_BODY_BATTERY,
     Complications.COMPLICATION_TYPE_STEPS,
     1,
     0,
     1,
     0,
     1,
-    0
+    0,
+    1
 ] as Array<Number>;
 
 // Everything a field can show: outside, body, activity, the rest. Only types whose value reads
@@ -47,6 +49,9 @@ const DEFAULTS = [
 const FIELDS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     RAIN,
+    UV,
+    WIND,
+    HIGH_LOW,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_STEPS,
@@ -57,6 +62,7 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_RECOVERY_TIME,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE,
+    Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
@@ -72,8 +78,10 @@ const FIELDS = [
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Active calories",
+    "Weather", "Chance of rain", "UV index", "Wind", "High / low", "Sunrise / sunset",
+    "Heart rate", "Steps", "Active calories",
     "Body Battery", "Sleep score", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
+    "Weekly bike distance",
     "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "Second time zone", "Altitude",
     "VO2 max", "Respiration", "Pulse Ox", "None"
 ] as Array<String>;
@@ -116,7 +124,7 @@ function choiceNames(index as Number) as Array<String> {
     if (index == ZONE) {
         return ZONE_NAMES;
     }
-    if (index == ICONS || index == SECONDS) {
+    if (index == ICONS || index == SECONDS || index == BATTERY) {
         return ["On", "Off"] as Array<String>;
     }
     return index < 4 ? NAMES : ARC_NAMES;
@@ -135,7 +143,7 @@ function choiceValues(index as Number) as Array<Number> {
     if (index == ZONE) {
         return ZONES;
     }
-    if (index == ICONS || index == SECONDS) {
+    if (index == ICONS || index == SECONDS || index == BATTERY) {
         return [1, 0] as Array<Number>;
     }
     return index < 4 ? FIELDS : ARCS;
@@ -148,7 +156,7 @@ function isLook(index as Number) as Boolean {
 
 // On or off, right in the menu.
 function isSwitch(index as Number) as Boolean {
-    return index == ICONS || index == SECONDS;
+    return index == ICONS || index == SECONDS || index == BATTERY;
 }
 
 // Whether a choice asks for the city of the second time zone too.
@@ -159,17 +167,48 @@ function needsZone(index as Number, value as Number) as Boolean {
 // The data from top to bottom.
 function dataMenu() as Menu2 {
     return settingsMenu("Data",
-        ["Top arc", "Top left", "Top right", "Bottom left", "Bottom right", "Bottom arc"] as Array<String>,
-        [TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC] as Array<Number>);
+        ["Top arc", "Field 1", "Field 2", "Field 3", "Field 4", "Bottom arc", "Small battery"] as Array<String>,
+        [TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, BATTERY] as Array<Number>);
 }
 
-// The middle of the name in the preview, low enough to leave the icons visible.
-const PREVIEW_Y = 403;
+// The middle of the name in the preview: it covers the lower fields and nothing else.
+const PREVIEW_Y = 385;
 
-// What the top arc shows: a low battery, unless the bottom arc or a field shows it already.
+// Where each field is drawn: the middle of its icon and the baseline, null for an empty one. A field alone in its row
+// is at x 227, icon and value are centered there as one. A row alone sits between time and steps.
+function fieldPlaces(types as Array<Number>) as Array<Array<Number>?> {
+    var places = [null, null, null, null] as Array<Array<Number>?>;
+    var both = (types[0] != EMPTY || types[1] != EMPTY) && (types[2] != EMPTY || types[3] != EMPTY);
+    for (var i = 0; i < 4; i++) {
+        if (types[i] == EMPTY) {
+            continue;
+        }
+        var lower = both && i >= 2;
+        var x = i % 2 == 0 ? (lower ? 122 : 104) : (lower ? 332 : 350);
+        var alone = types[i % 2 == 0 ? i + 1 : i - 1] == EMPTY;
+        places[i] = [alone ? 227 : x, both ? (lower ? 393 : 344) : 360] as Array<Number>;
+    }
+    return places;
+}
+
+// The field at a point of the field area, -1 for none. The area is split only between what is there.
+function fieldAt(types as Array<Number>, x as Number, y as Number) as Number {
+    var places = fieldPlaces(types);
+    for (var i = 0; i < 4; i++) {
+        var place = places[i];
+        if (place == null || place[1] == 344 && y >= 354 || place[1] == 393 && y < 354
+                || place[0] != 227 && (x < 227) != (i % 2 == 0)) {
+            continue;
+        }
+        return i;
+    }
+    return -1;
+}
+
+// What the top arc shows: a low battery, if neither the small battery nor the bottom arc nor a field shows it.
 function topArc() as Number {
     var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
-    if (System.getSystemStats().battery.toNumber() >= 20 || setting(BOTTOM_ARC) == battery) {
+    if (System.getSystemStats().battery.toNumber() >= 20 || setting(BATTERY) == 1 || setting(BOTTOM_ARC) == battery) {
         return setting(TOP_ARC);
     }
     for (var i = 0; i < 4; i++) {
@@ -213,16 +252,16 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     function typeAt(x as Number, y as Number) as Number {
         // The rows follow the positions in FaceView.onUpdate(): top arc, date, fields, bottom arc. The date and the
         // upper fields reach into the time, which has no app: their own rows are too low for a finger.
-        var index = TOP_ARC;
-        if (y > 395) {
-            index = BOTTOM_ARC;
-        } else if (y >= 230) {
-            index = (y < 345 ? 0 : 2) + (x < 227 ? 0 : 1);
-        } else if (y > 190) {
-            return EMPTY;
-        } else if (y > 85) {
-            return Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number;
+        if (y > 400) {
+            return setting(BOTTOM_ARC);
         }
-        return index == TOP_ARC ? topArc() : setting(index);
+        if (y >= 230) {
+            var field = fieldAt([setting(0), setting(1), setting(2), setting(3)] as Array<Number>, x, y);
+            return field < 0 ? EMPTY : setting(field);
+        }
+        if (y > 190) {
+            return EMPTY;
+        }
+        return y > 60 ? Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number : topArc();
     }
 }

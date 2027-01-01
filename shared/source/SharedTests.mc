@@ -1,4 +1,5 @@
 import Toybox.ActivityMonitor;
+import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
@@ -7,6 +8,7 @@ import Toybox.Test;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Weather;
+import Toybox.WatchUi;
 
 // Only in test builds: tools/watch.py test. The same file in TimeFirst and TimeFirst Pilot.
 
@@ -48,6 +50,31 @@ function valuesAreShort(logger as Logger) as Boolean {
     Test.assertEqual(percent(5000, 10000), 50);
     Test.assertEqual(percent(null, 10000), 0);
     Test.assertEqual(percent(5000, 0), 0);
+    return true;
+}
+
+(:test)
+function highAndLowAreShort(logger as Logger) as Boolean {
+    Test.assertEqual(highLow(14, 6, false), "14/6°");
+    Test.assertEqual(highLow(14.4, 5.6, false), "14/6°");
+    Test.assertEqual(highLow(-10.2, -17.8, false), "-10/-18°");
+    // Halves go up, as Math.round() does for the temperature of the weather field.
+    Test.assertEqual(highLow(-2.5, -3.5, false), "-2/-3°");
+    Test.assertEqual(highLow(-0.4, -0.6, false), "0/-1°");
+    Test.assertEqual(highLow(38.9, 28.9, true), "102/84°");
+    Test.assertEqual(highLow(-23.3, -30, true), "-10/-22°");
+    Test.assertEqual(highLow(null, 6, false), "--");
+    Test.assertEqual(highLow(14, null, true), "--");
+    return true;
+}
+
+// Every field but the digital time and the empty one has an icon.
+(:test)
+function iconsHaveWidths(logger as Logger) as Boolean {
+    for (var i = 0; i < FIELDS.size(); i++) {
+        var none = FIELDS[i] == TIME || FIELDS[i] == EMPTY;
+        Test.assertEqualMessage(outlineWidth(FIELDS[i]) == 0, none, NAMES[i]);
+    }
     return true;
 }
 
@@ -130,6 +157,47 @@ function everyChoiceDraws(logger as Logger) as Boolean {
     return true;
 }
 
+// Everything behind "Customize", without pushing a view or storing: the menus with the name of every choice, the lists,
+// and a full round through every preview.
+(:test)
+function settingsOpen(logger as Logger) as Boolean {
+    var menu = (Application.getApp().getSettingsView() as Array)[0] as Menu2;
+    Test.assert(menu.getItem(0) != null);
+    Test.assert(dataMenu().getItem(0) != null);
+    var screen = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)})
+        .get() as BufferedBitmap;
+    for (var i = 0; i < DEFAULTS.size(); i++) {
+        // The last line before a crash.
+        logger.debug("setting " + i);
+        var values = choiceValues(i);
+        for (var j = 0; j < values.size(); j++) {
+            triedValue = values[j];
+            triedIndex = i;
+            Test.assert(settingsMenu("", [""] as Array<String>, [i] as Array<Number>) != null);
+            Test.assert(choiceName(i).length() > 0);
+        }
+        triedIndex = -1;
+        if (!isLook(i)) {
+            Test.assert(choiceList("", i).findItemById(setting(i)) >= 0);
+            continue;
+        }
+        var view = new PreviewView(i);
+        var delegate = new PreviewDelegate(view, menu, i);
+        view.onShow();
+        for (var j = 0; j < values.size(); j++) {
+            view.onUpdate(screen.getDc());
+            delegate.onNextPage();
+        }
+        Test.assertEqual(triedValue, DEFAULTS[i]);
+        delegate.onPreviousPage();
+        Test.assertEqual(triedValue, values[(values.indexOf(DEFAULTS[i]) + values.size() - 1) % values.size()]);
+        view.onHide();
+        // Leaving the preview without a choice brings the old look back.
+        Test.assertEqual(setting(i), DEFAULTS[i]);
+    }
+    return true;
+}
+
 (:test)
 function sunsetCanBeAfterMidnight(logger as Logger) as Boolean {
     // Now, sunrise, sunset, expected: the next one, 1 for a sunrise, percent of the day.
@@ -156,6 +224,7 @@ function sunsetCanBeAfterMidnight(logger as Logger) as Boolean {
 class OddFace extends FaceView {
     var odd as Complications.Value? = null;
     var weather as Number? = null;
+    var sky as Weather.CurrentConditions? = null;
 
     function initialize() {
         FaceView.initialize();
@@ -169,6 +238,10 @@ class OddFace extends FaceView {
         var value = odd;
         return value instanceof Float && (type == Complications.COMPLICATION_TYPE_SUNRISE
             || type == Complications.COMPLICATION_TYPE_SUNSET) ? value.toNumber() : value;
+    }
+
+    protected function conditions() as Weather.CurrentConditions? {
+        return sky;
     }
 
     protected function loadData() as Void {
@@ -213,8 +286,27 @@ function oddDataDraws(logger as Logger) as Boolean {
             }
         }
     }
-    // The upper left or top field shows the weather.
+    // The first field shows the weather.
     triedIndex = 0;
+    // No weather, one that knows nothing, and extremes.
+    var empty = new Weather.CurrentConditions();
+    var extreme = new Weather.CurrentConditions();
+    extreme.uvIndex = 11.6;
+    extreme.windSpeed = 60.0;
+    extreme.windBearing = -30;
+    extreme.highTemperature = -40;
+    extreme.lowTemperature = -55.5;
+    extreme.precipitationChance = 100;
+    var skies = [null, empty, extreme] as Array<Weather.CurrentConditions?>;
+    var types = [RAIN, UV, WIND, HIGH_LOW] as Array<Number>;
+    for (var i = 0; i < types.size(); i++) {
+        triedValue = types[i];
+        for (var j = 0; j < skies.size(); j++) {
+            logger.debug("sky " + j + " for " + types[i]);
+            face.sky = skies[j];
+            face.drawBoth(screen);
+        }
+    }
     triedValue = Complications.COMPLICATION_TYPE_CURRENT_WEATHER as Number;
     face.odd = null;
     // One more than Garmin has.

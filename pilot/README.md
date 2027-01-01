@@ -23,7 +23,7 @@ The dial itself shows:
 
 More:
 
-- A field can also show the digital time, the second time zone or the ISO week. The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
+- A field can also show the digital time, the second time zone, the ISO week, the UV index, the wind with an arrow that points where it blows to, or the high and low temperature. The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
 - A crossed out phone below the triangle means that the phone is out of reach.
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.

@@ -7,7 +7,7 @@ Two watch faces for Garmin watches with a round AMOLED or MIP display, such as t
 
 | [TimeFirst](timefirst/README.md) | [TimeFirst Pilot](pilot/README.md) |
 | --- | --- |
-| <img src="timefirst/docs/store/screen-01-time-first.jpg" width="360" alt="TimeFirst: large time in the center, date above, battery and steps as arcs, four fields"> | <img src="pilot/docs/store/screen-01-pilot-look.jpg" width="360" alt="TimeFirst Pilot: the triangle at 12 is the battery, the minute ring the step goal, the amber dot the next sunset"> |
+| <img src="timefirst/docs/store/screen-01-time-first.jpg" width="360" alt="TimeFirst: large time in the center, date above, Body Battery and steps as arcs, a small battery on the left, four fields"> | <img src="pilot/docs/store/screen-01-pilot-look.jpg" width="360" alt="TimeFirst Pilot: the triangle at 12 is the battery, the minute ring the step goal, the amber dot the next sunset"> |
 | Large digits, two arcs and four fields | Hands, large numerals and three fields that move out of the way of the hands |
 | [Connect IQ Store](https://apps.garmin.com/apps/4403927e-a1c0-4e17-82db-af7fac582542) | [Connect IQ Store](https://apps.garmin.com/apps/d36d8b24-5ac0-4bb8-b1a5-460f82a2c362) |
 

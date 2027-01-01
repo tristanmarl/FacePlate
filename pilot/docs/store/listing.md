@@ -21,7 +21,7 @@ THE DIAL SHOWS YOUR DAY
 - Day and date at 3
 
 THREE FIELDS OF YOUR CHOICE
-Weather, chance of rain, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, floors climbed, battery, notifications, next event, week number, digital time, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
+Weather, chance of rain, UV index, wind, high / low temperature, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, weekly bike distance, floors climbed, battery, notifications, next event, week number, digital time, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
 
 PRESS AND HOLD
 Hold a field, the triangle or the date to open the matching Garmin app.
@@ -60,70 +60,74 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 ## What's new
 
-The history of all versions, the newest at the top. A new version goes above the others.
+The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
 
-1.10.1 (December 31, 2026)
+1.11.0
+- New outlined icons
+- New fields: UV index, wind, high / low temperature and weekly bike distance
+
+1.10.1
 - Fixed: on some AMOLED watches the face could stay bright instead of changing to always-on, for example after a notification
 
-1.10.0 (December 31, 2026)
+1.10.0
 - New dial: solid hour marks, longer at 12, 3, 6 and 9, and new numerals with round ends
 - AMOLED: date and values are light gray and gray icons darker, so the hands and the numerals stand out
 - Fixed: the next sunrise or sunset was wrong when the sun sets after midnight
 
-1.9.0 (December 31, 2026)
+1.9.0
 - Shorter settings: your data and always-on have their own menus
 - The cities of the second time zone open when you choose it for a field or switch on its marker
 - AMOLED: always-on is easier to read at an angle, with brighter hour marks, stronger at 3, 6 and 9, and the triangle at 12 with its value
 
-1.8.0 (December 31, 2026)
+1.8.0
 - A calmer look on AMOLED watches: the dial is matte dark gray now, without a gradient
 - The watch face starts much faster on AMOLED watches
 
-1.7.1 (December 31, 2026)
+1.7.1
 - Fixed: the watch face crashed at the start on the Forerunner 165, 165 Music and 70. It has no shadows there, and see-through hands are outlines
 - Fixed: a crash on the Forerunner 70 and vívoactive 6 with floors on the ring
 - Much faster when you come back to the watch face, for example from the settings or a widget
 - Faster when you raise your wrist
 
-1.7.0 (December 31, 2026)
+1.7.0
 - Second time zone: UTC or one of 22 cities, with daylight saving, as a field and, if you like, as a white triangle on the dial
 - Always-on color: keep the green glow or use the pale paint of the awake face
 
-1.6.1 (December 30, 2026)
+1.6.1
 - Always-on brightness: Bright now makes the hands and the date as bright as they can be, the rest of the dial stays as dim as with Normal
 
-1.6.0 (December 30, 2026)
+1.6.0
 - New setting for AMOLED watches: Always-on brightness
 
-1.5.0 (December 30, 2026)
+1.5.0
 - Fixed: "Customize" did not open the settings on some watches
 - On AMOLED watches always-on looks more like a real watch in the dark: the paint in the hands glows inside a thin outline
 
-1.4.0 (December 30, 2026)
+1.4.0
 - A new look, closer to a real watch: a sloped ring, raised hour marks, steel hands with luminous paint
 - On AMOLED watches the hands and marks glow green in always-on
 
-1.3.0 (December 29, 2026)
+1.3.0
 - On AMOLED watches always-on can show the whole dial with all your data
 
-1.2.0 (December 29, 2026)
+1.2.0
 - Now also for watches with MIP displays
 - The triangle at 12 can show other values than the battery, or stay plain
 - New fields: digital time, UTC time, week number and sleep score (on watches that offer it)
 - The weekday can follow the language of your watch
 - A small symbol shows when your phone is out of reach
 
-1.1.0 (December 29, 2026)
+1.1.0
 - The minute ring and the sun dot can be switched off, for a clean dial
 - New choice for data under the hands: Covered, like on a real watch
 - Clearer names in the settings
 
-1.0.0 (December 28, 2026)
+1.0.0
 - First release
 
 ## Form
 
-- Version: 1.10.1. What's new: the whole text below
+- Version: 1.11.0. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`

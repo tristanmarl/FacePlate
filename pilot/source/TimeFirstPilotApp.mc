@@ -48,6 +48,9 @@ const DEFAULTS = [
 const FIELDS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     RAIN,
+    UV,
+    WIND,
+    HIGH_LOW,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_STEPS,
@@ -58,6 +61,7 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_RECOVERY_TIME,
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE,
+    Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
@@ -74,16 +78,13 @@ const FIELDS = [
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Chance of rain", "Sunrise / sunset", "Heart rate", "Steps", "Active calories",
+    "Weather", "Chance of rain", "UV index", "Wind", "High / low", "Sunrise / sunset",
+    "Heart rate", "Steps", "Active calories",
     "Body Battery", "Sleep score", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
+    "Weekly bike distance",
     "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "Digital time", "Second time zone",
     "Altitude", "VO2 max", "Respiration", "Pulse Ox", "None"
 ] as Array<String>;
-
-// In the order of FIELDS, 0 without an icon: the digital time needs none.
-const ICON_WIDTHS = [
-    32, 28, 30, 30, 32, 22, 20, 30, 26, 30, 22, 28, 28, 33, 26, 26, 26, 0, 24, 30, 28, 26, 18, 0
-] as Array<Number>;
 
 // Everything the minute ring and the triangle can show: values up to a goal or up to 100.
 const RINGS = [

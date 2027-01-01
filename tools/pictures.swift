@@ -72,9 +72,10 @@ func labeled(_ i: CGImage, _ tf: Bool) -> CGImage {
     }
     func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
     if tf {
-        label("Battery", "or another value", 28, 214, right: false, [p(150, 202), p(284, 202), polar(-22, 219)])
+        label("Body Battery", "or another value", 28, 214, right: false, [p(236, 202), p(290, 202), polar(-22, 219)])
         label("Date", "", 772, 330, right: true, [p(692, 318), p(660, 318), at(394, 124)])
-        label("Time", "", 28, 496, right: false, [p(118, 484), at(78, 227)])
+        label("Time", "", 772, 496, right: true, [p(686, 484), at(382, 227)])
+        label("Battery", "", 28, 496, right: false, [p(150, 484), at(24, 227)])
         label("4 fields", "you choose", 28, 700, right: false, [p(158, 688), p(206, 688), at(79, 362)])
         label("Step goal", "or another value", 772, 700, right: true, [p(608, 688), p(566, 688), polar(151, 219)])
     } else {

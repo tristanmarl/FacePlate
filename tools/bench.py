@@ -23,11 +23,11 @@ import watch
 
 ROOT = watch.ROOT
 BENCH = watch.WORK / 'bench'
-# Name, folder, class of the app, and the versions: label and tag, None for the working tree. The middle one is the
-# baseline in docs/performance.md. Up to 1.10.0 TimeFirst's tags have no name in front.
+# Name, folder, class of the app, and the versions: label and tag, None for the working tree. The first one is the
+# baseline in docs/performance.md, the middle one the last release. Up to 1.10.0 TimeFirst's tags have no name in front.
 APPS = [
-    ('TF', 'timefirst', 'TimeFirstApp', [('1.7.1', 'v1.7.1'), ('1.8.0', 'v1.8.0'), ('NOW', None)]),
-    ('Pilot', 'pilot', 'TimeFirstPilotApp', [('1.7.1', 'pilot-v1.7.1'), ('1.8.0', 'pilot-v1.8.0'), ('NOW', None)]),
+    ('TF', 'timefirst', 'TimeFirstApp', [('1.8.0', 'v1.8.0'), ('1.10.1', 'timefirst-v1.10.1'), ('NOW', None)]),
+    ('Pilot', 'pilot', 'TimeFirstPilotApp', [('1.8.0', 'pilot-v1.8.0'), ('1.10.1', 'pilot-v1.10.1'), ('NOW', None)]),
 ]
 BUDGET_DEVICES = ['fr965', 'fr265s', 'fenix7']
 # A moment for the builds that need a fixed one.

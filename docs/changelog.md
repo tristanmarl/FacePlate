@@ -2,6 +2,18 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
+## 1.11.0
+
+Prepared on 2027-01-01, not submitted.
+
+TimeFirst has a new layout (Tristan, sketched on 2027-01-01), see the decisions in `CLAUDE.md`: Body Battery in the top arc, icon and value in a gap of each arc, a small curved battery at 9 o'clock with a switch (setting 14), larger fields that make room when one is None, "Field 1" to "Field 4" in the menu, the crossed out phone above the seconds, no thin circle on the dial. The new default of the top arc changes the face of everybody who never chose one.
+
+Both apps: outlined icons, and four new values to choose: UV index, wind with an arrow, high and low temperature, weekly bike distance.
+
+Simulator: unit tests passed on fr965, fr70, fr265s and fenix7s in both apps (new: `fewerFieldsMoveUp`, `widestValuesFit`, `highAndLowAreShort`). Viewed with every icon, 4, 3, 2 and 1 fields, a low battery and always-on on fr965, fr265s and fenix7s, Pilot on fr965. On Tristan's fr965 with test builds (2027-01-01): "Customize" opens, the four new values arrive, the arrow of the wind points the right way; times in `performance.md`. 24 hours of always-on simulated on the fr965 at the brightest (As awake in yellow, Bright, all data, full arcs): no burn-in, peak 6.64 % of the allowed 10 % (7.36 in 1.7.0). Pilot was not simulated again, only its icons changed there, to thin lines. Packages for all 46 watches built without warnings, no crash reports from the store for 1.10.1.
+
+The unit tests. `rafiki coverage` (0.4.4, on copies, fr965 and fenix7s) showed that the unit tests reach nearly all of the drawing and almost nothing in `Settings.mc` (4 of 26 functions). The new unit test `settingsOpen` builds the menus and lists, reads the name of every choice and goes once through every preview. Not covered: storing a choice, taps, and opening Garmin's apps. Simulator: unit tests passed on fr965, fr70 and fenix7 in both apps. With an error planted (a function the fr70 lacks in the preview, a preview that keeps the tried look) only the new test fails.
+
 ## 1.10.1
 
 Submitted 2026-12-31, both apps.

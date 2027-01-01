@@ -159,6 +159,10 @@ class FaceView extends DataFace {
                 var dc = canvas(back.getDc());
                 dc.setAntiAlias(true);
                 drawSurface(dc);
+                // A thin line between ring and dial.
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                dc.setPenWidth(3);
+                dc.drawCircle(C, C, 200);
                 drawDial(dc);
                 dialBack = back;
             }
@@ -464,7 +468,8 @@ class FaceView extends DataFace {
         }
         for (var i = 0; i < 4; i++) {
             var spot = (i == 3 ? [day, number, shifts[3]]
-                : [_fields[i], _values[i], shifts[i], _bare[i], _condition, _sunRises]).toString();
+                : [_fields[i], _values[i], shifts[i], _bare[i], _condition, _sunRises,
+                    _fields[i] == WIND ? _windBearing : null]).toString();
             if (!spot.equals(_shownSpots[i])) {
                 _shownSpots[i] = spot;
                 var band = BANDS[i];
@@ -646,12 +651,12 @@ class FaceView extends DataFace {
 
     // The icon and the gap next to it.
     private function iconWidth(index as Number) as Number {
-        var width = ICON_WIDTHS[FIELDS.indexOf(_fields[index])];
+        var width = outlineWidth(_fields[index]);
         return _bare[index] || width == 0 ? 0 : width + 8;
     }
 
     private function fieldWidth(dc as Canvas, index as Number, value as String) as Number {
-        return dc.getTextWidthInPixels(value, _dataFont) + iconWidth(index);
+        return valueWidth(dc, _fields[index], value, _dataFont) + iconWidth(index);
     }
 
     // Finds the place of a field or the date (3) for this minute. It takes long on a watch and every wake-up asks
@@ -663,9 +668,9 @@ class FaceView extends DataFace {
         var textWidth = 0;
         var icon = 0;
         if (index < 3) {
-            textWidth = dc.getTextWidthInPixels(pulse ? "000" : _values[index], _dataFont);
+            textWidth = valueWidth(dc, _fields[index], pulse ? "000" : _values[index], _dataFont);
             // With its icon, whatever _bare says.
-            icon = ICON_WIDTHS[FIELDS.indexOf(_fields[index])];
+            icon = outlineWidth(_fields[index]);
         }
         // Room for 3 kinds of hands, widths below 500 and icons below 64: less than 2^28.
         var key = (((today.hour as Number * 60 + minute) * 3 + _hands) * 500 + textWidth) * 64 + icon;
@@ -764,7 +769,9 @@ class FaceView extends DataFace {
             drawIcon(dc, x + (icon - 8) / 2, y + 13, _fields[index]);
         }
         dc.setColor(alert(_fields[index], dataColor()), Graphics.COLOR_TRANSPARENT);
-        text(dc, x + icon, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
+        x += icon;
+        x += drawArrow(dc, x, y, _fields[index]);
+        text(dc, x, y, _dataFont, value, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     // y is the middle of the capitals, which is the middle of Roboto's line.

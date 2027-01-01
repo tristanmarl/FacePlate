@@ -91,13 +91,6 @@ class Canvas {
         }
     }
 
-    function fillRoundedRectangle(x as Number, y as Number, width as Number, height as Number,
-            radius as Number) as Void {
-        var left = toScreen(x);
-        var top = toScreen(y);
-        _dc.fillRoundedRectangle(left, top, toScreen(x + width) - left, toScreen(y + height) - top, toScreen(radius));
-    }
-
     function drawRoundedRectangle(x as Number, y as Number, width as Number, height as Number,
             radius as Number) as Void {
         var left = toScreen(x);

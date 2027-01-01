@@ -23,48 +23,36 @@ class DataFace extends WatchUi.WatchFace {
     // English whatever the watch's language is, unless the setting DATE says otherwise.
     protected const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
 
-    // Field icons, relative to the icon's center and the text baseline.
-    protected const HEART = [[-14, -14], [14, -14], [0, 0]] as Array<Point2D>;
-    protected const FLAME = [
-        [1, -28], [4, -20], [11, -10], [8, -3], [0, 1], [-8, -3],
-        [-11, -10], [-10, -16], [-6, -20], [-3, -16], [-2, -22]
-    ] as Array<Point2D>;
-    protected const MOON = [
-        [3, -23], [-3, -23], [-7, -20], [-10, -16], [-11, -10], [-9, -5], [-5, -2], [1, -1], [6, -3],
-        [10, -6], [11, -8], [6, -6], [1, -8], [-2, -11], [-4, -16], [-3, -20]
-    ] as Array<Point2D>;
-    protected const BOLT = [[3, -7], [-5, 2], [0, 2], [-3, 9], [6, -1], [1, -1]] as Array<Point2D>;
-    protected const ARROW_UP = [[-5, -20], [0, -26], [5, -20]] as Array<Point2D>;
-    protected const ARROW_DOWN = [[-5, -26], [5, -26], [0, -20]] as Array<Point2D>;
-
-    protected const STAIRS = [
-        [-14, 0], [-14, -7], [-7, -7], [-7, -13], [0, -13], [0, -19], [7, -19], [7, -25], [14, -25], [14, 0]
-    ] as Array<Point2D>;
-    protected const BELL = [
-        [-3, -26], [3, -26], [8, -21], [9, -10], [13, -5], [-13, -5], [-9, -10], [-8, -21]
-    ] as Array<Point2D>;
-    protected const LUNG_LEFT = [
-        [-3, -16], [-6, -21], [-9, -19], [-13, -9], [-13, 0], [-3, -4]
-    ] as Array<Point2D>;
-    protected const LUNG_RIGHT = [
-        [3, -16], [6, -21], [9, -19], [13, -9], [13, 0], [3, -4]
-    ] as Array<Point2D>;
-    protected const DROP = [[0, -27], [8, -13], [-8, -13]] as Array<Point2D>;
-    protected const MOUNTAIN = [
-        [-15, 0], [-4, -24], [3, -11], [6, -16], [15, 0]
-    ] as Array<Point2D>;
-    protected const SNOW = [[-4, -24], [0, -16], [-4, -13], [-8, -16]] as Array<Point2D>;
-
+    // Outlines of the field icons as x1, y1, x2, y2, ..., relative to the icon's center and the text baseline.
+    private const FLAME = [
+        1, -26, 2.8, -22, 5.9, -18.4, 8.7, -14.6, 10, -10, 8.7, -5.3, 5, -1.8, 0, -0.5, -5, -1.8, -8.7, -5.3,
+        -10, -10, -9.4, -13.7, -7.9, -16.7, -6, -19, -5.2, -16.5, -3.8, -15, -2, -14.5, -1.8, -17.6, -1.2, -20.4,
+        -0.3, -23.1, 1, -26
+    ] as Array<Numeric>;
+    private const SHOE = [
+        -14.5, -19, -12.6, -17.7, -10.6, -17.5, -8.7, -18.4, -7, -20.5, 2, -13.5, 11, -10.5, 13.2, -9.2, 14.3, -7.6,
+        14.5, -6, -14.5, -6, -14.5, -19
+    ] as Array<Numeric>;
+    private const BELL_RIGHT = [-11.5, -6, 11.5, -6, 10, -8, 9, -10, 8.5, -13, 8.5, -16] as Array<Numeric>;
+    private const BELL_LEFT = [-8.5, -16, -8.5, -13, -9, -10, -10, -8, -11.5, -6] as Array<Numeric>;
+    private const MOON = [
+        3, -23, -3, -23, -7, -20, -10, -16, -11, -10, -9, -5, -5, -2, 1, -1, 6, -3, 10, -6, 11, -8, 6, -6, 1, -8,
+        -2, -11, -4, -16, -3, -20, 3, -23
+    ] as Array<Numeric>;
+    private const BOLT = [2, -2, -4, 4, 0, 4, -2, 9, 5, 2, 1, 2, 2, -2] as Array<Numeric>;
+    private const STAIRS = [
+        -13, -1.5, -7, -1.5, -7, -8.5, 0, -8.5, 0, -15.5, 7, -15.5, 7, -22.5, 13, -22.5
+    ] as Array<Numeric>;
+    private const LUNG_LEFT = [-3, -16, -6, -21, -9, -19, -13, -9, -13, 0, -3, -4, -3, -16] as Array<Numeric>;
+    private const LUNG_RIGHT = [3, -16, 6, -21, 9, -19, 13, -9, 13, 0, 3, -4, 3, -16] as Array<Numeric>;
+    private const MOUNTAIN = [-15, -1.5, -4, -24, 3, -11, 6, -16, 15, -1.5, -15, -1.5] as Array<Numeric>;
+    private const SNOW = [-8, -16, -4, -13, 0, -16] as Array<Numeric>;
     // Lines from and to, the head is a circle.
-    protected const RUNNER = [
-        [2, -18, -2, -9], [-2, -9, 5, -5], [5, -5, 3, 1], [-2, -9, -6, -3], [-6, -3, -13, -4],
+    private const RUNNER = [
+        [2, -18, -2, -9], [-2, -9, 5, -5], [5, -5, 3, 0], [-2, -9, -6, -3], [-6, -3, -13, -4],
         [2, -18, -7, -16], [-7, -16, -10, -11], [2, -17, 7, -12], [7, -12, 12, -14]
     ] as Array<Array<Number> >;
-    protected const ARROW_BACK = [[-15, -14], [-4, -14], [-10, -6]] as Array<Point2D>;
-
-    protected const SHOE = [
-        [-16, -19], [-12, -17], [-8, -21], [-6, -21], [2, -14], [13, -10], [16, -6], [-16, -6]
-    ] as Array<Point2D>;
+    private const BIKE = [-9, -6.5, -4.5, -16.5, 5.5, -16.5, -0.5, -6.5, -9, -6.5] as Array<Numeric>;
 
     protected var _accent as Number = 0;
     protected var _colored as Boolean = false;
@@ -73,6 +61,8 @@ class DataFace extends WatchUi.WatchFace {
     private var _untold as Boolean = false;
     // Icons are gray and darker, set while they are drawn for always-on.
     protected var _dim as Boolean = false;
+    // One color for the next icon, whatever the setting ICONS says.
+    protected var _ink as Number? = null;
     // Time and date in always-on are as bright as they can be.
     protected var _bright as Boolean = false;
     // Always-on glows green like luminous paint, otherwise its colors are those of the awake face.
@@ -95,6 +85,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _daylight as Number = 0;
     // Of the second time zone, seconds east of UTC.
     protected var _zoneOffset as Number? = 0;
+    // Where the wind comes from in degrees, read with its speed.
+    protected var _windBearing as Number? = null;
 
     function initialize() {
         WatchFace.initialize();
@@ -127,13 +119,10 @@ class DataFace extends WatchUi.WatchFace {
             :alphaBlending => Graphics.ALPHA_BLENDING_PARTIAL}).get() as BufferedBitmap;
     }
 
-    // Matte dark gray, with a thin line between ring and dial.
+    // Matte dark gray.
     protected function drawSurface(dc as Canvas) as Void {
         dc.setColor(DIAL, DIAL);
         dc.clear();
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(3);
-        dc.drawCircle(227, 227, 200);
     }
 
     protected function loadLook() as Void {
@@ -233,10 +222,8 @@ class DataFace extends WatchUi.WatchFace {
         if (type == EMPTY) {
             return "";
         }
-        if (type == RAIN) {
-            var weather = Weather.getCurrentConditions();
-            var chance = weather == null ? null : weather.precipitationChance;
-            return chance == null ? "--" : chance + "%";
+        if (type == RAIN || type == UV || type == WIND || type == HIGH_LOW) {
+            return weatherValue(type);
         }
         if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
             var hours = (_activity as ActivityMonitor.Info).timeToRecovery;
@@ -260,11 +247,70 @@ class DataFace extends WatchUi.WatchFace {
         if (value == null) {
             return "--";
         }
+        var unitLength = settings.distanceUnits == System.UNIT_STATUTE ? 1609.344 : 1000.0;
         if (type == Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE) {
-            var unitLength = settings.distanceUnits == System.UNIT_STATUTE ? 1609.344 : 1000.0;
             return (value as Float / unitLength).format("%.1f");
         }
+        if (type == Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE) {
+            return Math.round(value as Float / unitLength).toNumber().toString();
+        }
         return value instanceof String ? value : shorten(Math.round(value).toNumber()) + unit;
+    }
+
+    protected function conditions() as Weather.CurrentConditions? {
+        return Weather.getCurrentConditions();
+    }
+
+    // What has no complication comes from the weather itself.
+    private function weatherValue(type as Number) as String {
+        var now = conditions();
+        var settings = _device as System.DeviceSettings;
+        if (type == WIND) {
+            var speed = now == null ? null : now.windSpeed;
+            _windBearing = now == null || speed == null ? null : now.windBearing;
+            // Meters per second.
+            var factor = settings.distanceUnits == System.UNIT_STATUTE ? 2.23694 : 3.6;
+            return speed == null ? "--" : Math.round(speed * factor).toNumber().toString();
+        }
+        if (now == null) {
+            return "--";
+        }
+        if (type == HIGH_LOW) {
+            return highLow(now.highTemperature, now.lowTemperature,
+                settings.temperatureUnits == System.UNIT_STATUTE);
+        }
+        if (type == UV) {
+            var index = now.uvIndex;
+            return index == null ? "--" : Math.round(index).toNumber().toString();
+        }
+        var chance = now.precipitationChance;
+        return chance == null ? "--" : chance + "%";
+    }
+
+    // The wind has an arrow before its number.
+    protected function valueWidth(dc as Canvas, type as Number, value as String, font as FontType) as Number {
+        return dc.getTextWidthInPixels(value, font) + (type == WIND && _windBearing != null ? 24 : 0);
+    }
+
+    // Draws it in the current color, x is its left edge and y its middle. Returns the room it took, the number follows
+    // there.
+    protected function drawArrow(dc as Canvas, x as Number, y as Number, type as Number) as Number {
+        var bearing = _windBearing;
+        if (type != WIND || bearing == null) {
+            return 0;
+        }
+        // It points where the wind blows to.
+        var angle = (bearing + 180) * Math.PI / 180;
+        var sin = Math.sin(angle).toFloat();
+        var cos = Math.cos(angle).toFloat();
+        var middle = x + 9;
+        var tipX = middle + 9 * sin;
+        var tipY = y - 9 * cos;
+        dc.setPenWidth(3);
+        dc.drawLine(middle - 9 * sin, y + 9 * cos, tipX, tipY);
+        dc.drawLine(middle - 6 * cos + 3 * sin, y - 6 * sin - 3 * cos, tipX, tipY);
+        dc.drawLine(middle + 6 * cos + 3 * sin, y + 6 * sin - 3 * cos, tipX, tipY);
+        return 24;
     }
 
     protected function hourText(hour as Number) as String {
@@ -297,22 +343,19 @@ class DataFace extends WatchUi.WatchFace {
         return type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? shade(0xFF5A5F) : color;
     }
 
-    // A phone, crossed out. x is its center, y its lower edge, on black.
+    // A phone, crossed out. x is its center, y its lower edge.
     protected function drawPhoneLost(dc as Canvas, x as Number, y as Number) as Void {
         dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(x - 8, y - 27, 16, 27, 3);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x - 5, y - 23, 10, 17);
-        dc.setPenWidth(8);
-        dc.drawLine(x - 12, y - 3, x + 12, y - 24);
-        dc.setColor(ICON, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(3);
+        dc.drawRoundedRectangle(x - 7, y - 26, 14, 25, 3);
         dc.drawLine(x - 12, y - 3, x + 12, y - 24);
     }
 
-    // x is the icon's center, y the text baseline.
+    // x is the icon's center, y the text baseline. All are outlines, outlineWidth() has their widths.
     protected function drawIcon(dc as Canvas, x as Number, y as Number, type as Number) as Void {
-        dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
+        var ink = _ink;
+        dc.setColor(ink == null ? shade(ICON) : ink, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
         switch (type) {
             case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
                 drawWeather(dc, x, y);
@@ -320,107 +363,149 @@ class DataFace extends WatchUi.WatchFace {
             case RAIN:
                 tint(dc, 0x5CC4FF, ICON);
                 // An umbrella.
-                dc.setClip(x - 14, y - 27, 28, 13);
-                dc.fillCircle(x, y - 14, 13);
-                dc.clearClip();
-                dc.setPenWidth(3);
-                dc.drawLine(x, y - 15, x, y - 2);
-                dc.drawArc(x - 4, y - 3, 4, Graphics.ARC_CLOCKWISE, 0, 180);
+                dc.drawArc(x, y - 13, 12, Graphics.ARC_CLOCKWISE, 180, 0);
+                dc.drawLine(x - 12, y - 13, x + 12, y - 13);
+                dc.drawLine(x, y - 13, x, y - 4);
+                dc.drawArc(x - 4, y - 4, 4, Graphics.ARC_CLOCKWISE, 0, 180);
+                break;
+            case UV:
+                tint(dc, 0xFFB020, ICON);
+                // A sun above its name.
+                dc.drawArc(x, y - 13, 10, Graphics.ARC_CLOCKWISE, 180, 0);
+                dc.drawLine(x, y - 29, x, y - 27);
+                dc.drawLine(x - 11, y - 24, x - 10, y - 23);
+                dc.drawLine(x + 11, y - 24, x + 10, y - 23);
+                dc.drawLine(x - 16, y - 14, x - 14, y - 14);
+                dc.drawLine(x + 16, y - 14, x + 14, y - 14);
+                dc.setPenWidth(2);
+                dc.drawLine(x - 9, y - 8, x - 9, y - 4);
+                dc.drawArc(x - 6, y - 4, 3, Graphics.ARC_COUNTER_CLOCKWISE, 180, 0);
+                dc.drawLine(x - 3, y - 4, x - 3, y - 8);
+                dc.drawLine(x + 2, y - 8, x + 6, y);
+                dc.drawLine(x + 6, y, x + 9, y - 8);
+                break;
+            case WIND:
+                tint(dc, 0x5CC4FF, ICON);
+                dc.drawLine(x - 14, y - 16, x + 4, y - 16);
+                dc.drawArc(x + 4, y - 20, 4, Graphics.ARC_COUNTER_CLOCKWISE, 270, 160);
+                dc.drawLine(x - 14, y - 10, x + 10, y - 10);
+                dc.drawArc(x + 10, y - 6, 4, Graphics.ARC_CLOCKWISE, 90, 206);
+                dc.drawLine(x - 10, y - 4, x - 1, y - 4);
+                break;
+            case HIGH_LOW:
+                tint(dc, 0xFF5A5F, ICON);
+                // A thermometer, up and down.
+                dc.drawArc(x - 6, y - 21, 4, Graphics.ARC_CLOCKWISE, 180, 0);
+                dc.drawLine(x - 10, y - 21, x - 10, y - 10);
+                dc.drawLine(x - 2, y - 21, x - 2, y - 10);
+                dc.drawArc(x - 6, y - 5, 6, Graphics.ARC_CLOCKWISE, 52, 128);
+                line(dc, x, y, [8, -24, 8, -16] as Array<Numeric>);
+                line(dc, x, y, [4.5, -20.5, 8, -24, 11.5, -20.5] as Array<Numeric>);
+                line(dc, x, y, [8, -10, 8, -2] as Array<Numeric>);
+                line(dc, x, y, [4.5, -5, 8, -1.5, 11.5, -5] as Array<Numeric>);
                 break;
             case Complications.COMPLICATION_TYPE_RECOVERY_TIME:
                 tint(dc, 0xA8E34B, ICON);
                 // A clock running backwards: the time that is left.
-                dc.setPenWidth(3);
-                dc.drawArc(x + 2, y - 13, 12, Graphics.ARC_CLOCKWISE, 130, 180);
-                polygon(dc, x, y, ARROW_BACK);
-                dc.drawLine(x + 2, y - 20, x + 2, y - 12);
-                dc.drawLine(x + 2, y - 12, x + 8, y - 10);
+                dc.drawArc(x + 2, y - 13, 12, Graphics.ARC_CLOCKWISE, 152, 193);
+                line(dc, x, y, [-10, -24.5, -9, -18, -2.5, -18.5] as Array<Numeric>);
+                line(dc, x, y, [2, -19.5, 2, -12.5, 7, -10] as Array<Numeric>);
                 break;
             case Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE:
                 tint(dc, 0xA8E34B, ICON);
-                dc.fillCircle(x + 5, y - 24, 4);
-                dc.setPenWidth(4);
+                dc.drawCircle(x + 5, y - 24, 3);
                 for (var i = 0; i < RUNNER.size(); i++) {
                     dc.drawLine(x + RUNNER[i][0], y + RUNNER[i][1], x + RUNNER[i][2], y + RUNNER[i][3]);
                 }
                 break;
+            case Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE:
+                tint(dc, 0xA8E34B, ICON);
+                dc.drawCircle(x - 9, y - 6, 6);
+                dc.drawCircle(x + 9, y - 6, 6);
+                line(dc, x, y, BIKE);
+                line(dc, x, y, [-4.5, -16.5, -0.5, -6.5] as Array<Numeric>);
+                line(dc, x, y, [-6, -20, -2, -20] as Array<Numeric>);
+                line(dc, x, y, [9, -6.5, 4.5, -20.5, 8.5, -20.5] as Array<Numeric>);
+                break;
             case Complications.COMPLICATION_TYPE_SUNRISE:
                 tint(dc, 0xFFB020, ICON);
-                polygon(dc, x, y, _sunRises ? ARROW_UP : ARROW_DOWN);
-                dc.fillRectangle(x - 15, y - 3, 30, 3);
-                dc.setClip(x - 15, y - 18, 30, 13);
-                dc.fillCircle(x, y - 5, 10);
-                dc.clearClip();
+                dc.drawLine(x - 14, y - 2, x + 14, y - 2);
+                dc.drawArc(x, y - 7, 9, Graphics.ARC_CLOCKWISE, 180, 0);
+                if (_sunRises) {
+                    line(dc, x, y, [0, -20, 0, -26.5] as Array<Numeric>);
+                    line(dc, x, y, [-4, -23, 0, -26.5, 4, -23] as Array<Numeric>);
+                } else {
+                    line(dc, x, y, [0, -27, 0, -20.5] as Array<Numeric>);
+                    line(dc, x, y, [-4, -24, 0, -20.5, 4, -24] as Array<Numeric>);
+                }
                 break;
             case Complications.COMPLICATION_TYPE_HEART_RATE:
                 tint(dc, 0xFF5A5F, ICON);
-                dc.fillCircle(x - 7, y - 18, 8);
-                dc.fillCircle(x + 7, y - 18, 8);
-                polygon(dc, x, y, HEART);
+                dc.drawArc(x - 5, y - 16, 8, Graphics.ARC_CLOCKWISE, 203, 46);
+                dc.drawArc(x + 5, y - 16, 8, Graphics.ARC_CLOCKWISE, 134, 337);
+                line(dc, x, y, [-12, -13, 0, -1, 12, -13] as Array<Numeric>);
                 break;
             case Complications.COMPLICATION_TYPE_CALORIES:
                 tint(dc, 0xFF8A3D, ICON);
-                polygon(dc, x, y, FLAME);
+                line(dc, x, y, FLAME);
                 break;
             case Complications.COMPLICATION_TYPE_BODY_BATTERY:
                 tint(dc, 0x5CC4FF, ICON);
-                dc.fillCircle(x, y - 22, 5);
-                dc.fillRoundedRectangle(x - 10, y - 16, 20, 18, 6);
-                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                polygon(dc, x, y - 8, BOLT);
+                dc.drawCircle(x, y - 23, 4);
+                dc.drawArc(x - 2, y - 5, 9, Graphics.ARC_CLOCKWISE, 180, 90);
+                dc.drawLine(x - 2, y - 14, x + 2, y - 14);
+                dc.drawArc(x + 2, y - 5, 9, Graphics.ARC_CLOCKWISE, 90, 0);
+                line(dc, x, y, [-11, -5, -11, 0, 11, 0, 11, -5] as Array<Numeric>);
+                dc.setPenWidth(2);
+                line(dc, x, y, [1.5, -11, -2.5, -6.5, 2.5, -6.5, -1.5, -2.5] as Array<Numeric>);
                 break;
             case SLEEP_SCORE:
                 tint(dc, 0xB79BFF, ICON);
                 // A bed.
-                dc.fillRectangle(x - 15, y - 23, 3, 23);
-                dc.fillRectangle(x + 12, y - 9, 3, 9);
-                dc.fillRectangle(x - 15, y - 9, 30, 4);
-                dc.fillCircle(x - 7, y - 14, 4);
-                dc.fillRoundedRectangle(x - 1, y - 18, 16, 8, 3);
+                dc.drawLine(x - 14, y - 23, x - 14, y);
+                line(dc, x, y, [-14, -6, 14, -6, 14, 0] as Array<Numeric>);
+                dc.drawCircle(x - 7, y - 13, 3);
+                dc.drawRoundedRectangle(x - 1, y - 17, 15, 8, 3);
                 break;
             case Complications.COMPLICATION_TYPE_STRESS:
                 tint(dc, 0xFFB020, ICON);
                 // A tense face.
-                dc.fillCircle(x, y - 12, 13);
-                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                dc.fillCircle(x - 5, y - 16, 2);
-                dc.fillCircle(x + 5, y - 16, 2);
+                dc.drawCircle(x, y - 12, 12);
+                dc.fillCircle(x - 4, y - 15, 2);
+                dc.fillCircle(x + 4, y - 15, 2);
                 dc.setPenWidth(2);
-                dc.drawLine(x - 7, y - 5, x - 3, y - 9);
-                dc.drawLine(x - 3, y - 9, x, y - 5);
-                dc.drawLine(x, y - 5, x + 3, y - 9);
-                dc.drawLine(x + 3, y - 9, x + 7, y - 5);
+                line(dc, x, y, [-5.5, -6.5, -2, -9.5, 2, -6.5, 5.5, -9.5] as Array<Numeric>);
                 break;
             case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
                 tint(dc, 0xA8E34B, ICON);
-                dc.fillRectangle(x - 4, y - 27, 8, 3);
-                dc.setPenWidth(3);
+                dc.drawLine(x - 3, y - 26, x + 3, y - 26);
                 dc.drawCircle(x, y - 11, 11);
                 dc.drawLine(x, y - 11, x, y - 18);
                 dc.drawLine(x, y - 11, x + 5, y - 11);
                 break;
             case Complications.COMPLICATION_TYPE_FLOORS_CLIMBED:
                 tint(dc, 0xB79BFF, ICON);
-                polygon(dc, x, y, STAIRS);
+                line(dc, x, y, STAIRS);
                 break;
             case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
                 tint(dc, 0xFFB020, ICON);
-                polygon(dc, x, y, BELL);
-                dc.fillCircle(x, y - 2, 3);
+                line(dc, x, y, BELL_RIGHT);
+                dc.drawArc(x, y - 16, 9, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+                line(dc, x, y, BELL_LEFT);
+                dc.drawLine(x - 2, y - 1, x + 2, y - 1);
                 break;
             case Complications.COMPLICATION_TYPE_CALENDAR_EVENTS:
             case WEEK:
                 tint(dc, 0x5CC4FF, ICON);
-                dc.fillRectangle(x - 8, y - 27, 3, 5);
-                dc.fillRectangle(x + 5, y - 27, 3, 5);
-                dc.fillRoundedRectangle(x - 13, y - 24, 26, 25, 4);
-                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-                dc.fillRectangle(x - 10, y - 17, 20, 2);
+                dc.drawRoundedRectangle(x - 12, y - 23, 25, 23, 4);
+                dc.drawLine(x - 6, y - 27, x - 6, y - 22);
+                dc.drawLine(x + 6, y - 27, x + 6, y - 22);
+                dc.drawLine(x - 12, y - 16, x + 12, y - 16);
                 // One day or one week is marked.
                 if (type == WEEK) {
-                    dc.fillRectangle(x - 9, y - 11, 18, 6);
+                    dc.drawRoundedRectangle(x - 7, y - 10, 15, 5, 1);
                 } else {
-                    dc.fillRectangle(x + 2, y - 10, 6, 6);
+                    dc.drawRoundedRectangle(x + 2, y - 10, 6, 5, 1);
                 }
                 break;
             case ZONE_TIME:
@@ -436,52 +521,56 @@ class DataFace extends WatchUi.WatchFace {
             case Complications.COMPLICATION_TYPE_VO2MAX_RUN:
                 tint(dc, 0xA8E34B, ICON);
                 // A gauge.
-                dc.setPenWidth(5);
-                dc.drawArc(x, y - 9, 12, Graphics.ARC_CLOCKWISE, 210, 330);
-                dc.setPenWidth(3);
-                dc.drawLine(x, y - 9, x + 5, y - 16);
-                dc.fillCircle(x, y - 9, 3);
+                dc.drawArc(x, y - 11, 12, Graphics.ARC_CLOCKWISE, 210, 330);
+                dc.drawLine(x, y - 11, x + 6, y - 18);
+                dc.fillCircle(x, y - 11, 3);
                 break;
             case Complications.COMPLICATION_TYPE_RESPIRATION_RATE:
                 tint(dc, 0x5CC4FF, ICON);
-                dc.fillRectangle(x - 1, y - 27, 3, 13);
-                polygon(dc, x, y, LUNG_LEFT);
-                polygon(dc, x, y, LUNG_RIGHT);
+                dc.drawLine(x, y - 27, x, y - 14);
+                line(dc, x, y, LUNG_LEFT);
+                line(dc, x, y, LUNG_RIGHT);
                 break;
             case Complications.COMPLICATION_TYPE_PULSE_OX:
                 tint(dc, 0xFF5A5F, ICON);
-                dc.fillCircle(x, y - 9, 9);
-                polygon(dc, x, y, DROP);
+                // A drop.
+                line(dc, x, y, [-8, -13.5, 0, -27, 8, -13.5] as Array<Numeric>);
+                dc.drawArc(x, y - 9, 9, Graphics.ARC_COUNTER_CLOCKWISE, 150, 30);
                 break;
             case Complications.COMPLICATION_TYPE_ALTITUDE:
                 dc.setColor(shade(ICON_DIM), Graphics.COLOR_TRANSPARENT);
-                polygon(dc, x, y, MOUNTAIN);
+                line(dc, x, y, MOUNTAIN);
                 dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
-                polygon(dc, x, y, SNOW);
+                line(dc, x, y, SNOW);
                 break;
             case Complications.COMPLICATION_TYPE_STEPS:
                 tint(dc, _accent, ICON);
-                polygon(dc, x, y, SHOE);
-                dc.fillRectangle(x - 16, y - 4, 32, 4);
+                line(dc, x, y, SHOE);
+                dc.drawLine(x - 14, y - 1, x + 14, y - 1);
                 break;
             case Complications.COMPLICATION_TYPE_BATTERY:
                 if (_battery < 20) {
                     dc.setColor(shade(0xFF5A5F), Graphics.COLOR_TRANSPARENT);
                 }
-                dc.fillRoundedRectangle(x - 16, y - 21, 28, 16, 4);
-                dc.fillRectangle(x + 14, y - 16, 3, 6);
+                dc.drawRoundedRectangle(x - 15, y - 20, 26, 15, 4);
+                dc.drawLine(x + 15, y - 15, x + 15, y - 11);
+                // About as wide as the charge, and narrow when it is low.
+                var charge = 18 * _battery / 100;
+                dc.fillRectangle(x - 11, y - 16, _battery < 20 || charge < 4 ? 4 : charge, 7);
                 break;
         }
     }
 
-    protected function polygon(dc as Canvas, x as Number, y as Number, points as Array<Point2D>) as Void {
-        var transform = new Graphics.AffineTransform();
-        transform.translate(x.toFloat(), y.toFloat());
-        dc.fillPolygon(transform.transformPoints(points));
+    // Lines through the points, relative to x and y.
+    private function line(dc as Canvas, x as Number, y as Number, points as Array<Numeric>) as Void {
+        for (var i = 0; i + 3 < points.size(); i += 2) {
+            dc.drawLine(x + points[i], y + points[i + 1], x + points[i + 2], y + points[i + 3]);
+        }
     }
 
     protected function tint(dc as Canvas, color as Number, neutral as Number) as Void {
-        dc.setColor(_colored && !_dim ? color : shade(neutral), Graphics.COLOR_TRANSPARENT);
+        var ink = _ink;
+        dc.setColor(ink != null ? ink : (_colored && !_dim ? color : shade(neutral)), Graphics.COLOR_TRANSPARENT);
     }
 
     protected function shade(color as Number) as Number {
@@ -506,17 +595,24 @@ class DataFace extends WatchUi.WatchFace {
             case Weather.CONDITION_FAIR:
                 if (_sunRises) {
                     // The next event is the sunrise, so it is night.
-                    polygon(dc, x, y, MOON);
+                    line(dc, x, y, MOON);
                 } else {
                     tint(dc, 0xFFB020, ICON);
-                    dc.fillCircle(x, y - 12, 11);
+                    // With rays, a bare circle would not look like a sun.
+                    dc.drawCircle(x, y - 13, 6);
+                    for (var i = 0; i < 8; i++) {
+                        var sin = Math.sin(i * Math.PI / 4).toFloat();
+                        var cos = Math.cos(i * Math.PI / 4).toFloat();
+                        dc.drawLine(x + 11 * sin, y - 13 - 11 * cos, x + 13 * sin, y - 13 - 13 * cos);
+                    }
                 }
                 return;
             case Weather.CONDITION_PARTLY_CLOUDY:
             case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_THIN_CLOUDS:
                 tint(dc, _sunRises ? shade(ICON_DIM) : 0xFFB020, ICON_DIM);
-                dc.fillCircle(x + 8, y - 20, 8);
+                // Open, where the cloud is in front.
+                dc.drawArc(x + 8, y - 20, 6, Graphics.ARC_CLOCKWISE, 163, 315);
                 break;
             case Weather.CONDITION_THUNDERSTORMS:
             case Weather.CONDITION_SCATTERED_THUNDERSTORMS:
@@ -556,28 +652,81 @@ class DataFace extends WatchUi.WatchFace {
                 break;
         }
 
-        // Everything else is a plain cloud.
+        // Everything else is a plain cloud. It makes room for what falls from it.
+        var base = fall == 0 ? y : y - 3;
         dc.setColor(shade(ICON), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x - 9, y - 10, 6);
-        dc.fillCircle(x, y - 15, 9);
-        dc.fillCircle(x + 10, y - 10, 6);
-        dc.fillRectangle(x - 9, y - 12, 19, 8);
+        dc.drawArc(x - 9, base - 8, 6, Graphics.ARC_CLOCKWISE, 270, 90);
+        dc.drawArc(x - 1, base - 11, 8, Graphics.ARC_CLOCKWISE, 164, 24);
+        dc.drawArc(x + 6, base - 8, 6, Graphics.ARC_CLOCKWISE, 90, 270);
+        dc.drawLine(x - 9, base - 2, x + 6, base - 2);
 
         if (fall != 0) {
             tint(dc, fall == 1 ? 0xFFB020 : (fall == 2 ? 0xEEF1F3 : 0x5CC4FF), ICON);
             if (fall == 1) {
-                polygon(dc, x, y, BOLT);
+                dc.setPenWidth(2);
+                line(dc, x, y, BOLT);
             } else if (fall == 2) {
                 dc.fillCircle(x - 7, y + 2, 2);
-                dc.fillCircle(x + 8, y + 2, 2);
+                dc.fillCircle(x + 7, y + 2, 2);
                 dc.fillCircle(x, y + 6, 2);
             } else {
-                dc.fillRectangle(x - 8, y - 1, 3, 7);
-                dc.fillRectangle(x - 1, y - 1, 3, 9);
-                dc.fillRectangle(x + 6, y - 1, 3, 7);
+                dc.drawLine(x - 7, y + 1, x - 7, y + 6);
+                dc.drawLine(x, y + 1, x, y + 8);
+                dc.drawLine(x + 7, y + 1, x + 7, y + 6);
             }
         }
     }
+}
+
+// How wide each icon is drawn, 0 without one: the digital time needs none.
+function outlineWidth(type as Number) as Number {
+    switch (type) {
+        case EMPTY:
+        case TIME:
+            return 0;
+        case UV:
+            return 35;
+        case Complications.COMPLICATION_TYPE_BATTERY:
+        case Complications.COMPLICATION_TYPE_ALTITUDE:
+        case Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE:
+            return 33;
+        case Complications.COMPLICATION_TYPE_CURRENT_WEATHER:
+        case Complications.COMPLICATION_TYPE_STEPS:
+            return 32;
+        case Complications.COMPLICATION_TYPE_SUNRISE:
+        case SLEEP_SCORE:
+        case WIND:
+            return 31;
+        case RAIN:
+            return 28;
+        case Complications.COMPLICATION_TYPE_STRESS:
+            return 27;
+        case HIGH_LOW:
+        case ZONE_TIME:
+        case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
+            return 26;
+        case Complications.COMPLICATION_TYPE_BODY_BATTERY:
+        case Complications.COMPLICATION_TYPE_INTENSITY_MINUTES:
+            return 25;
+        case Complications.COMPLICATION_TYPE_CALORIES:
+            return 23;
+        case Complications.COMPLICATION_TYPE_PULSE_OX:
+            return 21;
+    }
+    // Heart, recovery, run, floors, calendar, week, VO2 max and respiration.
+    return 29;
+}
+
+// "14/6°", or "--" if one of the two is not known. In degrees Celsius, as Garmin delivers them.
+function highLow(high as Numeric?, low as Numeric?, fahrenheit as Boolean) as String {
+    if (high == null || low == null) {
+        return "--";
+    }
+    return degrees(high, fahrenheit) + "/" + degrees(low, fahrenheit) + "°";
+}
+
+function degrees(celsius as Numeric, fahrenheit as Boolean) as Number {
+    return Math.round(fahrenheit ? celsius * 1.8 + 32 : celsius).toNumber();
 }
 
 // percent of color b in color a

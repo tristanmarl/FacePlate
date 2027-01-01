@@ -37,6 +37,9 @@ const RAIN = 1000;
 const WEEK = 1001;
 const ZONE_TIME = 1002;
 const TIME = 1003;
+const UV = 1004;
+const WIND = 1005;
+const HIGH_LOW = 1006;
 // COMPLICATION_TYPE_SLEEP_SCORE, which needs API 6.0.2: the name alone would crash older watches.
 const SLEEP_SCORE = 42;
 
@@ -154,7 +157,7 @@ function openApp(type as Number) as Boolean {
     if (type == EMPTY || type == ZONE_TIME || type == TIME) {
         return false;
     }
-    if (type == RAIN) {
+    if (type == RAIN || type == UV || type == WIND || type == HIGH_LOW) {
         type = Complications.COMPLICATION_TYPE_CURRENT_WEATHER as Number;
     } else if (type == WEEK) {
         type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number;

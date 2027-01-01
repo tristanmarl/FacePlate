@@ -52,7 +52,7 @@ Shared files are in `shared`, the `monkey.jungle` of each app adds them to its o
 
 Drawing the dial takes longest, so a finished picture of it is kept and copied to the screen.
 
-- **TimeFirst** keeps the dial with the arcs and the time. The date, the seconds and the fields are drawn on top each time.
+- **TimeFirst** keeps the dial with the arcs, the icons, the values and the time. The date, the seconds and the number of the heart rate are drawn on top each time.
 - **Pilot** keeps everything but the hands, and a second picture of the empty dial (not on MIP) to clean up with.
 
 Each part of a picture has a text that describes what it shows. If the text is the same, the part is not drawn again. **Anything new in a picture must go into its text, or it stays old.**

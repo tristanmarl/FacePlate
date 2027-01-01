@@ -39,7 +39,7 @@ FIXED = '''_phoneLost = false; _battery = 84; _sunRises = false; _is24Hour = tru
 
 
 def types(*names):
-    return '[' + ', '.join(n if n in ('RAIN', 'EMPTY') else 'Complications.COMPLICATION_TYPE_' + n for n in names) + '] as Array<Number>'
+    return '[' + ', '.join(n if n in ('EMPTY', 'UV', 'WIND', 'HIGH_LOW') else 'Complications.COMPLICATION_TYPE_' + n for n in names) + '] as Array<Number>'
 
 
 def texts(*values):
@@ -60,13 +60,15 @@ def time_first():
         _accent = ACCENTS[s < 8 ? s : (s == 8 ? 0 : 3)];
         {FIXED}
         _fields = {types('CURRENT_WEATHER', 'SUNRISE', 'HEART_RATE', 'CALORIES')}; _values = {texts('12°', '16:07', 62, 164)};
-        _arcTypes = {types('BATTERY', 'STEPS')}; _arcValues = {texts('84%', 7420)};
-        _arcs = [SEGMENTS * 84 / 100, SEGMENTS * 74 / 100] as Array<Number>;
+        _arcTypes = {types('BODY_BATTERY', 'STEPS')}; _arcValues = {texts(64, 7420)};
+        _arcs = [LIT * 64 / 100, LIT * 74 / 100] as Array<Number>;
         if (s == 8) {{
-            _fields = {types('RAIN', 'ALTITUDE', 'RECOVERY_TIME', 'FLOORS_CLIMBED')}; _values = {texts('27%', 512, '12h', 8)};
+            _fields = {types('HIGH_LOW', 'WIND', 'UV', 'FLOORS_CLIMBED')}; _values = {texts('14/6°', 14, 3, 8)};
+            _windBearing = 225;
             _arcTypes = {types('SUNRISE', 'BODY_BATTERY')}; _arcValues = {texts('16:07', 64)};
-            _arcs = [SEGMENTS * 28 / 100, SEGMENTS * 64 / 100] as Array<Number>;
+            _arcs = [LIT * 28 / 100, LIT * 64 / 100] as Array<Number>;
         }}
+        _smallBattery = s != 9;
         if (s == 9) {{
             _fields = {types(*['EMPTY'] * 4)}; _values = {texts('', '', '', '')};
             _arcTypes = {types('EMPTY', 'EMPTY')}; _arcValues = {texts('', '')}; _arcs = [-1, -1] as Array<Number>;

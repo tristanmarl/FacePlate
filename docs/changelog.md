@@ -2,6 +2,10 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
+## Not released yet
+
+Pilot: gray icons are 15 % darker than `ICON` instead of 30 % (Tristan, 2027-01-01, chosen from pictures of 30, 15 and 0 %). As thin outlines, new in 1.11.0, the cloud and the shoe faded into the dial. Only awake on AMOLED, always-on and MIP stay the same. Simulator: unit tests passed on fr965, the face viewed there. Not on a watch yet.
+
 ## 1.11.0
 
 Submitted on 2027-01-01, both apps.

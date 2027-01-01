@@ -568,7 +568,7 @@ class FaceView extends DataFace {
 
     // Gray icons are darker than the values, for the same reason only while awake on AMOLED.
     protected function shade(color as Number) as Number {
-        return !MIP && !_night && (color == ICON || color == ICON_DIM) ? mix(color, 0x000000, 30) : color;
+        return !MIP && !_night && (color == ICON || color == ICON_DIM) ? mix(color, 0x000000, 15) : color;
     }
 
     // Hour marks and numerals.

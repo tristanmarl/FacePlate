@@ -13,7 +13,7 @@ Looking for settings? They are on the watch, not in the phone app: hold UP (or o
 On many analog faces the hands cover the data. On TimeFirst Pilot the fields and the date move aside, every minute, so you can read them at almost any time of day. Large numerals, wide hands, a clear dial: time first, data second.
 
 THE DIAL SHOWS YOUR DAY
-- Triangle at 12: battery level, or Body Battery, sleep score, stress, steps, floors or intensity minutes. Optional: amber with unread notifications
+- Triangle at 12: battery level, or Body Battery, sleep score, stress, steps, floors or intensity minutes. Optional: amber outline with unread notifications
 - Minute ring: steps toward your goal, or any of the other values
 - Battery below 20 %: always shown in red with its exact value
 - Amber dot: the next sunrise or sunset, where the hour hand will be
@@ -61,6 +61,9 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 ## What's new
 
 The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
+
+1.13.1
+- Notification color: the outline of the triangle and the two dots next to it turn amber now, the filling keeps its color
 
 1.13.0
 - New option "Notification color": the triangle turns amber while you have unread notifications, and still shows its value. Off by default, under Data in the settings
@@ -140,7 +143,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.13.0. What's new: the whole text below
+- Version: 1.13.1. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`, the first one as `.gif`

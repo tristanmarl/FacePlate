@@ -82,6 +82,10 @@ class NotifyFace extends FaceView {
         return triangleColor(handsOnly);
     }
 
+    function dots(handsOnly as Boolean) as Number {
+        return dotColor(handsOnly);
+    }
+
     function nightLoad() as Void {
         loadTriangle();
     }
@@ -155,6 +159,8 @@ function notificationColorFollowsRules(logger as Logger) as Boolean {
         Test.assertEqualMessage(face.drawn, 0xFF5A5F, "low battery red wins awake");
         face.nightLoad();
         Test.assertEqualMessage(face.colorOf(true), 0xB23F42, "low battery red wins always-on");
+        Test.assertEqualMessage(face.dots(false), amber, "dots stay amber awake");
+        Test.assertEqualMessage(face.dots(true), dimAmber, "dots stay amber always-on");
 
         // With "None" in the triangle: amber awake (full), still red in hands-only always-on on low battery.
         triedIndex = TRIANGLE;
@@ -202,6 +208,16 @@ function notificationTriangleReturnsToNormal(logger as Logger) as Boolean {
         face.onUpdate(screen.getDc());
         Test.assertEqualMessage(face.draws, afterUnread + 2, "redrawn when unread arrives");
         Test.assertEqualMessage(face.drawn, 0xFFB020, "amber again");
+
+        // With a low battery the triangle stays red, only the dots change.
+        face.battery = 15;
+        face.onExitSleep();
+        face.onUpdate(screen.getDc());
+        var red = face.draws;
+        face.notifications = 0;
+        face.onExitSleep();
+        face.onUpdate(screen.getDc());
+        Test.assertEqualMessage(face.draws, red + 1, "dots redrawn with a low battery");
     } finally {
         Application.Storage.deleteValue(NOTIFY_COLOR);
         face.onHide();

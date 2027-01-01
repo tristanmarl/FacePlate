@@ -2,6 +2,14 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
+## TimeFirst Pilot 1.13.1
+
+Submitted on 2027-01-01.
+
+Pilot: "Notification color" turns the outline of the triangle and the two dots amber, the fill keeps its color (Tristan, from pictures). With a low battery the triangle is red and the dots stay amber. The dots are drawn with the triangle now, not with the dial.
+
+Simulator: unit tests passed for Pilot on fr965, fr70 and fenix7, the new test also covers the dots with a low battery. Viewed with a forced count on fr965 (awake, always-on with a low battery), fr265s and fr255s. Packages for all 55 watches built. Not on a watch.
+
 ## TimeFirst Pilot 1.13.0
 
 Submitted on 2027-01-01.

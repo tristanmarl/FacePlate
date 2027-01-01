@@ -10,7 +10,7 @@ Until 2026-12-28 the apps were called FacePlate and PilotPlate. Tristan renamed 
 
 ## State
 
-TimeFirst 1.13.1 and TimeFirst Pilot 1.13.0 were submitted on 2027-01-01. Changes since then, and what was checked for every version, are in `docs/changelog.md`: **add new entries there, not here.** `docs/performance.md` has times and memory. Nobody here has a MIP watch: readability in the sun and battery there are unknown.
+TimeFirst 1.13.1 and TimeFirst Pilot 1.13.1 were submitted on 2027-01-01. Changes since then, and what was checked for every version, are in `docs/changelog.md`: **add new entries there, not here.** `docs/performance.md` has times and memory. Nobody here has a MIP watch: readability in the sun and battery there are unknown.
 
 ## Store
 

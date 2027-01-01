@@ -301,12 +301,20 @@ class FaceView extends DataFace {
         return alert(_ring, _accent);
     }
 
-    // Red for a low battery wins over amber for unread notifications.
+    // The dots next to the triangle: amber with unread notifications.
+    protected function dotColor(handsOnly as Boolean) as Number {
+        if (handsOnly) {
+            return _unread ? (_bright ? AMBER : mix(AMBER, 0x000000, 30)) : glow(LUME);
+        }
+        return _unread ? AMBER : paint();
+    }
+
+    // Its outline: as the dots, but red for a low battery wins.
     protected function triangleColor(handsOnly as Boolean) as Number {
         if (handsOnly) {
-            return _battery < 20 ? 0xB23F42 : (_unread ? (_bright ? AMBER : mix(AMBER, 0x000000, 30)) : glow(LUME));
+            return _battery < 20 ? 0xB23F42 : dotColor(true);
         }
-        return alert(_triangle, _unread ? AMBER : paint());
+        return alert(_triangle, dotColor(false));
     }
 
     function onUpdate(screen as Dc) as Void {
@@ -450,21 +458,25 @@ class FaceView extends DataFace {
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(x + inner * sin, y + inner * cos, x + outer * sin, y + outer * cos);
         }
-        fillColor(dc, color);
+        fillColor(dc, dotColor(true));
         dc.fillCircle(x - 32, y - 191, 4);
         dc.fillCircle(x + 32, y - 191, 4);
-        // Red with a low battery, amber with unread notifications.
         fillColor(dc, triangleColor(true));
         dc.fillPolygon([[x, y - 200], [x - 24, y - 160], [x + 24, y - 160]] as Array<Point2D>);
+        if (_unread && _battery >= 20) {
+            fillColor(dc, color);
+            dc.fillPolygon(innerPart(x, y, 0));
+        }
         if (_trianglePart < 100) {
             fillColor(dc, Graphics.COLOR_BLACK);
-            dc.fillPolygon(emptyPart(x, y));
+            dc.fillPolygon(innerPart(x, y, _trianglePart));
         }
     }
 
-    // Of the triangle, from its top: it fills by area. x and y are the center of the face.
-    private function emptyPart(x as Number, y as Number) as Array<Point2D> {
-        var empty = Math.sqrt(1 - _trianglePart / 100.0).toFloat();
+    // What a value leaves empty inside the outline of the triangle, from its top: it fills by area. 0 is all of the
+    // inside. x and y are the center of the face.
+    private function innerPart(x as Number, y as Number, part as Number) as Array<Point2D> {
+        var empty = Math.sqrt(1 - part / 100.0).toFloat();
         return [
             [x, y - 192], [x - 18 * empty, y - 192 + 29 * empty], [x + 18 * empty, y - 192 + 29 * empty]
         ] as Array<Point2D>;
@@ -487,7 +499,7 @@ class FaceView extends DataFace {
             _shownSpots = ["", "", "", ""] as Array<String>;
             drawFace(dc);
         }
-        var triangle = [_trianglePart, triangleColor(false)].toString();
+        var triangle = [_trianglePart, triangleColor(false), dotColor(false)].toString();
         if (!triangle.equals(_shownTriangle)) {
             _shownTriangle = triangle;
             drawTriangle(dc);
@@ -627,8 +639,6 @@ class FaceView extends DataFace {
             }
         }
 
-        dc.fillCircle(195, 36, 4);
-        dc.fillCircle(259, 36, 4);
         for (var i = 0; i < NUMERALS.size(); i++) {
             drawDigit(dc, NUMERALS[i][0], NUMERALS[i][1], NUMERALS[i][2]);
         }
@@ -654,7 +664,7 @@ class FaceView extends DataFace {
         }
     }
 
-    // Its area is the value, emptied from the top. Luminous paint in a steel frame.
+    // Its area is the value, emptied from the top. Luminous paint in a steel frame, with a dot on each side.
     protected function drawTriangle(dc as Canvas) as Void {
         var points = [[227, 27], [203, 67], [251, 67]] as Array<Point2D>;
         clean(dc, 201, 25, 52, 44);
@@ -664,10 +674,19 @@ class FaceView extends DataFace {
             dc.setColor(0xAEB5BB, Graphics.COLOR_TRANSPARENT);
             outline(dc, points, 2);
         }
+        if (_unread) {
+            dc.setColor(alert(_triangle, paint()), Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(innerPart(C, C, 0));
+        }
         if (_trianglePart < 100) {
             dc.setColor(0x1C2126, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon(emptyPart(C, C));
+            dc.fillPolygon(innerPart(C, C, _trianglePart));
         }
+        clean(dc, 189, 30, 12, 12);
+        clean(dc, 253, 30, 12, 12);
+        dc.setColor(dotColor(false), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(195, 36, 4);
+        dc.fillCircle(259, 36, 4);
     }
 
     // x and y are the way from its place, not zero only in always-on.

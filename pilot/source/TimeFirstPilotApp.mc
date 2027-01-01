@@ -180,6 +180,11 @@ function dataMenu() as Menu2 {
         [TRIANGLE, 0, 1, 2, RING, SUN, ZONE_MARKER] as Array<Number>);
 }
 
+function alwaysOnMenu() as Menu2 {
+    return settingsMenu("Always-on", ["Show", "Color", "Brightness"] as Array<String>,
+        [ALWAYS_ON, AOD_COLOR, BRIGHTNESS] as Array<Number>);
+}
+
 // The middle of the name in the preview, low enough to leave the icons visible.
 const PREVIEW_Y = 399;
 

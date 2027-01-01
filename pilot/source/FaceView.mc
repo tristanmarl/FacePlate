@@ -24,6 +24,10 @@ class FaceView extends DataFace {
     private const LUME = 0xE4F3D3;
     // Date and values on AMOLED, calmer than numerals and hands. MIP needs the contrast of WHITE.
     private const DATA = 0xB8BEC4;
+    // Luminous paint in always-on at its brightest, with the setting AOD_COLOR at 0.
+    private const GLOW = 0x78FFA2;
+    // The same with normal brightness.
+    private const NIGHT = 0x46945E;
     // The date in always-on with the hands only.
     private const DIM = 0x9C9C9C;
 
@@ -75,6 +79,8 @@ class FaceView extends DataFace {
     private const SECOND = [[0, 40], [0, -212], [0, 54], [0, 36]] as Array<Array<Number> >;
     private const SECOND_SHADOW = [[-2, 54], [-2, -212], [2, -212], [2, 54]] as Array<Array<Number> >;
 
+    // Always-on glows green like luminous paint, otherwise its colors are those of the awake face.
+    private var _lume as Boolean = true;
     // Garmin's scalable system fonts, nothing is bundled.
     private var _dataFont as FontType;
     private var _aodDateFont as FontType;
@@ -183,6 +189,7 @@ class FaceView extends DataFace {
         // See-through hands have a root instead of paint.
         _turnedAngle = [-1.0, -1.0] as Array<Decimal>;
         _wholeDial = setting(ALWAYS_ON) == 1;
+        _lume = setting(AOD_COLOR) == 0;
         load();
         // Being tried out in the settings.
         if (triedIndex == ALWAYS_ON || triedIndex == AOD_COLOR || triedIndex == BRIGHTNESS) {
@@ -569,6 +576,15 @@ class FaceView extends DataFace {
     // Gray icons are darker than the values, for the same reason only while awake on AMOLED.
     protected function shade(color as Number) as Number {
         return !MIP && !_night && (color == ICON || color == ICON_DIM) ? mix(color, 0x000000, 15) : color;
+    }
+
+    // The hands in always-on, color is theirs while awake.
+    private function glow(color as Number) as Number {
+        if (_lume) {
+            return _bright ? GLOW : NIGHT;
+        }
+        // As much darker as NIGHT is than GLOW.
+        return _bright ? color : mix(color, 0x000000, 42);
     }
 
     // Hour marks and numerals.

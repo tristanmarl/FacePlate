@@ -24,7 +24,7 @@ const DATE = 9;
 const SECONDS = 10;
 const BRIGHTNESS = 11;
 const ZONE = 12;
-const AOD_COLOR = 13;
+// 13 was the color of always-on up to 1.11.0, never use it again.
 const BATTERY = 14;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
@@ -112,9 +112,6 @@ function choiceNames(index as Number) as Array<String> {
     if (index == ALWAYS_ON) {
         return ["Time & date", "All data"] as Array<String>;
     }
-    if (index == AOD_COLOR) {
-        return ["Green", "As awake"] as Array<String>;
-    }
     if (index == BRIGHTNESS) {
         return ["Normal", "Bright"] as Array<String>;
     }
@@ -137,7 +134,7 @@ function choiceValues(index as Number) as Array<Number> {
     if (index == ALWAYS_ON) {
         return [0, 2] as Array<Number>;
     }
-    if (index == DATE || index == BRIGHTNESS || index == AOD_COLOR) {
+    if (index == DATE || index == BRIGHTNESS) {
         return [0, 1] as Array<Number>;
     }
     if (index == ZONE) {
@@ -151,7 +148,7 @@ function choiceValues(index as Number) as Array<Number> {
 
 // Tried out on the face itself, everything else is chosen from a list.
 function isLook(index as Number) as Boolean {
-    return index == ACCENT || index == ALWAYS_ON || index == AOD_COLOR || index == BRIGHTNESS || index == DATE;
+    return index == ACCENT || index == ALWAYS_ON || index == BRIGHTNESS || index == DATE;
 }
 
 // On or off, right in the menu.
@@ -169,6 +166,11 @@ function dataMenu() as Menu2 {
     return settingsMenu("Data",
         ["Top arc", "Field 1", "Field 2", "Field 3", "Field 4", "Bottom arc", "Small battery"] as Array<String>,
         [TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, BATTERY] as Array<Number>);
+}
+
+function alwaysOnMenu() as Menu2 {
+    return settingsMenu("Always-on", ["Show", "Brightness"] as Array<String>,
+        [ALWAYS_ON, BRIGHTNESS] as Array<Number>);
 }
 
 // The middle of the name in the preview: it covers the lower fields and nothing else.

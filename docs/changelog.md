@@ -6,6 +6,8 @@ What changed in each version and what was checked, the newest first. These are w
 
 Pilot: gray icons are 15 % darker than `ICON` instead of 30 % (Tristan, 2027-01-01, chosen from pictures of 30, 15 and 0 %). As thin outlines, new in 1.11.0, the cloud and the shoe faded into the dial. Only awake on AMOLED, always-on and MIP stay the same. Simulator: unit tests passed on fr965, the face viewed there. Not on a watch yet.
 
+TimeFirst: the time in always-on is as large as awake (172 instead of 148), still thin, always in the colors of the awake face and with a darker date. The setting "Always-on color" is gone (Tristan, fewer options; number 13 stays unused), Pilot keeps it. Normal is 34 % darker than awake, Bright 10 %. Light at 10:08, time and date, computed from simulator captures on the fr965, before to now: Normal 1.6 to 2.7 % of full white, Bright 5.6 to 5.3, with all data 3.5 and 6.1. `glow()`, `GLOW` and `NIGHT` are only in Pilot now, whose look is the same, and each app has its own `alwaysOnMenu()`. 24 hours simulated on the fr965 in yellow, Bright, all data and full arcs: no burn-in, peak 6.89 % of the allowed 10 %. Unit tests passed on fr965 in both apps, always-on viewed on fr965 and fr265s. Not on a watch yet.
+
 ## 1.11.0
 
 Submitted on 2027-01-01, both apps.

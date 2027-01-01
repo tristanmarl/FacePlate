@@ -15,10 +15,6 @@ class DataFace extends WatchUi.WatchFace {
     protected const WHITE = 0xEEF1F3;
     // Gray icons. ICON_DIM in Look.mc is for the parts of them that stand back.
     protected const ICON = 0xB8C0C7;
-    // Luminous paint in always-on: the hands or the time, with the setting AOD_COLOR at Lume.
-    protected const NIGHT = 0x46945E;
-    // The same at its brightest.
-    protected const GLOW = 0x78FFA2;
 
     // English whatever the watch's language is, unless the setting DATE says otherwise.
     protected const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
@@ -63,10 +59,8 @@ class DataFace extends WatchUi.WatchFace {
     protected var _dim as Boolean = false;
     // One color for the next icon, whatever the setting ICONS says.
     protected var _ink as Number? = null;
-    // Time and date in always-on are as bright as they can be.
+    // Always-on is brighter.
     protected var _bright as Boolean = false;
-    // Always-on glows green like luminous paint, otherwise its colors are those of the awake face.
-    protected var _lume as Boolean = true;
     // The date in the watch's language.
     protected var _translated as Boolean = false;
 
@@ -129,7 +123,6 @@ class DataFace extends WatchUi.WatchFace {
         _accent = setting(ACCENT);
         _colored = setting(ICONS) == 1;
         _bright = setting(BRIGHTNESS) == 1;
-        _lume = setting(AOD_COLOR) == 0;
         _translated = setting(DATE) == 1 && dateTranslates();
     }
 
@@ -575,15 +568,6 @@ class DataFace extends WatchUi.WatchFace {
 
     protected function shade(color as Number) as Number {
         return _dim ? mix(color, 0x000000, 30) : color;
-    }
-
-    // The time or the hands in always-on, color is theirs while awake.
-    protected function glow(color as Number) as Number {
-        if (_lume) {
-            return _bright ? GLOW : NIGHT;
-        }
-        // As much darker as NIGHT is than GLOW.
-        return _bright ? color : mix(color, 0x000000, 42);
     }
 
     protected function drawWeather(dc as Canvas, x as Number, y as Number) as Void {

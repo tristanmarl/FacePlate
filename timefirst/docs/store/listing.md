@@ -32,7 +32,7 @@ YOUR LOOK
 - As much or as little as you like: arcs, fields, small battery and seconds can be switched off, down to just time and date
 - Date in English or in the language of your watch
 - AMOLED: always-on display with just time and date or with all your data, normal or bright
-- Always-on time in green like lume, or in the colors of the awake face with your accent for the minutes
+- Always-on time as large as on the awake face, in the same colors
 - MIP: the whole face stays visible, updated every minute
 
 PHONE OUT OF REACH

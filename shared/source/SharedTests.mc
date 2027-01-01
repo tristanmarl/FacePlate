@@ -164,6 +164,7 @@ function settingsOpen(logger as Logger) as Boolean {
     var menu = (Application.getApp().getSettingsView() as Array)[0] as Menu2;
     Test.assert(menu.getItem(0) != null);
     Test.assert(dataMenu().getItem(0) != null);
+    Test.assert(alwaysOnMenu().getItem(0) != null);
     var screen = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)})
         .get() as BufferedBitmap;
     for (var i = 0; i < DEFAULTS.size(); i++) {

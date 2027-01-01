@@ -68,7 +68,8 @@ class FaceView extends DataFace {
         _smallDateFont = font("RobotoCondensedBold", 60);
         _labelFont = font("RobotoCondensedBold", 41);
         _secondFont = font("RobotoCondensedBold", 38);
-        _aodTimeFont = font("RobotoCondensedRegular", 148);
+        // As large as awake but thin, for less light.
+        _aodTimeFont = font("RobotoCondensedRegular", 172);
         _aodDateFont = font("RobotoCondensedRegular", 59);
         _aodLabelFont = font("RobotoCondensedRegular", 41);
     }
@@ -92,7 +93,7 @@ class FaceView extends DataFace {
         _smallBattery = setting(BATTERY) == 1;
         load();
         // Being tried out in the settings.
-        if (triedIndex == ALWAYS_ON || triedIndex == AOD_COLOR || triedIndex == BRIGHTNESS) {
+        if (triedIndex == ALWAYS_ON || triedIndex == BRIGHTNESS) {
             onEnterSleep();
         }
     }
@@ -162,12 +163,14 @@ class FaceView extends DataFace {
             // Burn-in protection: a loop of 16 places within 4 px of the center, one step a minute.
             var x = (today.min % 16 - 8).abs() - 4;
             var y = ((today.min + 4) % 16 - 8).abs() - 4;
-            dc.setColor(_bright ? WHITE : 0x9C9C9C, Graphics.COLOR_TRANSPARENT);
+            // Darker than the time, which comes first.
+            dc.setColor(_bright ? 0x9C9C9C : 0x7C7C7C, Graphics.COLOR_TRANSPARENT);
             text(dc, C + x, 138 + y, _aodDateFont, date, Graphics.TEXT_JUSTIFY_CENTER);
             var middle = C + x + timeShift(dc, _aodTimeFont, hour, minute);
-            drawDimTime(dc, middle, 272 + y, ":", 0xC4C9CF, Graphics.TEXT_JUSTIFY_CENTER);
-            drawDimTime(dc, middle - 18, 272 + y, hour, WHITE, Graphics.TEXT_JUSTIFY_RIGHT);
-            drawDimTime(dc, middle + 18, 272 + y, minute, _accent, Graphics.TEXT_JUSTIFY_LEFT);
+            // Size and place as awake, so that nothing jumps.
+            drawDimTime(dc, middle, 279 + y, ":", 0xC4C9CF, Graphics.TEXT_JUSTIFY_CENTER);
+            drawDimTime(dc, middle - 21, 279 + y, hour, WHITE, Graphics.TEXT_JUSTIFY_RIGHT);
+            drawDimTime(dc, middle + 21, 279 + y, minute, _accent, Graphics.TEXT_JUSTIFY_LEFT);
             _dim = true;
             if (_alwaysOn == 2) {
                 load();
@@ -308,10 +311,10 @@ class FaceView extends DataFace {
         }
     }
 
-    // Part of the time in always-on.
+    // Part of the time in always-on. Not at full brightness, because of the burn-in limit.
     private function drawDimTime(dc as Canvas, x as Number, y as Number, value as String,
             color as Number, justify as TextJustification) as Void {
-        dc.setColor(glow(color), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(mix(color, 0x000000, _bright ? 10 : 34), Graphics.COLOR_TRANSPARENT);
         text(dc, x, y, _aodTimeFont, value, justify);
     }
 

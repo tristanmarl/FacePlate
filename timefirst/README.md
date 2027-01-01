@@ -22,7 +22,7 @@ Watch face for Garmin watches with a round AMOLED or MIP display, such as the Fo
 - **Second time zone:** UTC (the default) or one of 22 cities, with daylight saving. The list of cities opens when a field is set to "Second time zone", all fields share one city.
 - **Press and hold** on a field or an arc opens Garmin's app for it, on the date the calendar.
 - **Phone out of reach:** a crossed out phone appears above the seconds.
-- **Always-on (AMOLED):** time and date, or all data. The time glows green like lume, or keeps the colors of the awake face (the accent for the minutes). Everything moves one pixel a minute within 4 px of the center (burn-in protection).
+- **Always-on (AMOLED):** time and date, or all data. The time is as large as on the awake face and keeps its colors (the accent for the minutes). Everything moves one pixel a minute within 4 px of the center (burn-in protection).
 - **Units:** 12/24 hours, °C/°F, meters/feet and km/miles follow the watch settings.
 - **Language:** menu and field names are in English. The date can follow the watch language, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese.
 
@@ -30,7 +30,7 @@ Watch face for Garmin watches with a round AMOLED or MIP display, such as the Fo
 
 On the watch only: watch face list > TimeFirst > Customize.
 
-- What can be set: the four fields and two arcs (under "Data"), the color, the icons (colored or gray), the seconds and the small battery (on or off), always-on with its color and brightness, the city of the second time zone, and the language of the date.
+- What can be set: the four fields and two arcs (under "Data"), the color, the icons (colored or gray), the seconds and the small battery (on or off), always-on with its brightness, the city of the second time zone, and the language of the date.
 - Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - "Date language" is only there if the watch has another language than English that the face can write.
 

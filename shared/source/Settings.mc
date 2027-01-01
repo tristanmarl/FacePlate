@@ -10,7 +10,7 @@ import Toybox.WatchUi;
 
 // How settings are stored, chosen and tried out. The same file in TimeFirst and TimeFirst Pilot. What there is to
 // choose is in the app's own file: DEFAULTS, FIELDS, choiceNames(), choiceValues(), isLook(), isSwitch(), needsZone(),
-// dataMenu().
+// dataMenu(), alwaysOnMenu().
 
 // Entries of the main menu that open a menu of their own, not settings.
 const DATA_MENU = 100;
@@ -186,8 +186,7 @@ class SettingsDelegate extends WatchUi.Menu2InputDelegate {
         } else if (index == DATA_MENU) {
             open(dataMenu());
         } else if (index == ALWAYS_ON_MENU) {
-            open(settingsMenu("Always-on", ["Show", "Color", "Brightness"] as Array<String>,
-                [ALWAYS_ON, AOD_COLOR, BRIGHTNESS] as Array<Number>));
+            open(alwaysOnMenu());
         } else if (isLook(index)) {
             // A look: tried out on the face itself.
             var view = new PreviewView(index);

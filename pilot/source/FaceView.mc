@@ -126,6 +126,9 @@ class FaceView extends DataFace {
     private var _ringPart as Number = 0;
     private var _triangle as Number = 0;
     private var _trianglePart as Number = 0;
+    // Whether unread notifications turn the triangle amber, and whether there are any.
+    private var _notifyColor as Boolean = false;
+    private var _unread as Boolean = false;
     private var _sunAngle as Decimal? = null;
     // Whether the second time zone has a marker, a triangle, and its angle.
     private var _zoneMarker as Boolean = false;
@@ -183,6 +186,7 @@ class FaceView extends DataFace {
         loadLook();
         _ring = setting(RING);
         _triangle = setting(TRIANGLE);
+        _notifyColor = setting(NOTIFY_COLOR) == 1;
         _zoneMarker = setting(ZONE_MARKER) == 1;
         _secondHand = setting(SECOND_HAND);
         _hands = setting(HANDS);
@@ -247,6 +251,7 @@ class FaceView extends DataFace {
         loadData();
         _ringPart = percentOf(_ring);
         fillTriangle(_triangle);
+        _unread = hasUnread();
 
         // Its place on the 12 hour dial.
         var next = _nextSun;
@@ -267,9 +272,18 @@ class FaceView extends DataFace {
         _trianglePart = part < 0 ? 0 : (part > 100 ? 100 : part);
     }
 
+    // Only read when the setting is on.
+    private function hasUnread() as Boolean {
+        if (!_notifyColor) {
+            return false;
+        }
+        var count = read(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
+        return count instanceof Number && count > 0;
+    }
+
     // For always-on with the hands only, once a minute: the triangle is all the data there. A low battery takes it, as
     // it takes the top field while awake.
-    private function loadTriangle() as Void {
+    protected function loadTriangle() as Void {
         _battery = System.getSystemStats().battery.toNumber();
         var type = _battery < 20 ? Complications.COMPLICATION_TYPE_BATTERY as Number : _triangle;
         if (type == Complications.COMPLICATION_TYPE_STEPS || type == Complications.COMPLICATION_TYPE_FLOORS_CLIMBED
@@ -280,10 +294,19 @@ class FaceView extends DataFace {
             _steps = steps == null ? 0 : steps;
         }
         fillTriangle(type);
+        _unread = hasUnread();
     }
 
     private function ringColor() as Number {
         return alert(_ring, _accent);
+    }
+
+    // Red for a low battery wins over amber for unread notifications.
+    protected function triangleColor(handsOnly as Boolean) as Number {
+        if (handsOnly) {
+            return _battery < 20 ? 0xB23F42 : (_unread ? (_bright ? AMBER : mix(AMBER, 0x000000, 30)) : glow(LUME));
+        }
+        return alert(_triangle, _unread ? AMBER : paint());
     }
 
     function onUpdate(screen as Dc) as Void {
@@ -430,8 +453,8 @@ class FaceView extends DataFace {
         fillColor(dc, color);
         dc.fillCircle(x - 32, y - 191, 4);
         dc.fillCircle(x + 32, y - 191, 4);
-        // Red with a low battery.
-        fillColor(dc, _battery < 20 ? 0xB23F42 : color);
+        // Red with a low battery, amber with unread notifications.
+        fillColor(dc, triangleColor(true));
         dc.fillPolygon([[x, y - 200], [x - 24, y - 160], [x + 24, y - 160]] as Array<Point2D>);
         if (_trianglePart < 100) {
             fillColor(dc, Graphics.COLOR_BLACK);
@@ -464,7 +487,7 @@ class FaceView extends DataFace {
             _shownSpots = ["", "", "", ""] as Array<String>;
             drawFace(dc);
         }
-        var triangle = [_trianglePart, alert(_triangle, paint())].toString();
+        var triangle = [_trianglePart, triangleColor(false)].toString();
         if (!triangle.equals(_shownTriangle)) {
             _shownTriangle = triangle;
             drawTriangle(dc);
@@ -522,7 +545,7 @@ class FaceView extends DataFace {
             var sunY = C - 215 * Math.cos(sunAngle).toFloat();
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(sunX, sunY, 10);
-            dc.setColor(0xFFB020, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(AMBER, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(sunX, sunY, 7);
         }
 
@@ -632,10 +655,10 @@ class FaceView extends DataFace {
     }
 
     // Its area is the value, emptied from the top. Luminous paint in a steel frame.
-    private function drawTriangle(dc as Canvas) as Void {
+    protected function drawTriangle(dc as Canvas) as Void {
         var points = [[227, 27], [203, 67], [251, 67]] as Array<Point2D>;
         clean(dc, 201, 25, 52, 44);
-        dc.setColor(alert(_triangle, paint()), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(triangleColor(false), Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon(points);
         if (!MIP && !_night) {
             dc.setColor(0xAEB5BB, Graphics.COLOR_TRANSPARENT);

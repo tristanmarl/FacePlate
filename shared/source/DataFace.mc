@@ -15,6 +15,7 @@ class DataFace extends WatchUi.WatchFace {
     protected const WHITE = 0xEEF1F3;
     // Gray icons. ICON_DIM in Look.mc is for the parts of them that stand back.
     protected const ICON = 0xB8C0C7;
+    protected const AMBER = 0xFFB020;
 
     // English whatever the watch's language is, unless the setting DATE says otherwise.
     protected const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
@@ -364,7 +365,7 @@ class DataFace extends WatchUi.WatchFace {
                 dc.drawArc(x - 4, y - 4, 4, Graphics.ARC_CLOCKWISE, 0, 180);
                 break;
             case UV:
-                tint(dc, 0xFFB020, ICON);
+                tint(dc, AMBER, ICON);
                 // A sun above its name.
                 dc.drawArc(x, y - 13, 10, Graphics.ARC_CLOCKWISE, 180, 0);
                 dc.drawLine(x, y - 29, x, y - 27);
@@ -423,7 +424,7 @@ class DataFace extends WatchUi.WatchFace {
                 line(dc, x, y, [9, -6.5, 4.5, -20.5, 8.5, -20.5] as Array<Numeric>);
                 break;
             case Complications.COMPLICATION_TYPE_SUNRISE:
-                tint(dc, 0xFFB020, ICON);
+                tint(dc, AMBER, ICON);
                 dc.drawLine(x - 14, y - 2, x + 14, y - 2);
                 dc.drawArc(x, y - 7, 9, Graphics.ARC_CLOCKWISE, 180, 0);
                 if (_sunRises) {
@@ -463,7 +464,7 @@ class DataFace extends WatchUi.WatchFace {
                 dc.drawRoundedRectangle(x - 1, y - 17, 15, 8, 3);
                 break;
             case Complications.COMPLICATION_TYPE_STRESS:
-                tint(dc, 0xFFB020, ICON);
+                tint(dc, AMBER, ICON);
                 // A tense face.
                 dc.drawCircle(x, y - 12, 12);
                 dc.fillCircle(x - 4, y - 15, 2);
@@ -483,7 +484,7 @@ class DataFace extends WatchUi.WatchFace {
                 line(dc, x, y, STAIRS);
                 break;
             case Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT:
-                tint(dc, 0xFFB020, ICON);
+                tint(dc, AMBER, ICON);
                 line(dc, x, y, BELL_RIGHT);
                 dc.drawArc(x, y - 16, 9, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
                 line(dc, x, y, BELL_LEFT);
@@ -583,7 +584,7 @@ class DataFace extends WatchUi.WatchFace {
                     // The next event is the sunrise, so it is night.
                     line(dc, x, y, MOON);
                 } else {
-                    tint(dc, 0xFFB020, ICON);
+                    tint(dc, AMBER, ICON);
                     // With rays, a bare circle would not look like a sun.
                     dc.drawCircle(x, y - 13, 6);
                     for (var i = 0; i < 8; i++) {
@@ -596,7 +597,7 @@ class DataFace extends WatchUi.WatchFace {
             case Weather.CONDITION_PARTLY_CLOUDY:
             case Weather.CONDITION_PARTLY_CLEAR:
             case Weather.CONDITION_THIN_CLOUDS:
-                tint(dc, _sunRises ? shade(ICON_DIM) : 0xFFB020, ICON_DIM);
+                tint(dc, _sunRises ? shade(ICON_DIM) : AMBER, ICON_DIM);
                 // Open, where the cloud is in front.
                 dc.drawArc(x + 8, y - 20, 6, Graphics.ARC_CLOCKWISE, 163, 315);
                 break;
@@ -647,7 +648,7 @@ class DataFace extends WatchUi.WatchFace {
         dc.drawLine(x - 9, base - 2, x + 6, base - 2);
 
         if (fall != 0) {
-            tint(dc, fall == 1 ? 0xFFB020 : (fall == 2 ? 0xEEF1F3 : 0x5CC4FF), ICON);
+            tint(dc, fall == 1 ? AMBER : (fall == 2 ? 0xEEF1F3 : 0x5CC4FF), ICON);
             if (fall == 1) {
                 dc.setPenWidth(2);
                 line(dc, x, y, BOLT);

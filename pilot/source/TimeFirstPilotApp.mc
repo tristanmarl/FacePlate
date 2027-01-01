@@ -10,7 +10,7 @@ import Toybox.WatchUi;
 // 9 the weekday (0 English, 1 the watch's language), 10 the triangle, 11 always-on
 // (0 the hands, 1 the whole dial), 12 its light (0 normal, 1 bright), 13 the second time zone (1 UTC, from 2 a city,
 // see ZONES), 14 its marker on the dial (0 off, 1 on), 15 the color of
-// always-on (0 green, 1 as awake).
+// always-on (0 green, 1 as awake), 16 notification color on the triangle (0 off, 1 on).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 3;
 const SECOND_HAND = 4;
@@ -25,6 +25,7 @@ const BRIGHTNESS = 12;
 const ZONE = 13;
 const ZONE_MARKER = 14;
 const AOD_COLOR = 15;
+const NOTIFY_COLOR = 16;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_HEART_RATE,
@@ -40,6 +41,7 @@ const DEFAULTS = [
     0,
     0,
     1,
+    0,
     0,
     0
 ] as Array<Number>;
@@ -123,6 +125,7 @@ function choiceNames(index as Number) as Array<String> {
         case ICONS:
         case SUN:
         case ZONE_MARKER:
+        case NOTIFY_COLOR:
             return ["On", "Off"] as Array<String>;
         case DATE:
             return ["English", "As on watch"] as Array<String>;
@@ -150,6 +153,7 @@ function choiceValues(index as Number) as Array<Number> {
         case ICONS:
         case SUN:
         case ZONE_MARKER:
+        case NOTIFY_COLOR:
             return [1, 0] as Array<Number>;
         case ZONE:
             return ZONES;
@@ -165,7 +169,7 @@ function isLook(index as Number) as Boolean {
 
 // On or off, right in the menu.
 function isSwitch(index as Number) as Boolean {
-    return index == ICONS || index == SUN;
+    return index == ICONS || index == SUN || index == NOTIFY_COLOR;
 }
 
 // Whether a choice asks for the city of the second time zone too.
@@ -176,8 +180,9 @@ function needsZone(index as Number, value as Number) as Boolean {
 // The data as on the face, from the triangle down, then what is on the dial.
 function dataMenu() as Menu2 {
     return settingsMenu("Data",
-        ["Triangle", "Top", "Left", "Bottom", "Minute ring", "Sun dot", "Time zone marker"] as Array<String>,
-        [TRIANGLE, 0, 1, 2, RING, SUN, ZONE_MARKER] as Array<Number>);
+        ["Triangle", "Notification color", "Top", "Left", "Bottom", "Minute ring", "Sun dot",
+            "Time zone marker"] as Array<String>,
+        [TRIANGLE, NOTIFY_COLOR, 0, 1, 2, RING, SUN, ZONE_MARKER] as Array<Number>);
 }
 
 function alwaysOnMenu() as Menu2 {

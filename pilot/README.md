@@ -17,7 +17,7 @@ Analog watch face in the style of a classic pilot's watch, for Garmin watches wi
 
 The dial itself shows:
 
-- The triangle at 12 is the battery and empties from the top. It can show any value of the minute ring instead, or be plain. A battery below 20 % turns it red, the top field then shows the exact value, unless a field shows it already, and in always-on with the hands only the triangle shows it in red.
+- The triangle at 12 is the battery and empties from the top. It can show any value of the minute ring instead, or be plain. A battery below 20 % turns it red, the top field then shows the exact value, unless a field shows it already, and in always-on with the hands only the triangle shows it in red. With "Notification color" on, the triangle turns amber while there are unread notifications (off by default), and its fill still shows the value.
 - The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, sleep score, battery, stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
 - The amber dot sits where the hour hand will be at the next sunrise or sunset. It can be off.
 - A white triangle can show the second time zone where its hour hand would be, the same zone as the field: UTC (the default) or one of 22 cities, with daylight saving. The marker is off by default.
@@ -38,7 +38,7 @@ More:
 
 On the watch only: watch face list > TimeFirst Pilot > Customize.
 
-- What can be set: the fields, the triangle, the minute ring, the sun dot and the marker of the second time zone (under "Data"), its city, the color, the icons (colored or gray), the second hand, what happens to data under the hands, always-on (hands or whole dial) with its color (green or as awake) and brightness, and the language of the weekday.
+- What can be set: the fields, the triangle and its notification color, the minute ring, the sun dot and the marker of the second time zone (under "Data"), its city, the color, the icons (colored or gray), the second hand, what happens to data under the hands, always-on (hands or whole dial) with its color (green or as awake) and brightness, and the language of the weekday.
 - Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - The list of cities opens when a field is set to "Second time zone" or the marker is switched on, both share one city.
 - "Date language" is only there if the watch has another language than English that the face can write.

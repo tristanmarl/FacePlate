@@ -2,6 +2,16 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
+## TimeFirst Pilot 1.13.0
+
+Submitted on 2027-01-01.
+
+Pilot: "Notification color" (setting 16, a switch below "Triangle", off by default), asked for by a user. While there are unread notifications the triangle is amber, its fill still shows its value. A low battery stays red. Off, the count is not read.
+
+Both apps: the amber of icons and sun dot has one name (`AMBER`), same color.
+
+Simulator, 2027-01-01: unit tests passed for Pilot on fr965, fr70 and fenix7, for TimeFirst on fr965. New tests `notificationColorFollowsRules` and `notificationTriangleReturnsToNormal`, both fail on fr965 without the color in `_shownTriangle`. Viewed with a forced count on fr965 (awake, always-on with the hands, Bright and the whole dial), fr265s and fr255s. Packages for all 55 watches built, `era` showed no crash reports. Not measured: the time of the extra read. Not on a watch.
+
 ## TimeFirst 1.13.1, TimeFirst Pilot 1.12.1
 
 Submitted on 2027-01-01.

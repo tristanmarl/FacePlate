@@ -68,6 +68,7 @@ A setting is a number stored under a number. After a release neither may change 
 
 - No value: `--`, and an empty arc.
 - Something not every watch has: checked before use, because the compiler accepts it and the face then stops. `everyChoiceDraws` tries every choice.
+- No graphics memory: no kept picture, and Garmin's fonts instead of the bundled ones. `fullMemoryDraws` tries it.
 - Odd or missing data: `oddDataDraws` tries it, with a low battery and every kind of weather.
 
 ## Tried and dropped

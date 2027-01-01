@@ -31,7 +31,8 @@ APPS = [
     ('TF', 'timefirst', 'TimeFirstApp', [('1.8.0', 'v1.8.0'), ('1.10.1', 'timefirst-v1.10.1'), ('NOW', None)]),
     ('Pilot', 'pilot', 'TimeFirstPilotApp', [('1.8.0', 'pilot-v1.8.0'), ('1.10.1', 'pilot-v1.10.1'), ('NOW', None)]),
 ]
-BUDGET_DEVICES = ['fr965', 'fr265s', 'fenix7']
+# The Forerunner 255S has half the watchdog of the others.
+BUDGET_DEVICES = ['fr965', 'fr265s', 'fenix7', 'fr255s']
 # A moment for the builds that need a fixed one.
 MOMENT = 'Gregorian.moment({:year => 2026, :month => 6, :day => 15, :hour => 8, :minute => 8})'
 

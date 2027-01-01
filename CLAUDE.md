@@ -10,7 +10,7 @@ Until 2026-12-28 the apps were called FacePlate and PilotPlate. Tristan renamed 
 
 ## State
 
-TimeFirst 1.13.0 and TimeFirst Pilot 1.12.0 were submitted on 2027-01-01. Changes since then, and what was checked for every version, are in `docs/changelog.md`: **add new entries there, not here.** `docs/performance.md` has times and memory. Nobody here has a MIP watch: readability in the sun and battery there are unknown.
+TimeFirst 1.13.1 and TimeFirst Pilot 1.12.1 were submitted on 2027-01-01. Changes since then, and what was checked for every version, are in `docs/changelog.md`: **add new entries there, not here.** `docs/performance.md` has times and memory. Nobody here has a MIP watch: readability in the sun and battery there are unknown.
 
 ## Store
 
@@ -103,10 +103,13 @@ The notes on submitting, the pictures and the next checks on the watch are in `C
 - `drawArc` draws a full circle when both angles are equal.
 - The simulator reports intensity minutes for the day, the watch for the week.
 - The simulator invents a new Body Battery and stress value on every read, so an arc and its number differ there.
+- **Bundled fonts are in the graphics memory too.** `loadResource()` gives only a reference, and drawing text with it crashes when there is no room. `font()` therefore calls `get()` and falls back to a Garmin font. 1.13.0 and Pilot 1.12.0 did not (found 2027-01-01 in the simulator, no report from a watch). `fullMemoryDraws` (both apps) fills the memory first and fails with the old code (seen on vivoactive5, TimeFirst crashed the same way on fr255s). Whether an open app takes that memory from the face on a watch is a guess of another developer (myday24.com), not measured.
+- The Forerunner 255 and 255S (without Music) have half the watchdog of all others, 120000 instead of 240000 (`watchdogCount` in `simulator.json`). Simulator, 2027-01-01: the heaviest redraw uses 19 % there, 9 on the fr965.
 - If a field stays stale without a subscription, subscribe to that type only.
 
 ## Rules
 
+- **A new kind of thing (a new resource, Garmin function, group of watches) needs its failure tested, not only its use:** before building, ask what happens when it is missing, when its memory is full and on the weakest watch (`simulator.json`: memory, graphics memory, watchdog). Each answer that is not "nothing" becomes a case in `SharedTests.mc`. Put the fault back once and see the test fail, a test that cannot fail proves nothing. The bundled fonts were tested for size and looks on nine watches, but never without memory.
 - GitHub lints every push with rafiki (`.github/workflows/lint.yml`, default rules, pinned version, no secrets). An exception is a comment in the code with its reason. Builds, tests, signing and the store stay on the Mac.
 - While developing: a build, the unit tests and one look at the result. A release of a small change adds only the packages. A changed drawing also gets one look on `fr265s` and `fr255s`. Random states, timing and burn-in run only if the change touches them, as a script.
 - Never commit, print or upload signing keys. Do not check in `bin/` or SDK files.

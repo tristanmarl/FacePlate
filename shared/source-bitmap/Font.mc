@@ -6,11 +6,35 @@ import Toybox.WatchUi;
 // folder for the screen's width. source-vector has the same for the other watches.
 const BITMAP_FONTS = true;
 
-// size is the line height on a face of 454 x 454, face "RobotoCondensedBold" or "RobotoCondensedRegular". A font takes
-// memory only once it is asked for.
+// size is the line height on a face of 454 x 454, face "RobotoCondensedBold" or "RobotoCondensedRegular".
+// Fonts are in the graphics memory, which can be full. loadResource() gives only a reference, and drawing with that
+// crashes when there is no room. get() takes the memory here, where it can be caught, and keeps the font.
 function font(face as String, size as Number) as FontType {
     var id = face.equals("RobotoCondensedBold") ? boldFont(size) : regularFont(size);
-    return WatchUi.loadResource(id) as FontType;
+    try {
+        var loaded = (WatchUi.loadResource(id) as FontReference).get();
+        if (loaded != null) {
+            return loaded as FontResource;
+        }
+    } catch (e instanceof Graphics.OutOfGraphicsMemoryException) {
+        // One of Garmin's instead, they need no room.
+    }
+    return builtInFont(size);
+}
+
+// The largest one that is not higher. Only the time is as large as 172, and the number fonts have no letters.
+function builtInFont(size as Number) as FontDefinition {
+    if (size == 172) {
+        return Graphics.FONT_NUMBER_THAI_HOT;
+    }
+    var fonts = [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY]
+        as Array<FontDefinition>;
+    for (var i = 0; i < fonts.size(); i++) {
+        if (Graphics.getFontHeight(fonts[i]) <= toScreen(size)) {
+            return fonts[i];
+        }
+    }
+    return Graphics.FONT_XTINY;
 }
 
 // A size that has no font must not look like another one: add it here and in tools/fonts.swift.

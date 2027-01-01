@@ -2,6 +2,14 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
+## TimeFirst 1.13.1, TimeFirst Pilot 1.12.1
+
+Submitted on 2027-01-01.
+
+Both apps: no crash any more on the nine watches with bundled fonts when the graphics memory is full. `font()` takes the memory with `get()` where it can be caught, and uses a Garmin font if there is none. That one stays until the face starts again. New unit test `fullMemoryDraws`, in both apps; with the old `Font.mc` it fails on vivoactive5, with the new one it passes.
+
+Simulator: unit tests of both apps passed on fr255s, fr255, venu3, venu3s, vivoactive5, instinct3amoled50mm, fr965 and fr70. Viewed with full memory: TimeFirst on vivoactive5 and fr255s, Pilot on fr255s, all readable and nothing overlaps; with normal memory TimeFirst on venu3, with the bundled letters as before. The heaviest redraw uses at most 19 % of the watchdog on fr255 and fr255s, measured before the change. Packages for all 55 watches built, `era` showed no crash reports for the published versions. Not on a watch.
+
 ## TimeFirst 1.13.0, TimeFirst Pilot 1.12.0
 
 Submitted on 2027-01-01.

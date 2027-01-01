@@ -343,6 +343,48 @@ function oddDataDraws(logger as Logger) as Boolean {
     return true;
 }
 
+// Another app can leave no graphics memory for the pictures and the bundled fonts. Plain is fine then, a crash is not.
+(:test)
+function fullMemoryDraws(logger as Logger) as Boolean {
+    var screen = Graphics.createBufferedBitmap({:width => toScreen(454), :height => toScreen(454)})
+        .get() as BufferedBitmap;
+    // Until not even a tiny bitmap fits. Only what get() returns stays in memory, references alone are thrown out again
+    // and it never fills up.
+    var held = [] as Array<BufferedBitmap>;
+    var sizes = [200, 64, 16] as Array<Number>;
+    for (var i = 0; i < sizes.size(); i++) {
+        var full = false;
+        while (!full) {
+            try {
+                held.add(Graphics.createBufferedBitmap({:width => sizes[i], :height => sizes[i]}).get()
+                    as BufferedBitmap);
+            } catch (e instanceof Graphics.OutOfGraphicsMemoryException) {
+                full = true;
+            }
+        }
+    }
+    logger.debug(held.size() + " bitmaps fill the memory");
+    var face = new OddFace();
+    face.odd = 12345;
+    var values = choiceValues(ALWAYS_ON);
+    for (var i = 0; i < values.size(); i++) {
+        // The last line before a crash.
+        logger.debug("always-on " + values[i]);
+        triedValue = values[i];
+        triedIndex = ALWAYS_ON;
+        face.drawBoth(screen);
+    }
+    triedIndex = -1;
+    face.onHide();
+    face.free();
+    logger.debug("preview");
+    var view = new PreviewView(ACCENT);
+    view.onShow();
+    view.onUpdate(screen.getDc());
+    view.onHide();
+    return true;
+}
+
 // A face on a watch that dims its screen when the test wants.
 (:test)
 class DimFace extends FaceView {

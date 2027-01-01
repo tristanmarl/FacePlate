@@ -34,6 +34,17 @@ COMMON = '''    private var _begin as Number = -1;
     }
 ''' % SCENE
 LOAD = '    private function load() as Void {'
+# Draws the icons of all values instead of the face in one scene, for the picture of the values.
+ICONS = '''        dc.setAntiAlias(true);
+
+%s=>        dc.setAntiAlias(true);
+        if (_scene == %d) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+            dc.clear();
+            for (var k = 0; k < FIELDS.size() - 1; k++) { drawIcon(dc, C - 140 + k %% 6 * 56, C - 107 + k / 6 * 60, FIELDS[k]); }
+            return;
+        }
+%s'''
 FIXED = '''_phoneLost = false; _battery = 84; _sunRises = false; _is24Hour = true;
         _condition = Toybox.Weather.CONDITION_PARTLY_CLOUDY;'''
 
@@ -47,9 +58,11 @@ def texts(*values):
 
 
 def time_first():
-    """0 to 7 the colors, 8 other data, 9 time and date only, 10 and 11 always-on."""
-    return 12, [
-        '        var now = Time.now();=>        nextScene(12); var now = sceneNow(608);',
+    """0 to 7 the colors, 8 other data, 9 time and date only, 10 and 11 always-on, 12 two fields, 13 the icons."""
+    line = '        if (_asleep && !MIP) {'
+    return 14, [
+        ICONS % (line, 13, line),
+        '        var now = Time.now();=>        nextScene(14); var now = sceneNow(608);',
         'today.sec.format("%02d")=>"12"',
         '            if (_fields[i] == Complications.COMPLICATION_TYPE_HEART_RATE || _fields[i] == ZONE_TIME) {=>'
         '            if (_fields[i] == ZONE_TIME) {',
@@ -69,6 +82,7 @@ def time_first():
             _arcs = [LIT * 28 / 100, LIT * 64 / 100] as Array<Number>;
         }}
         _smallBattery = s != 9;
+        if (s == 12) {{ _fields[2] = EMPTY; _fields[3] = EMPTY; }}
         if (s == 9) {{
             _fields = {types(*['EMPTY'] * 4)}; _values = {texts('', '', '', '')};
             _arcTypes = {types('EMPTY', 'EMPTY')}; _arcValues = {texts('', '')}; _arcs = [-1, -1] as Array<Number>;
@@ -78,11 +92,12 @@ def time_first():
 
 
 def pilot(moving):
-    """0 to 7 the colors, 8 and 9 always-on, 10 half past twelve, 11 other data. Moving: every second minute of an hour."""
+    """0 to 7 the colors, 8 and 9 always-on, 10 half past twelve, 11 other data, 12 the icons. Moving: every second minute of an hour."""
     count, scene, minute = (31, '0', '608 + 2 * _scene') if moving else \
-        (12, '_scene', '_scene == 10 ? 750 : (_scene == 11 ? 112 : 608)')
+        (13, '_scene', '_scene == 10 ? 750 : (_scene == 11 ? 112 : 608)')
+    line = '        var dim = _asleep && !MIP;'
     return count, [
-        '4=1',
+        ICONS % (line, 99 if moving else 12, line), '4=1',
         '        var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);=>'
         f'        nextScene({count}); var today = Gregorian.info(sceneNow({minute}), Time.FORMAT_SHORT);',
         '            var second = _secondHand == 1 ? today.sec * 1000 : (_secondOffset + System.getTimer()) % 60000;=>'
@@ -92,7 +107,7 @@ def pilot(moving):
         f'''{LOAD}=>{COMMON}
 {LOAD}
         loadData();
-        var s = {scene}; _asleep = s == 8 || s == 9; _wholeDial = s == 9; _colored = s == 11;
+        var s = {scene}; _asleep = s == 8 || s == 9; _wholeDial = s == 9; _colored = s >= 11;
         _accent = ACCENTS[s < 8 ? s : (s == 11 ? 4 : 0)]; _placedMinute = -1;
         {FIXED}
         _ringPart = 74; _trianglePart = 84; _sunAngle = 58020 * Math.PI / 21600;

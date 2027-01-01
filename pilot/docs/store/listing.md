@@ -130,7 +130,7 @@ The history of all versions, the newest at the top. A new version goes above the
 - Version: 1.11.0. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
-- Screen images, in this order: `screen-01` to `screen-04`, the second one as `.gif`
-- `screen-02-data-makes-way.jpg` is the same picture without animation, in case the store shows the GIF as a still.
+- Screen images, in this order: `screen-01` to `screen-05`, the first one as `.gif`
+- `screen-01-data-makes-way.jpg` is the same picture without animation, in case the store shows the GIF as a still.
 - Permission (ComplicationSubscriber): shows the watch's own data and opens the matching Garmin app. No data leaves the watch.
 - Personal data collected: no. Privacy policy: not needed. Payment: none.

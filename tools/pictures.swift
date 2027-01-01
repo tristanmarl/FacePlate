@@ -90,28 +90,46 @@ func labeled(_ i: CGImage, _ tf: Bool) -> CGImage {
     page.put(line("Settings are on the watch, not in the phone app", "Bold", 32, W), 400, 786, 0.5)
     return page.done()
 }
+/// All values a field can show, with the icons as the face draws them: on black, rows of six, 56 px apart. The names are short forms of NAMES, in the order of FIELDS.
+func values(_ shot: CGImage, _ tf: Bool) -> CGImage {
+    var names = ["Weather", "Chance of rain", "UV index", "Wind", "High / low", "Sunrise / sunset", "Heart rate", "Steps", "Active calories", "Body Battery", "Sleep score*", "Stress", "Recovery time", "Intensity minutes", "Weekly run", "Weekly bike", "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "2nd time zone", "Altitude", "VO2 max", "Respiration", "Pulse Ox"]
+    if !tf { names.insert("Digital time", at: 21) }
+    let p = card("\(names.count) VALUES", "Pick any for your \(tf ? "four" : "three") fields")
+    for (i, n) in names.enumerated() {
+        let x = CGFloat(38 + 250 * (i % 3)), y = CGFloat(204 + 65 * (i / 3)), icon = CGRect(x: 228 + 2 * (60 + i % 6 * 56), y: 526 + 2 * (80 + i / 6 * 60), width: 108, height: 108)
+        // Screen leaves the card where the picture is black.
+        p.c.saveGState(); p.c.setBlendMode(.screen); p.c.draw(shot.cropping(to: icon)!, in: CGRect(x: x - 5, y: -y - 30, width: 60, height: 60)); p.c.restoreGState()
+        if n == "Digital time" { p.put(line("10:08", "Bold", 21, W), x + 25, y + 9, 0.5) }
+        p.put(line(n, "Regular", 27, W), x + 56, y + 10)
+    }
+    p.put(line("* on watches that offer it", "Regular", 24, G), 400, 782, 0.5); return p.done()
+}
 func bytes(_ i: CGImage) -> [UInt8] { let c = context(i.width, i.height); c.draw(i, in: CGRect(x: 0, y: 0, width: i.width, height: i.height)); return Array(UnsafeBufferPointer(start: c.data!.assumingMemoryBound(to: UInt8.self), count: i.width * i.height * 4)) }
 switch a[1] {
 case "window":
     for w in CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as! [[String: Any]] where w["kCGWindowOwnerPID"] as! Int == Int(a[2])! && (w["kCGWindowName"] as? String ?? "").contains("CIQ Simulator") { print(w["kCGWindowNumber"]!); break }
 case "tf", "pp":
-    let tf = a[1] == "tf", F = (0..<12).map { face(a[2] + String(format: "/%02d.png", $0)) }, o = a[3] + "/store"
+    let tf = a[1] == "tf", F = (0..<(tf ? 13 : 12)).map { face(a[2] + String(format: "/%02d.png", $0)) }, o = a[3] + "/store"
+    jpg(values(load(a[2] + (tf ? "/13.png" : "/12.png")), tf), o + (tf ? "/screen-02-values.jpg" : "/screen-03-values.jpg"))
     let grid = card("EIGHT COLORS", "Pick one with a live preview")
     for i in 0..<8 { let x = CGFloat(106 + 196 * (i % 4)), y = CGFloat(300 + i / 4 * 300); grid.screen(F[i], x, y, 186); grid.put(line(NAMES[i], "Bold", 38, HEX[i]), x, y + 135, 0.5) }
+    jpg(grid.done(), o + "/screen-05-colors.jpg")
     if tf {
-        jpg(pair("YOUR DATA", "As much or as little as you like", F[8], F[9], "4 fields, 2 arcs", "Time and date"), o + "/screen-02-your-data.jpg"); jpg(grid.done(), o + "/screen-03-colors.jpg")
+        let data = card("YOUR DATA", "As much or as little as you like")
+        for (n, t, x, y) in [(3, "Everything", CGFloat(400), CGFloat(296)), (12, "Two fields", 203, 610), (9, "Time and date", 597, 610)] { data.screen(F[n], x, y, 246); data.put(line(t, "Bold", 36, W), x, y + 161, 0.5) }
+        jpg(data.done(), o + "/screen-03-your-data.jpg")
         jpg(pair("ALWAYS-ON", "Time and date, or all your data", F[10], F[11], "Time and date", "All data"), o + "/screen-04-always-on.jpg")
         jpg(labeled(F[3], true), o + "/screen-01-time-first.jpg")
         png(cover(F[3]), o + "/cover-500.png"); png(hero("", ["Big, readable digital watch face", "for AMOLED and MIP watches"], F[3], F[8], HEX[3]), o + "/hero-1440x720.png")
     } else {
-        jpg(labeled(F[0], false), o + "/screen-01-pilot-look.jpg")
-        jpg(pair("THE DATA MAKES WAY", "Fields move aside for the hands", F[0], F[10], "10:08", "12:30"), o + "/screen-02-data-makes-way.jpg"); jpg(grid.done(), o + "/screen-03-colors.jpg")
+        jpg(labeled(F[0], false), o + "/screen-02-pilot-look.jpg")
+        jpg(pair("THE DATA MAKES WAY", "Fields move aside for the hands", F[0], F[10], "10:08", "12:30"), o + "/screen-01-data-makes-way.jpg")
         jpg(pair("ALWAYS-ON", "Only the hands, or the whole dial", F[8], F[9], "Hands", "Whole dial"), o + "/screen-04-always-on.jpg")
         png(cover(F[0]), o + "/cover-500.png"); png(hero("Pilot", ["Clean analog watch face.", "The data makes way for", "the hands."], F[0], F[11], HEX[0]), o + "/hero-1440x720.png")
     }
 case "gif":
     let F = (0..<31).map { face(a[2] + String(format: "/%02d.png", $0)) }
-    gif(F.map { let p = Page(600, 600); p.put(line("THE DATA MAKES WAY", "Bold", 49, 0xEEF1F3), 300, 68, 0.5); p.screen($0, 300, 345, 480); return small(p.done(), 500, 500) }, a[3] + "/store/screen-02-data-makes-way.gif", 96, 146)
+    gif(F.map { let p = Page(600, 600); p.put(line("THE DATA MAKES WAY", "Bold", 49, 0xEEF1F3), 300, 68, 0.5); p.screen($0, 300, 345, 480); return small(p.done(), 500, 500) }, a[3] + "/store/screen-01-data-makes-way.gif", 96, 146)
     gif(F.map { small($0, 480, 480) }, a[3] + "/makes-way.gif", 96, 1000)
 default: print("?")
 }

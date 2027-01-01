@@ -5,9 +5,10 @@
 <p align="center"><img src="docs/store/screen-01-time-first.jpg" width="480" alt="TimeFirst: large time in the center, date above, Body Battery and steps as arcs, a small battery on the left, four fields"></p>
 
 <p align="center">
-  <img src="docs/store/screen-02-your-data.jpg" width="32%" alt="Four fields and two arcs, or just time and date">
-  <img src="docs/store/screen-03-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
+  <img src="docs/store/screen-02-values.jpg" width="32%" alt="The 26 values a field can show, each with its icon">
+  <img src="docs/store/screen-03-your-data.jpg" width="32%" alt="Everything, two fields, or just time and date">
   <img src="docs/store/screen-04-always-on.jpg" width="32%" alt="Always-on with time and date or with all data">
+  <img src="docs/store/screen-05-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
 </p>
 
 Watch face for Garmin watches with a round AMOLED or MIP display, such as the Forerunner 965 and 265 or the fēnix 7 and 8. Time and date first, then two configurable arcs and four configurable fields. Default: Body Battery (top arc), steps toward the daily goal (bottom arc), weather, next sunrise or sunset, heart rate, active calories. A small battery sits at 9 o'clock.

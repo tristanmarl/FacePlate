@@ -133,6 +133,6 @@ The history of all versions, the newest at the top. A new version goes above the
 - Version: 1.11.0. What's new: the whole text below
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
-- Screen images, in this order: `screen-01` to `screen-04`
+- Screen images, in this order: `screen-01` to `screen-05`
 - Permission (ComplicationSubscriber): shows the watch's own data and opens the matching Garmin app. No data leaves the watch.
 - Personal data collected: no. Privacy policy: not needed. Payment: none.

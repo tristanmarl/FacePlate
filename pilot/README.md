@@ -5,9 +5,10 @@
 <p align="center"><img src="docs/makes-way.gif" width="480" alt="The fields and the date move out of the way of the hands"></p>
 
 <p align="center">
-  <img src="docs/store/screen-01-pilot-look.jpg" width="32%" alt="The triangle at 12 is the battery, the minute ring the step goal, the amber dot the next sunset">
-  <img src="docs/store/screen-03-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
+  <img src="docs/store/screen-02-pilot-look.jpg" width="32%" alt="The triangle at 12 is the battery, the minute ring the step goal, the amber dot the next sunset">
+  <img src="docs/store/screen-03-values.jpg" width="32%" alt="The 27 values a field can show, each with its icon">
   <img src="docs/store/screen-04-always-on.jpg" width="32%" alt="Always-on with the hands or with the whole dial">
+  <img src="docs/store/screen-05-colors.jpg" width="32%" alt="Eight colors: blue, green, lime, yellow, orange, pink, violet, silver">
 </p>
 
 Analog watch face in the style of a classic pilot's watch, for Garmin watches with a round AMOLED or MIP display such as the Forerunner 965 and 265 or the fēnix 7 and 8. Hands first, then day and date at 3 and three configurable fields, which can also be empty. Default: weather at 12, heart rate at 9, steps at 6.

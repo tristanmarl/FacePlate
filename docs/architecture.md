@@ -24,7 +24,7 @@ There is no network, no background process and no phone part. Everything runs in
 |---|---|---|
 | Reading data, values as text, icons | `DataFace.mc`, the base class of `FaceView` | yes |
 | Storing and choosing settings, preview | `Settings.mc` | yes |
-| Screen size and colors | `Canvas.mc`, `Look.mc` | yes |
+| Screen size, colors and letters | `Canvas.mc`, `Look.mc`, `Font.mc` | yes |
 | Tests of all this | `SharedTests.mc` | yes |
 | Layout, what is redrawn when | `FaceView.mc` | no |
 | Choices, defaults, press and hold | the app's own `...App.mc` | no |
@@ -35,7 +35,8 @@ Shared files are in `shared`, the `monkey.jungle` of each app adds them to its o
 
 - **Size:** the code draws in the pixels of a 454 x 454 display. For other sizes `Canvas` scales every call; at 454 x 454 it is Garmin's own drawing object, at no cost.
 - **Colors:** `Look.mc` exists for AMOLED and for MIP. On MIP, `tone()` turns every color into the closest of the 64.
-- The jungle files choose both when building, so no watch carries the code of the others.
+- **Letters:** `Font.mc` exists twice. Most watches have Roboto Condensed in any size; nine lack it and get bitmap fonts for their screen width.
+- The jungle files choose all three when building, so no watch carries the code of the others.
 
 ## When data is read
 

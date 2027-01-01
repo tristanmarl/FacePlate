@@ -219,7 +219,9 @@ class DataFace extends WatchUi.WatchFace {
             return weatherValue(type);
         }
         if (type == Complications.COMPLICATION_TYPE_RECOVERY_TIME) {
-            var hours = (_activity as ActivityMonitor.Info).timeToRecovery;
+            // The Venu 3 and the vivoactive 5 have none.
+            var activity = _activity as ActivityMonitor.Info;
+            var hours = activity has :timeToRecovery ? activity.timeToRecovery : null;
             return hours == null ? "--" : hours + "h";
         }
         // Garmin delivers metric values only.
@@ -767,8 +769,4 @@ function capitals(name as String, limit as Number) as String {
         name = name.substring(0, dot) as String;
     }
     return (name.length() > limit ? name.substring(0, 3) as String : name).toUpper();
-}
-
-function font(face as String, size as Number) as VectorFont {
-    return Graphics.getVectorFont({:face => face, :size => toScreen(size)}) as VectorFont;
 }

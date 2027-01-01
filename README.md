@@ -18,9 +18,10 @@ Questions and problems with either one: [issues](https://github.com/tristanmarl/
 Round watches with Connect IQ 5.2 or newer. AMOLED:
 
 - Forerunner 70, 165, 170, 265, 265S, 570, 965, 970
+- Instinct 3 AMOLED
 - fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 and 8 Pro (AMOLED)
 - epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2)
-- Venu 4, vívoactive 6
+- Venu 3, 3S and 4, vívoactive 5 and 6
 - D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro, Air X15
 
 MIP (64 colors, always visible):
@@ -28,19 +29,20 @@ MIP (64 colors, always visible):
 - fēnix 7, 7S, 7X and their Pro models
 - fēnix 8 Solar, fēnix 9 Pro Solar
 - Enduro 2 and 3, tactix 7, tactix 8 Solar, quatix 7 and 7X Solar
-- Forerunner 955
+- Forerunner 255, 255S and their Music models, 955
 
-There the colors are the closest of the 64, without gradients and shades, and the face stays complete while the watch sleeps, only without seconds, with new data every minute. Not the older or smaller ones without Connect IQ 5.2 or without scalable fonts, such as fēnix 6, Forerunner 245, 255, 945 and Instinct.
+There the colors are the closest of the 64, without gradients and shades, and the face stays complete while the watch sleeps, only without seconds, with new data every minute. Not the older or smaller ones without Connect IQ 5.2, such as fēnix 6, Forerunner 245 and 945, or with two colors, such as Instinct 3 Solar.
 
 Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
 ## Technical rules
 
-- Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts, no background service, no network. TimeFirst has no timer, Pilot one, for the sweeping second hand while the watch is awake. There is no `settings.xml` on purpose.
+- Only the Connect IQ SDK: no images except the mandatory launcher icon, no bundled fonts where the watch has Roboto Condensed, no background service, no network. TimeFirst has no timer, Pilot one, for the sweeping second hand while the watch is awake. There is no `settings.xml` on purpose.
 - Data is read once per wake-up; only the heart rate is read on every redraw. A field with the second time zone is also written again then, from the clock and the zone's offset read at wake-up. Always-on draws only date and time and reads no other data, unless it is set to all data: then, and always on MIP displays, everything is updated once a minute.
 - Fields are Garmin's native complications (`FIELDS` in each app's main file) and a few own ones; values come from the SDK, the menu names from `NAMES`, and each icon is drawn in `drawIcon`.
 - One layout in the pixels of a 454 x 454 display. For other sizes `shared/source-scaled/Canvas.mc` scales every drawing call and tap, `source-full/Canvas.mc` leaves 454 x 454 as it is. `source-mip/Look.mc` picks the closest of the 64 colors, `source-amoled/Look.mc` keeps them.
 - `shared` holds what both faces use: data, icons, settings and their tests in `source`, and the `Canvas.mc` and `Look.mc` files. `timefirst` and `pilot` each hold their own layout, manifests, icon, texts and pictures.
+- Forerunner 255, Venu 3, vívoactive 5 and Instinct 3 AMOLED have no scalable Roboto Condensed. Their builds carry it as bitmap fonts (`shared/fonts-…`, made by `tools/fonts.swift`), all others ask the watch for it.
 - How the code works, on one page: [docs/architecture.md](docs/architecture.md). What changed in each version: [docs/changelog.md](docs/changelog.md).
 - How fast both faces are and how much memory they need: [docs/performance.md](docs/performance.md).
 
@@ -70,3 +72,5 @@ Releases are tagged `timefirst-v…` and `pilot-v…`. Up to 1.10.0 TimeFirst's 
 ## License
 
 [GNU AGPL v3.0](LICENSE) © 2026 Tristan Marl
+
+The bitmap fonts in `shared/fonts-…` are made from Roboto Condensed, © Google, [Apache License 2.0](shared/fonts-LICENSE.txt).

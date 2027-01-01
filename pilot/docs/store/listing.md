@@ -50,7 +50,7 @@ PRIVATE
 No account, no ads, no network access. Your data stays on the watch. The one permission it asks for lets it read the watch's own data and open the matching Garmin app.
 
 FOR THESE WATCHES
-Forerunner 70, 165, 170, 265, 265S, 570, 965 and 970, fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 AMOLED and 8 Pro, epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2), Venu 4, vívoactive 6, D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro and Air X15. Also with MIP displays: fēnix 7, 7S, 7X and their Pro models, fēnix 8 Solar, fēnix 9 Pro Solar, Enduro 2 and 3, tactix 7, tactix 8 Solar, quatix 7 and 7X Solar, Forerunner 955.
+Forerunner 70, 165, 170, 265, 265S, 570, 965 and 970, fēnix 8 AMOLED, 8 Pro, 9, 9 Pro and E, tactix 8 AMOLED, quatix 8 AMOLED and 8 Pro, epix (Gen 2), epix Pro, tactix 7 AMOLED, quatix 7 Sapphire and 7 Pro, MARQ (Gen 2), Venu 3, 3S and 4, vívoactive 5 and 6, Instinct 3 AMOLED, D2 Mach 1, Mach 1 Pro, Mach 2, Mach 2 Pro and Air X15. Also with MIP displays: fēnix 7, 7S, 7X and their Pro models, fēnix 8 Solar, fēnix 9 Pro Solar, Enduro 2 and 3, tactix 7, tactix 8 Solar, quatix 7 and 7X Solar, Forerunner 255, 255S and 955.
 
 Menus are in English. The weekday can follow the language of your watch, except for Arabic, Chinese, Hebrew, Japanese, Korean, Thai and Vietnamese. Units and 12/24 hour format follow your watch settings.
 

@@ -43,7 +43,9 @@ class Canvas {
     }
 
     function setPenWidth(width as Number) as Void {
-        _dc.setPenWidth(toScreen(width));
+        var pixels = toScreen(width);
+        // At 218 px the lines of the icons would round to 1 px and look pale.
+        _dc.setPenWidth(width >= 3 && pixels < 2 ? 2 : pixels);
     }
 
     function drawBitmap(x as Number, y as Number, bitmap as BufferedBitmap) as Void {

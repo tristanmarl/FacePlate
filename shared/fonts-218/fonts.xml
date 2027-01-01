@@ -1,0 +1,25 @@
+<fonts>
+    <font id="bold172" filename="bold172.fnt" antialias="true"/>
+    <font id="bold72" filename="bold72.fnt" antialias="true"/>
+    <font id="bold60" filename="bold60.fnt" antialias="true"/>
+    <font id="bold48" filename="bold48.fnt" antialias="true"/>
+    <font id="bold44" filename="bold44.fnt" antialias="true"/>
+    <font id="bold43" filename="bold43.fnt" antialias="true"/>
+    <font id="bold41" filename="bold41.fnt" antialias="true"/>
+    <font id="bold40" filename="bold40.fnt" antialias="true"/>
+    <font id="bold38" filename="bold38.fnt" antialias="true"/>
+    <font id="bold36" filename="bold36.fnt" antialias="true"/>
+    <font id="bold32" filename="bold32.fnt" antialias="true"/>
+    <font id="bold28" filename="bold28.fnt" antialias="true"/>
+    <font id="bold24" filename="bold24.fnt" antialias="true"/>
+    <font id="regular172" filename="regular172.fnt" antialias="true"/>
+    <font id="regular59" filename="regular59.fnt" antialias="true"/>
+    <font id="regular44" filename="regular44.fnt" antialias="true"/>
+    <font id="regular43" filename="regular43.fnt" antialias="true"/>
+    <font id="regular41" filename="regular41.fnt" antialias="true"/>
+    <font id="regular40" filename="regular40.fnt" antialias="true"/>
+    <font id="regular36" filename="regular36.fnt" antialias="true"/>
+    <font id="regular32" filename="regular32.fnt" antialias="true"/>
+    <font id="regular28" filename="regular28.fnt" antialias="true"/>
+    <font id="regular24" filename="regular24.fnt" antialias="true"/>
+</fonts>

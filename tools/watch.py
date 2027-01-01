@@ -37,7 +37,7 @@ def sources(folder, device):
     """The source files the jungle picks for this device, without the tests."""
     family = json.loads((GARMIN / 'Devices' / device / 'compiler.json').read_text())['deviceFamily']
     paths = dict(re.findall(r'^(\S+)\.sourcePath = (\S+)', (folder / 'monkey.jungle').read_text(), re.M))
-    return [f for path in paths.get(family, paths['base']).split(';')
+    return [f for path in paths.get(device, paths.get(family, paths['base'])).split(';')
             for f in sorted((folder / path).glob('*.mc')) if 'Tests' not in f.name]
 
 

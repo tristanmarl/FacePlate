@@ -1,3 +1,4 @@
+import Toybox.ActivityMonitor;
 import Toybox.Application;
 import Toybox.Complications;
 import Toybox.Graphics;
@@ -131,18 +132,33 @@ function settingsMenu(title as String, names as Array<String>, indexes as Array<
     return menu;
 }
 
+// Data that not every watch has: a sleep score, a recovery time, floors climbed (they need a barometer).
+function lacks(type as Number) as Boolean {
+    if (type == SLEEP_SCORE) {
+        return complicationOf(SLEEP_SCORE) == null;
+    }
+    var activity = ActivityMonitor.getInfo();
+    return type == Complications.COMPLICATION_TYPE_RECOVERY_TIME && !(activity has :timeToRecovery)
+        || type == Complications.COMPLICATION_TYPE_FLOORS_CLIMBED && !(activity has :floorsClimbed);
+}
+
 // The list of a setting's choices, the current one in focus.
 function choiceList(title as String, index as Number) as Menu2 {
     var names = choiceNames(index);
     var values = choiceValues(index);
     var list = new WatchUi.Menu2({:title => title});
+    // Fields and arcs. The numbers of other settings can be the same as a type of data.
+    var data = values.indexOf(SLEEP_SCORE) >= 0;
     for (var i = 0; i < names.size(); i++) {
-        // Not every watch has a sleep score.
-        if (values[i] != SLEEP_SCORE || complicationOf(SLEEP_SCORE) != null) {
+        if (!data || !lacks(values[i])) {
             list.addItem(new WatchUi.MenuItem(names[i], null, values[i], null));
         }
     }
-    list.setFocus(list.findItemById(setting(index)));
+    // The stored choice can be one that is not listed.
+    var focus = list.findItemById(setting(index));
+    if (focus >= 0) {
+        list.setFocus(focus);
+    }
     return list;
 }
 

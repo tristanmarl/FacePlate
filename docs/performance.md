@@ -206,3 +206,23 @@ The benchmark app shows fixed values: it may not read complications and does not
 ## Measuring again
 
 `tools/bench.py time` takes about two minutes, nothing else should run meanwhile. It compares 1.8.0, 1.10.1 and the working tree in one app, so all have the same conditions. Better than comparing with the tables here: measure 1.8.0 again in the same run. `tools/bench.py prg` builds the same app for the watch. The versions are at the top of `tools/bench.py`, all commands in its first lines.
+
+## Bundled fonts
+
+Nine watches carry Roboto Condensed as bitmap fonts. What that costs, measured on the Forerunner 965 on 2027-01-01 with `tools/bench.py fonts`: the same code twice, once with the letters of the watch (vector) and once with the bundled ones (bitmap). Mean ms; `fonts` is ten rounds of asking for all fonts of the face. The nine watches may be faster or slower, nothing was measured on one of them. The Forerunner 965 itself keeps the vector font.
+
+| Scene | TimeFirst bitmap | TimeFirst vector | Pilot bitmap | Pilot vector |
+|---|---|---|---|---|
+| `first` | 202.9 | 157.2 | 305.3 | 248.2 |
+| `second` | 24.8 | 15.3 | 21.6 | 21.7 |
+| `minute` | 44.9 | 28.8 | 69.1 | 62.5 |
+| `wake` | 45.3 | 35.8 | 59.4 | 57.3 |
+| `return` | 48.4 | 38.1 | 82.5 | 78.1 |
+| `aod` | 12.9 | 5.9 | 29.7 | 28.2 |
+| `aodAll` | 83.6 | 71.4 | 86.3 | 80.3 |
+| `aodNew` | 86.2 | 73.4 | 100.7 | 90.5 |
+| `zone` | 26.2 | 16.5 | 22.6 | 21.7 |
+| `wakeZone` | 49.7 | 39.8 | 63.7 | 62.3 |
+| `sweep` | - | - | 17.9 | 18.1 |
+| `interval` | 34.6 | 27.5 | 34.4 | 35.1 |
+| `fonts` | 73.4 | 24.8 | 29.4 | 10.6 |

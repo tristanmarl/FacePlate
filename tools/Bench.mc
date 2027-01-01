@@ -10,18 +10,21 @@ import Toybox.WatchUi;
 
 // The benchmark of tools/bench.py: several versions of both faces in one program, taking turns, so that load hits
 // all alike. Versions.mc is generated next to this file: the faces, each in a module, and VERSIONS, APPS (0 TimeFirst,
-// 1 Pilot), COLUMNS (0 the oldest, 1 the newer, 2 the working tree, NOW), BUILD, PROFILE, newFace() and dropDials().
+// 1 Pilot), COLUMNS (0 the oldest, 1 the newer, 2 the working tree, NOW), BUILD, PROFILE, newFace(),
+// loadFonts() and dropDials().
 
 const ROUNDS = 5;
 const CALLS = 6;
 
 const SCENES = ["first", "second", "minute", "wake", "return", "aod", "aodAll", "aodNew", "zone", "wakeZone",
-    "sweep", "interval"] as Array<String>;
+    "sweep", "interval", "fonts"] as Array<String>;
 // From this one up to SWEEP: the second time zone and the other always-on colors.
 const NEW_SCENES = 7;
 // Pilot only: eight redraws a second, as its second hand sweeps.
 const SWEEP = 10;
 const INTERVAL = 11;
+// Every font of a face asked for ten times, after all else: the first time of a block is in "first".
+const FONTS = 12;
 
 // Steps of a block, each is one redraw of the system: [step, scene, timed, milliseconds the clock moves
 // afterwards].
@@ -31,6 +34,7 @@ const REDRAW = 2;
 const ENTER = 3;
 const EXIT = 4;
 const RETURN = 5;
+const LOAD = 6;
 
 // The clock of the faces: it starts every block at 10:08 and moves only as the scenes say.
 var benchMillis as Number = 0;
@@ -221,6 +225,9 @@ class BenchView extends WatchUi.View {
                 }
             }
         }
+        for (var i = 0; i < CALLS && !PROFILE; i++) {
+            add(LOAD, FONTS, true, 0);
+        }
     }
 
     private function record(scene as Number, value as Number) as Void {
@@ -276,6 +283,12 @@ class BenchView extends WatchUi.View {
             face.onUpdate(dc);
             record(scene, System.getTimer() - from);
             _face = face;
+        } else if (kind == LOAD) {
+            var from = System.getTimer();
+            for (var i = 0; i < 10; i++) {
+                loadFonts(v);
+            }
+            record(scene, System.getTimer() - from);
         } else {
             var face = _face as BenchFace;
             if (kind == SETUP) {
@@ -423,13 +436,13 @@ class BenchView extends WatchUi.View {
             for (var s = 0; s < SCENES.size(); s++) {
                 var mean = ((results as Array)[v] as Array)[s] as Float?;
                 if (mean != null) {
-                    cell(dc, w, x, 101 + 26 * s, font, mean.format("%.1f"), Graphics.TEXT_JUSTIFY_RIGHT);
+                    cell(dc, w, x, 101 + 25 * s, font, mean.format("%.1f"), Graphics.TEXT_JUSTIFY_RIGHT);
                 }
             }
         }
         dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
         for (var s = 0; s < SCENES.size(); s++) {
-            cell(dc, w, 170, 101 + 26 * s, font, SCENES[s], Graphics.TEXT_JUSTIFY_RIGHT);
+            cell(dc, w, 170, 101 + 25 * s, font, SCENES[s], Graphics.TEXT_JUSTIFY_RIGHT);
         }
         if (benchFailures > 0) {
             dc.setColor(0xFF5A5F, Graphics.COLOR_TRANSPARENT);

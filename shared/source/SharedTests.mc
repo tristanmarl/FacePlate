@@ -42,6 +42,27 @@ function namesAreShort(logger as Logger) as Boolean {
     return true;
 }
 
+// Every size that the faces ask for. A bitmap font is as high as the vector font that it stands in for.
+(:test)
+function fontsLoad(logger as Logger) as Boolean {
+    var faces = ["RobotoCondensedBold", "RobotoCondensedRegular"] as Array<String>;
+    var sizes = [
+        [172, 72, 60, 48, 44, 43, 41, 40, 38, 36, 32, 28, 24], [172, 59, 44, 43, 41, 40, 36, 32, 28, 24]
+    ] as Array<Array<Number> >;
+    for (var i = 0; i < faces.size(); i++) {
+        for (var j = 0; j < sizes[i].size(); j++) {
+            var size = sizes[i][j];
+            logger.debug(faces[i] + " " + size);
+            var height = Graphics.getFontHeight(font(faces[i], size));
+            Test.assert(height > 0);
+            if (BITMAP_FONTS) {
+                Test.assertMessage((height - toScreen(size)).abs() <= 1, faces[i] + " " + size + " is " + height);
+            }
+        }
+    }
+    return true;
+}
+
 (:test)
 function valuesAreShort(logger as Logger) as Boolean {
     Test.assertEqual(shorten(9999), "9999");

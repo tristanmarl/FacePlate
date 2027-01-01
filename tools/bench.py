@@ -4,6 +4,8 @@ NOW from the working tree, with what is not committed.
 
 tools/bench.py time [device ...]   redraw times: one app (tools/Bench.mc) with all versions taking turns
 tools/bench.py prg                 the same app for the Forerunner 965, as bin/TFBench.prg
+tools/bench.py fonts [time]        the working tree twice, with the watch's Roboto Condensed (VECTOR) and with the
+                                   bundled one (BITMAP), for the Forerunner 965 as bin/TFFonts.prg, or in the simulator
 tools/bench.py faces               the real faces of the working tree for the Forerunner 965, with the profiler and
                                    under test names: bin/TFTest.prg and bin/PilotTest.prg
 tools/bench.py profile [file.PRF]  time per function of NOW: builds bin/TFProf.prg with its debug file, runs it and
@@ -52,6 +54,18 @@ def extract(part, app, label, tag):
 def versions():
     return [(app, column, label, kind, extract(part, app, label, tag))
             for app, part, kind, list_ in APPS for column, (label, tag) in enumerate(list_)]
+
+
+def font_versions():
+    """NOW twice, on a watch that can do both. The bitmap one gets the files that the watches without the font get."""
+    found = []
+    for app, part, kind, list_ in APPS:
+        for column, label in ((0, 'VECTOR'), (2, 'BITMAP')):
+            folder = extract(part, app, label, None)
+            if label == 'BITMAP':
+                shutil.copy(folder / 'source-bitmap/Font.mc', folder / 'source-vector/Font.mc')
+            found.append((app, column, label, kind, folder))
+    return found
 
 
 def replace(text, old, new, file, needed=True):
@@ -123,7 +137,7 @@ def program(all_versions, device, name='TF Bench', profile=False, rounds=5):
     folder = BENCH / (name.replace(' ', '') + '-' + device)
     shutil.rmtree(folder, ignore_errors=True)
     (folder / 'source').mkdir(parents=True)
-    head = next(f for app, column, label, kind, f in all_versions if app == 'TF' and label == 'NOW')
+    head = next(f for app, column, label, kind, f in all_versions if app == 'TF' and label in ('NOW', 'VECTOR'))
     shutil.copytree(head / 'resources', folder / 'resources')
     strings = folder / 'resources/strings/strings.xml'
     strings.write_text(re.sub(r'(<string id="AppName">)[^<]*', r'\g<1>' + name, strings.read_text()))
@@ -133,13 +147,16 @@ def program(all_versions, device, name='TF Bench', profile=False, rounds=5):
         # Few calls, or the file grows to many megabytes.
         main = replace(main, 'const CALLS = 6;', 'const CALLS = 2;', 'Bench.mc')
     (folder / 'source/Bench.mc').write_text(main)
-    created, dials = [], []
+    created, dials, loads = [], [], []
     for i, (app, column, label, kind, source) in enumerate(all_versions):
         # The profiler and crash reports show this name.
         part = f'{app}_{label.replace(".", "_")}'
         text, dial = module(part, source, kind, device)
         (folder / 'source' / f'{part}.mc').write_text(text)
         created.append(f'        case {i}: return new {part}.FaceView();')
+        # The fonts that the face asks for, old versions have font() too.
+        calls = sorted(set(re.findall(r'= (font\("\w+", \d+\));', text)))
+        loads.append(f'        case {i}:\n' + ''.join(f'            {part}.{c};\n' for c in calls) + '            break;')
         if dial:
             dials.append(f'    {part}.dialBack = null;')
 
@@ -155,9 +172,12 @@ def program(all_versions, device, name='TF Bench', profile=False, rounds=5):
         f'const PROFILE = {str(profile).lower()};', '',
         'function newFace(v as Number) as BenchFace {', '    switch (v) {', *created, '    }',
         '    throw new Lang.InvalidValueException("version");', '}', '',
+        'function loadFonts(v as Number) as Void {', '    switch (v) {', *loads, '    }', '}', '',
         '// Of all versions: each takes up graphics memory that the next one needs.',
         'function dropDials() as Void {', *dials, '}', '']))
     (folder / 'manifest.xml').write_text(manifest(app_id(name), device, 'BenchApp', 'watch-app', head))
+    if any(v[2] == 'BITMAP' for v in all_versions):
+        shutil.copytree(head / 'fonts-454', folder / 'resources/fonts')
     (folder / 'monkey.jungle').write_text('project.manifest = manifest.xml\nproject.typecheck = 3\n'
                                           'project.optimization = 3z\nbase.sourcePath = source\n'
                                           'base.resourcePath = resources\n')
@@ -254,6 +274,22 @@ def prg():
     (ROOT / 'bin').mkdir(exist_ok=True)
     shutil.copy(file, ROOT / 'bin/TFBench.prg')
     print('bin/TFBench.prg', file.stat().st_size, 'bytes')
+
+
+def fonts(simulator=False):
+    """What the bundled fonts cost: both versions have the same code but for font()."""
+    file, = compiled([(program(font_versions(), 'fr965', 'TF Fonts', rounds=3), 'TFFonts', 'fr965')])
+    (ROOT / 'bin').mkdir(exist_ok=True)
+    shutil.copy(file, ROOT / 'bin/TFFonts.prg')
+    print('bin/TFFonts.prg', file.stat().st_size, 'bytes')
+    if simulator:
+        log = BENCH / 'fonts.log'
+        simulate([(file, 'fr965', log)], '^END$', 120)
+        prepared(log)
+        print('version; scene; n; median; mean; min; max')
+        print('\n'.join(line[2:] for line in watch.read(log).splitlines() if line.startswith('R;')))
+        if not re.search('^END$', watch.read(log), re.M):
+            sys.exit(f'The run did not finish, see {log}\n' + watch.read(Path(f'{log}.ciq'))[-3000:])
 
 
 def faces():
@@ -653,6 +689,8 @@ if __name__ == '__main__':
         measure(rest)
     elif command == 'prg' and not rest:
         prg()
+    elif command == 'fonts' and rest in ([], ['time']):
+        fonts(bool(rest))
     elif command == 'faces' and not rest:
         faces()
     elif command == 'profile' and len(rest) < 2:

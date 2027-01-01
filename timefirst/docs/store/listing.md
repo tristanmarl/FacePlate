@@ -60,6 +60,10 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 
 The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
 
+1.12.0
+- AMOLED: the time in always-on is as large as on the awake face and keeps your color, so it is easier to read at a glance
+- AMOLED: always-on has fewer settings. The green time is gone: if you like it, pick green as the color of the face
+
 1.11.0
 - A new layout: Body Battery in the top arc, steps in the bottom one, each with its value in the middle, and a small battery at 9 o'clock that you can switch off
 - New outlined icons
@@ -130,7 +134,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.11.0. What's new: the whole text below
+- Version: 1.12.0. What's new: the whole text below
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`

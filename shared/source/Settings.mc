@@ -41,6 +41,7 @@ const TIME = 1003;
 const UV = 1004;
 const WIND = 1005;
 const HIGH_LOW = 1006;
+const BATTERY_DAYS = 1007;
 // COMPLICATION_TYPE_SLEEP_SCORE, which needs API 6.0.2: the name alone would crash older watches.
 const SLEEP_SCORE = 42;
 
@@ -132,10 +133,20 @@ function settingsMenu(title as String, names as Array<String>, indexes as Array<
     return menu;
 }
 
-// Data that not every watch has: a sleep score, a recovery time, floors climbed (they need a barometer).
+// Data that not every watch has: sleep score, solar input, air pressure (barometer), recovery time, floors climbed.
 function lacks(type as Number) as Boolean {
     if (type == SLEEP_SCORE) {
         return complicationOf(SLEEP_SCORE) == null;
+    }
+    if (type == Complications.COMPLICATION_TYPE_SOLAR_INPUT) {
+        return complicationOf(type) == null || System.getSystemStats().solarIntensity == null;
+    }
+    if (type == Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE) {
+        return complicationOf(type) == null || !(ActivityMonitor.getInfo() has :floorsClimbed);
+    }
+    if (type != Complications.COMPLICATION_TYPE_RECOVERY_TIME
+            && type != Complications.COMPLICATION_TYPE_FLOORS_CLIMBED) {
+        return false;
     }
     var activity = ActivityMonitor.getInfo();
     return type == Complications.COMPLICATION_TYPE_RECOVERY_TIME && !(activity has :timeToRecovery)
@@ -177,6 +188,8 @@ function openApp(type as Number) as Boolean {
         type = Complications.COMPLICATION_TYPE_CURRENT_WEATHER as Number;
     } else if (type == WEEK) {
         type = Complications.COMPLICATION_TYPE_CALENDAR_EVENTS as Number;
+    } else if (type == BATTERY_DAYS) {
+        type = Complications.COMPLICATION_TYPE_BATTERY as Number;
     }
     try {
         Complications.exitTo(new Complications.Id(type as Complications.Type));

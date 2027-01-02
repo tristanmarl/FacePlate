@@ -92,15 +92,15 @@ func labeled(_ i: CGImage, _ tf: Bool) -> CGImage {
 }
 /// All values a field can show, with the icons as the face draws them: on black, rows of six, 56 px apart. The names are short forms of NAMES, in the order of FIELDS.
 func values(_ shot: CGImage, _ tf: Bool) -> CGImage {
-    var names = ["Weather", "Chance of rain", "UV index", "Wind", "High / low", "Sunrise / sunset", "Heart rate", "Steps", "Active calories", "Body Battery", "Sleep score*", "Stress", "Recovery time", "Intensity minutes", "Weekly run", "Weekly bike", "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "2nd time zone", "Altitude", "VO2 max", "Respiration", "Pulse Ox"]
-    if !tf { names.insert("Digital time", at: 21) }
+    var names = ["Weather", "Chance of rain", "UV index", "Wind", "High / low", "Air pressure*", "Sunrise / sunset", "Heart rate", "Steps", "Active calories", "Body Battery", "Sleep score*", "Stress", "Recovery time", "Intensity minutes", "Weekly run", "Weekly bike", "Floors climbed", "Battery", "Battery days", "Solar*", "Notifications", "Next event", "Week number", "2nd time zone", "Altitude", "VO2 max", "Respiration", "Pulse Ox"]
+    if !tf { names.insert("Digital time", at: 24) }
     let p = card("\(names.count) VALUES", "Pick any for your \(tf ? "four" : "three") fields")
     for (i, n) in names.enumerated() {
-        let x = CGFloat(38 + 250 * (i % 3)), y = CGFloat(204 + 65 * (i / 3)), icon = CGRect(x: 228 + 2 * (60 + i % 6 * 56), y: 526 + 2 * (80 + i / 6 * 60), width: 108, height: 108)
+        let x = CGFloat(38 + 250 * (i % 3)), y = CGFloat(198 + 58 * (i / 3)), icon = CGRect(x: 228 + 2 * (60 + i % 6 * 56), y: 526 + 2 * (80 + i / 6 * 60), width: 108, height: 108)
         // Screen leaves the card where the picture is black.
-        p.c.saveGState(); p.c.setBlendMode(.screen); p.c.draw(shot.cropping(to: icon)!, in: CGRect(x: x - 5, y: -y - 30, width: 60, height: 60)); p.c.restoreGState()
-        if n == "Digital time" { p.put(line("10:08", "Bold", 21, W), x + 25, y + 9, 0.5) }
-        p.put(line(n, "Regular", 27, W), x + 56, y + 10)
+        p.c.saveGState(); p.c.setBlendMode(.screen); p.c.draw(shot.cropping(to: icon)!, in: CGRect(x: x - 4, y: -y - 27, width: 54, height: 54)); p.c.restoreGState()
+        if n == "Digital time" { p.put(line("10:08", "Bold", 21, W), x + 23, y + 8, 0.5) }
+        p.put(line(n, "Regular", 26, W), x + 54, y + 9)
     }
     p.put(line("* on watches that offer it", "Regular", 24, G), 400, 782, 0.5); return p.done()
 }

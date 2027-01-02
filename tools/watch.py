@@ -22,9 +22,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# The folder of each app and its name. The keys have the names from before the first release.
+# The folder of each app and its name.
 APPS = {'timefirst': 'TimeFirst', 'pilot': 'TimeFirstPilot'}
-KEYS = {'timefirst': 'FacePlateDeveloperKey.der', 'pilot': 'PilotPlateDeveloperKey.der'}
+KEYS = {'timefirst': 'TimeFirstDeveloperKey.der', 'pilot': 'TimeFirstPilotDeveloperKey.der'}
 GARMIN = Path.home() / 'Library/Application Support/Garmin/ConnectIQ'
 SDK = Path((GARMIN / 'current-sdk.cfg').read_text().strip()) / 'bin'
 WORK = Path(tempfile.gettempdir()) / 'timefirst'

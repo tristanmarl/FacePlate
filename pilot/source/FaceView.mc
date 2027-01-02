@@ -258,7 +258,7 @@ class FaceView extends DataFace {
         _sunAngle = next == null || setting(SUN) == 0 ? null : next * Math.PI / 21600;
 
         for (var i = 0; i < 3; i++) {
-            _fields[i] = shownField(i);
+            _fields[i] = shownFieldFor(i, _battery);
         }
         for (var i = 0; i < 3; i++) {
             _values[i] = fieldValue(_fields[i]);

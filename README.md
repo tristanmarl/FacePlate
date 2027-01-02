@@ -48,11 +48,11 @@ Worn on a Forerunner 965. The other watches are checked in the simulator only.
 
 ## Build
 
-Connect IQ SDK 9.2.0 with its `bin` on `PATH`. The `monkey.jungle` of each app sets strict type checking and size optimization. TimeFirst, for Pilot it is the folder `pilot` and the key `PilotPlateDeveloperKey.der`:
+Connect IQ SDK 9.2.0 with its `bin` on `PATH`. The `monkey.jungle` of each app sets strict type checking and size optimization. TimeFirst, for Pilot it is the folder `pilot` and the key `TimeFirstPilotDeveloperKey.der`:
 
 ```sh
 mkdir -p bin
-KEY="$HOME/.garmin-keys/FacePlateDeveloperKey.der"
+KEY="$HOME/.garmin-keys/TimeFirstDeveloperKey.der"
 # Only if there is none yet. Keep a backup: without this key the published app can never be updated.
 [ -e "$KEY" ] || openssl genrsa 4096 | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY"
 monkeyc -r -w -f timefirst/monkey.jungle -d fr965 -o bin/TimeFirst.prg -y "$KEY"

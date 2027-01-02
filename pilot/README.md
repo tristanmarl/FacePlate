@@ -18,13 +18,13 @@ Analog watch face in the style of a classic pilot's watch, for Garmin watches wi
 The dial itself shows:
 
 - The triangle at 12 is the battery and empties from the top. It can show any value of the minute ring instead, or be plain. A battery below 20 % turns it red, the top field then shows the exact value, unless a field shows it already, and in always-on with the hands only the triangle shows it in red. With "Notification color" on, the outline of the triangle and the two dots next to it turn amber while there are unread notifications (off by default).
-- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, sleep score, battery, stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
+- The minute ring lights up clockwise: steps toward the daily goal, or Body Battery, sleep score, battery, solar (on solar watches), stress, floors or intensity minutes, in the accent color. It can be off, then it is a plain minute track.
 - The amber dot sits where the hour hand will be at the next sunrise or sunset. It can be off.
 - A white triangle can show the second time zone where its hour hand would be, the same zone as the field: UTC (the default) or one of 22 cities, with daylight saving. The marker is off by default.
 
 More:
 
-- A field can also show the digital time, the second time zone, the ISO week, the UV index, the wind with an arrow that points where it blows to, or the high and low temperature. The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
+- A field can also show the digital time, the second time zone, the ISO week, battery days, air pressure (on watches with a barometer), solar (on solar watches), the UV index, the wind with an arrow that points where it blows to, or the high and low temperature. The sleep score is only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
 - A crossed out phone below the triangle means that the phone is out of reach.
 - The second hand, in the accent color, sweeps in eight steps a second like an automatic movement, or ticks, or is off. It only runs while the watch is awake.
 - Values from 10000 are shortened: 12840 steps show as 12.8k.

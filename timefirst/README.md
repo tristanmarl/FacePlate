@@ -15,9 +15,10 @@ Watch face for Garmin watches with a round AMOLED or MIP display, such as the Fo
 
 ## Features
 
-- **Arcs:** each shows Body Battery, sleep score, battery, stress, steps, floors, intensity minutes (toward Garmin's goals), daylight (from sunrise to sunset) or none, with its icon and value in the middle. Steps from 10000 are shortened (12.8k). Daylight shows the next sunrise or sunset. The segments have the accent color and get lighter toward the full end.
-- **Fields:** each shows one of Garmin's values, the chance of rain, the UV index, the wind with an arrow that points where it blows to, the high and low temperature, the ISO week, the second time zone or none, with an icon. Steps from 10000 are shortened here too. Set a field to None and the others move to fill the space.
+- **Arcs:** each shows Body Battery, sleep score, battery, solar (on solar watches), stress, steps, floors, intensity minutes (toward Garmin's goals), daylight (from sunrise to sunset) or none, with its icon and value in the middle. Steps from 10000 are shortened (12.8k). Daylight shows the next sunrise or sunset. The segments have the accent color and get lighter toward the full end.
+- **Fields:** each shows one of Garmin's values (including air pressure on watches with a barometer and solar on solar watches), battery days, the chance of rain, the UV index, the wind with an arrow that points where it blows to, the high and low temperature, the ISO week, the second time zone or none, with an icon. Steps from 10000 are shortened here too. Set a field to None and the others move to fill the space.
 - **Small battery:** five cells of 20 % at 9 o'clock, the last one turns red below 20 %. It can be switched off, then a battery below 20 % takes the top arc instead, unless an arc or a field shows it already.
+- **Notification bell:** optional amber bell above the seconds while there are unread notifications (off by default, also in always-on).
 - **Sleep score:** only offered on watches that have it for watch faces (API 6.0.2, not the Forerunner 965 or 265).
 - **Second time zone:** UTC (the default) or one of 22 cities, with daylight saving. The list of cities opens when a field is set to "Second time zone", all fields share one city.
 - **Press and hold** on a field or an arc opens Garmin's app for it, on the date the calendar.
@@ -30,7 +31,7 @@ Watch face for Garmin watches with a round AMOLED or MIP display, such as the Fo
 
 On the watch only: watch face list > TimeFirst > Customize.
 
-- What can be set: the four fields and two arcs (under "Data"), the color, the icons (colored or gray), the seconds and the small battery (on or off), always-on with its brightness, the city of the second time zone, and the language of the date.
+- What can be set: the four fields, two arcs, small battery and notification bell (under "Data"), the color, the icons (colored or gray), the seconds (on or off), always-on with its brightness, the city of the second time zone, and the language of the date.
 - Looks are previewed on the face: up and down or the arrows to try, START or a tap elsewhere to keep, BACK to cancel.
 - "Date language" is only there if the watch has another language than English that the face can write.
 

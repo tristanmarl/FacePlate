@@ -13,7 +13,7 @@ Looking for settings? They are on the watch, not in the phone app: hold UP (or o
 On many analog faces the hands cover the data. On TimeFirst Pilot the fields and the date move aside, every minute, so you can read them at almost any time of day. Large numerals, wide hands, a clear dial: time first, data second.
 
 THE DIAL SHOWS YOUR DAY
-- Triangle at 12: battery level, or Body Battery, sleep score, stress, steps, floors or intensity minutes. Optional: amber outline with unread notifications
+- Triangle at 12: battery level, or Body Battery, sleep score, stress, steps, floors, intensity minutes or solar (on solar watches). Optional: amber outline with unread notifications
 - Minute ring: steps toward your goal, or any of the other values
 - Battery below 20 %: always shown in red with its exact value
 - Amber dot: the next sunrise or sunset, where the hour hand will be
@@ -21,7 +21,7 @@ THE DIAL SHOWS YOUR DAY
 - Day and date at 3
 
 THREE FIELDS OF YOUR CHOICE
-Weather, chance of rain, UV index, wind, high / low temperature, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, weekly bike distance, floors climbed, battery, notifications, next event, week number, digital time, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
+Weather, chance of rain, UV index, wind, high / low temperature, air pressure, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, weekly bike distance, floors climbed, battery, battery days, solar, notifications, next event, week number, digital time, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. Sleep score, air pressure and solar are offered on watches that have them.
 
 PRESS AND HOLD
 Hold a field, the triangle or the date to open the matching Garmin app.
@@ -61,6 +61,10 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 ## What's new
 
 The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
+
+1.14.0
+- New fields: battery days, air pressure (hPa / inHg, on watches with a barometer) and solar (on solar watches, also on the minute ring and triangle)
+- Faster opening of the field picker in the settings
 
 1.13.1
 - Notification color: the outline of the triangle and the two dots next to it turn amber now, the filling keeps its color
@@ -143,7 +147,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.13.1. What's new: the whole text below
+- Version: 1.14.0. What's new: the whole text below
 - Category: Analog
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`, the first one as `.gif`

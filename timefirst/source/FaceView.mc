@@ -2,6 +2,7 @@ import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
@@ -50,6 +51,9 @@ class FaceView extends DataFace {
     private var _alwaysOn as Number = 0;
     private var _seconds as Boolean = true;
     private var _smallBattery as Boolean = true;
+    // Whether unread notifications show an amber bell above the seconds, and whether there are any.
+    private var _notifyBell as Boolean = false;
+    private var _unread as Boolean = false;
 
     private var _values as Array<String> = ["", "", "", ""] as Array<String>;
 
@@ -91,6 +95,7 @@ class FaceView extends DataFace {
         _alwaysOn = setting(ALWAYS_ON);
         _seconds = setting(SECONDS) == 1;
         _smallBattery = setting(BATTERY) == 1;
+        _notifyBell = setting(NOTIFY_BELL) == 1;
         load();
         // Being tried out in the settings.
         if (triedIndex == ALWAYS_ON || triedIndex == BRIGHTNESS) {
@@ -124,13 +129,29 @@ class FaceView extends DataFace {
         WatchUi.requestUpdate();
     }
 
+    // Read once a minute in Time & Date always-on so a low battery or new notification still shows.
+    protected function loadBattery() as Void {
+        _battery = System.getSystemStats().battery.toNumber();
+        _unread = hasUnread();
+    }
+
+    // Only read when the setting is on.
+    private function hasUnread() as Boolean {
+        if (!_notifyBell) {
+            return false;
+        }
+        var count = read(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
+        return count instanceof Number && count > 0;
+    }
+
     private function load() as Void {
         loadData();
+        _unread = hasUnread();
         for (var i = 0; i < 4; i++) {
             _values[i] = fieldValue(_fields[i]);
         }
         // Here and not in onShow(), so that a low battery goes away after charging.
-        _arcTypes = [topArc(), setting(BOTTOM_ARC)] as Array<Number>;
+        _arcTypes = [topArcFor(_battery), setting(BOTTOM_ARC)] as Array<Number>;
         for (var i = 0; i < 2; i++) {
             if (_arcTypes[i] == EMPTY) {
                 _arcs[i] = -1;
@@ -178,12 +199,18 @@ class FaceView extends DataFace {
                 drawArc(dc, 0, x, y);
                 drawArc(dc, 1, x, y);
                 drawData(dc, x, y, ALL);
-            } else if (!_smallBattery && _battery < 20) {
-                drawIcon(dc, C + x, 330 + y, Complications.COMPLICATION_TYPE_BATTERY as Number);
+            } else {
+                loadBattery();
+                if (!_smallBattery && _battery < 20) {
+                    drawIcon(dc, C + x, 330 + y, Complications.COMPLICATION_TYPE_BATTERY as Number);
+                }
             }
             // With time and date only a low battery is worth the light.
             if (_smallBattery && (_alwaysOn == 2 || _battery < 20)) {
                 drawBattery(dc, x, y);
+            }
+            if (_unread) {
+                drawNotifyBell(dc, middle + 195, 240 + y, true);
             }
             _dim = false;
             return;
@@ -244,8 +271,18 @@ class FaceView extends DataFace {
             // Above the seconds.
             drawPhoneLost(dc, middle + 195, 240);
         }
+        if (_unread) {
+            drawNotifyBell(dc, middle + (_phoneLost ? 190 : 195), _phoneLost ? 206 : 240, false);
+        }
 
         drawData(dc, 0, 0, back == null ? ALL : PULSE);
+    }
+
+    // Always amber, dimmed in always-on unless Bright.
+    protected function drawNotifyBell(dc as Canvas, x as Number, y as Number, aod as Boolean) as Void {
+        _ink = aod && !_bright ? mix(AMBER, 0x000000, 30) : AMBER;
+        drawIcon(dc, x, y, Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT as Number);
+        _ink = null;
     }
 
     // All that the arcs, icons and values in the kept picture depend on. Of the heart rate only its length, which moves
@@ -278,7 +315,7 @@ class FaceView extends DataFace {
 
     // The watch's battery at 9 o'clock: five cells in a curved outline with a cap on top. x and y are the way from its
     // place.
-    private function drawBattery(dc as Canvas, x as Number, y as Number) as Void {
+    protected function drawBattery(dc as Canvas, x as Number, y as Number) as Void {
         x += C;
         y += C;
         dc.setColor(shade(0x3A4147), Graphics.COLOR_TRANSPARENT);

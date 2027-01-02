@@ -89,6 +89,48 @@ function highAndLowAreShort(logger as Logger) as Boolean {
     return true;
 }
 
+(:test)
+function batteryDaysAndPressureFormat(logger as Logger) as Boolean {
+    Test.assertEqual(batteryDays(14.6), "15d");
+    Test.assertEqual(batteryDays(1.0), "1d");
+    // Rounds up to 1d instead of 24h.
+    Test.assertEqual(batteryDays(0.99), "1d");
+    Test.assertEqual(batteryDays(0.5), "12h");
+    Test.assertEqual(batteryDays(0.0), "0h");
+    Test.assertEqual(batteryDays(-1.0), "--");
+    Test.assertEqual(batteryDays(null), "--");
+
+    Test.assertEqual(pressureText(101325.0, false), "1013");
+    Test.assertEqual(pressureText(101325.0, true), "29.92");
+    Test.assertEqual(pressureText(98540.0, false), "985");
+    Test.assertEqual(pressureText(98540.0, true), "29.10");
+    Test.assertEqual(pressureText(0, false), "--");
+    Test.assertEqual(pressureText(-50, true), "--");
+    Test.assertEqual(pressureText(null, false), "--");
+    return true;
+}
+
+// Verifies device-gated data (solar, barometer) hides on watches without the hardware.
+(:test)
+function deviceCapabilitiesMatchMenu(logger as Logger) as Boolean {
+    var solar = Complications.COMPLICATION_TYPE_SOLAR_INPUT as Number;
+    var pressure = Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE as Number;
+    var hasSolar = System.getSystemStats().solarIntensity != null && complicationOf(solar) != null;
+    var hasBaro = ActivityMonitor.getInfo() has :floorsClimbed && complicationOf(pressure) != null;
+    logger.debug("solar=" + hasSolar + " pressure=" + hasBaro
+        + " solarComp=" + (complicationOf(solar) != null)
+        + " solarStat=" + System.getSystemStats().solarIntensity
+        + " pressComp=" + (complicationOf(pressure) != null));
+    Test.assertEqualMessage(lacks(solar), !hasSolar, "solar menu matches watch");
+    Test.assertEqualMessage(lacks(pressure), !hasBaro, "pressure menu matches watch");
+    // Menu never lists unavailable options, and lists available ones.
+    var list = choiceList("", 0);
+    Test.assertEqualMessage(list.findItemById(solar) >= 0, hasSolar, "solar in field menu");
+    Test.assertEqualMessage(list.findItemById(pressure) >= 0, hasBaro, "pressure in field menu");
+    Test.assertMessage(list.findItemById(BATTERY_DAYS) >= 0, "battery days always in field menu");
+    return true;
+}
+
 // Every field but the digital time and the empty one has an icon.
 (:test)
 function iconsHaveWidths(logger as Logger) as Boolean {
@@ -272,6 +314,7 @@ class OddFace extends FaceView {
         _activity = new ActivityMonitor.Info();
         _steps = 0;
         _battery = 5;
+        _batteryDays = null;
         _phoneLost = true;
     }
 

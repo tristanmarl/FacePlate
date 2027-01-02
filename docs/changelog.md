@@ -2,6 +2,23 @@
 
 What changed in each version and what was checked, the newest first. These are working notes, moved here unchanged from `CLAUDE.md`: "decisions", "Known facts" and "How it works" are sections there. The texts for users are in `docs/store/listing.md` of each app.
 
+## TimeFirst 1.14.0, TimeFirst Pilot 1.14.0
+
+Ready to submit on 2027-01-02.
+
+Both apps:
+
+- Three new fields: battery days (`BATTERY_DAYS = 1007`, from `System.getSystemStats().batteryInDays`, hours below a day, red below 20 %, opens the battery app), air pressure (`COMPLICATION_TYPE_SEA_LEVEL_PRESSURE`, hPa or inHg with statute temperature units, hidden on watches without a barometer), and solar (`COMPLICATION_TYPE_SOLAR_INPUT`, hidden on non-solar watches, also available as an arc in TimeFirst and on the minute ring and triangle in Pilot).
+- `lacks()` only calls `ActivityMonitor.getInfo()` for barometer/recovery checks instead of for every entry in `choiceList()`.
+- Low-battery takeover extracted into `topArcFor()` (TimeFirst) and `shownFieldFor()` (Pilot), also counting `BATTERY_DAYS` as showing battery.
+
+TimeFirst:
+
+- "Notification bell" (setting 15, a switch below "Small battery", off by default): draws the amber bell outline above the seconds while unread notifications > 0 (always amber even with gray icons, stacked above the crossed-out phone when disconnected, dimmed 30 % in Normal always-on and full amber in Bright). Off, the notification count is not read.
+- Fixed: Time & Date always-on now re-reads the battery once a minute (`loadBattery()`), so a battery dropping below 20 % while asleep still warns without waking up.
+
+Simulator, 2027-01-02: unit tests passed for TimeFirst on fr965, fr70, fenix7, fr255s, vivoactive5 and enduro3 (23/23 after adding `NOTIFY_BELL` on fr965, fr70, fenix7 and fr255s; 22/22 before on vivoactive5 and enduro3) and for Pilot on fr965, fr70, vivoactive5 and enduro3 (22/22). New tests `aodRefreshesBattery` (verified failing before the fix), `lowBatteryTakesTopArc`, `lowBatteryTakesTopField`, `batteryDaysAndPressureFormat`, `deviceCapabilitiesMatchMenu` and `notificationBellFollowsRules`. Confirmed solar shown on enduro3 and hidden on fr965/fr70/vivoactive5, air pressure shown on fr965/enduro3 and hidden on fr70/vivoactive5. Viewed TimeFirst on fr965 with the bell and new fields. Store and beta packages for all 55 watches built without warnings; `era` showed no crash reports for either published app. Burn-in simulation not re-run. Not tested on a watch.
+
 ## TimeFirst Pilot 1.13.1
 
 Submitted on 2027-01-01.
@@ -143,7 +160,7 @@ In the same version data, icons and settings moved into files that both apps sha
 
 ## 1.1.0
 
-Version 1.1.0 (arcs can be None; 0.1.0 was the beta) builds strict without errors (warnings only for the launcher icon, which is scaled from 65 to 60 or 54 px for some watches) and was checked in the fr965 simulator on 2026-12-27 (settings, fields, arcs, always-on). Both apps build for all 32 watches. On the same day they were viewed in the simulator on every 454 px watch and, for the other sizes, on fenix 9 Pro 51 mm (466), Forerunner 265 and fenix 8 43 mm (416), Forerunner 165 (390) and 265S (360), FacePlate also on Venu 4 41 mm. Always-on was viewed on every size, press and hold gives the same result for 15 points on every size. A redraw takes about as long on the fr265 as on the fr965. Both betas run on Tristan's fr965 since 2026-12-28 (Tristan), without results so far; no other watch was tried.
+Version 1.1.0 (arcs can be None; 0.1.0 was the beta) builds strict without errors (warnings only for the launcher icon, which is scaled from 65 to 60 or 54 px for some watches) and was checked in the fr965 simulator on 2026-12-27 (settings, fields, arcs, always-on). Both apps build for all 32 watches. On the same day they were viewed in the simulator on every 454 px watch and, for the other sizes, on fenix 9 Pro 51 mm (466), Forerunner 265 and fenix 8 43 mm (416), Forerunner 165 (390) and 265S (360), TimeFirst also on Venu 4 41 mm. Always-on was viewed on every size, press and hold gives the same result for 15 points on every size. A redraw takes about as long on the fr265 as on the fr965. Both betas run on Tristan's fr965 since 2026-12-28 (Tristan), without results so far; no other watch was tried.
 
 ## Older simulator numbers
 

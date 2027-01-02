@@ -71,6 +71,7 @@ class DataFace extends WatchUi.WatchFace {
     protected var _is24Hour as Boolean = true;
     protected var _phoneLost as Boolean = false;
     protected var _battery as Number = 0;
+    protected var _batteryDays as Float? = null;
     protected var _steps as Number = 0;
     protected var _condition as Number = Weather.CONDITION_UNKNOWN;
     // The next sunrise or sunset as text and in seconds since midnight.
@@ -134,7 +135,9 @@ class DataFace extends WatchUi.WatchFace {
         // Out of reach. With Bluetooth switched off or without a phone the state is another one.
         var bluetooth = settings.connectionInfo[:bluetooth];
         _phoneLost = bluetooth != null && bluetooth.state == System.CONNECTION_STATE_NOT_CONNECTED;
-        _battery = System.getSystemStats().battery.toNumber();
+        var stats = System.getSystemStats();
+        _battery = stats.battery.toNumber();
+        _batteryDays = stats.batteryInDays;
 
         // Once per wake-up, a field may show this time on every redraw.
         _zoneOffset = zoneOffset(setting(ZONE), Time.now());
@@ -180,9 +183,9 @@ class DataFace extends WatchUi.WatchFace {
                 var minutes = activity.activeMinutesWeek;
                 return percent(minutes == null ? null : minutes.total, activity.activeMinutesWeekGoal);
         }
-        // Body Battery, sleep score and stress run from 0 to 100.
+        // Body Battery, sleep score, stress and solar input run from 0 to 100.
         var value = read(type);
-        return value instanceof Number ? value : 0;
+        return value instanceof Number && value >= 0 ? value : 0;
     }
 
     protected function fieldValue(type as Number) as String {
@@ -213,6 +216,13 @@ class DataFace extends WatchUi.WatchFace {
         if (type == Complications.COMPLICATION_TYPE_BATTERY) {
             return _battery + "%";
         }
+        if (type == BATTERY_DAYS) {
+            return batteryDays(_batteryDays);
+        }
+        if (type == Complications.COMPLICATION_TYPE_SOLAR_INPUT) {
+            var solar = read(type);
+            return solar instanceof Number && solar >= 0 ? solar + "%" : "--";
+        }
         if (type == EMPTY) {
             return "";
         }
@@ -228,6 +238,10 @@ class DataFace extends WatchUi.WatchFace {
         // Garmin delivers metric values only.
         var settings = _device as System.DeviceSettings;
         var value = read(type);
+        if (type == Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE) {
+            return pressureText(value instanceof Float || value instanceof Number ? value : null,
+                settings.temperatureUnits == System.UNIT_STATUTE);
+        }
         var unit = "";
         if (type == Complications.COMPLICATION_TYPE_CURRENT_WEATHER) {
             _condition = value == null ? Weather.CONDITION_UNKNOWN : value as Number;
@@ -336,7 +350,8 @@ class DataFace extends WatchUi.WatchFace {
 
     // The color, or red for a low battery.
     protected function alert(type as Number, color as Number) as Number {
-        return type == Complications.COMPLICATION_TYPE_BATTERY && _battery < 20 ? shade(0xFF5A5F) : color;
+        return (type == Complications.COMPLICATION_TYPE_BATTERY || type == BATTERY_DAYS) && _battery < 20
+            ? shade(0xFF5A5F) : color;
     }
 
     // A phone, crossed out. x is its center, y its lower edge.
@@ -544,7 +559,29 @@ class DataFace extends WatchUi.WatchFace {
                 line(dc, x, y, SHOE);
                 dc.drawLine(x - 14, y - 1, x + 14, y - 1);
                 break;
+            case Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE:
+                tint(dc, 0x5CC4FF, ICON);
+                // Air pressing down on a flat sea-level line.
+                dc.drawLine(x - 13, y - 2, x + 13, y - 2);
+                dc.drawLine(x, y - 26, x, y - 8);
+                line(dc, x, y, [-5, -13, 0, -8, 5, -13] as Array<Numeric>);
+                dc.drawLine(x - 10, y - 21, x - 10, y - 10);
+                dc.drawLine(x + 10, y - 21, x + 10, y - 10);
+                break;
+            case Complications.COMPLICATION_TYPE_SOLAR_INPUT:
+                tint(dc, AMBER, ICON);
+                // A sun over a bolt.
+                dc.drawArc(x, y - 13, 8, Graphics.ARC_CLOCKWISE, 180, 0);
+                dc.drawLine(x, y - 27, x, y - 25);
+                dc.drawLine(x - 10, y - 23, x - 8, y - 21);
+                dc.drawLine(x + 10, y - 23, x + 8, y - 21);
+                dc.drawLine(x - 13, y - 14, x - 11, y - 14);
+                dc.drawLine(x + 13, y - 14, x + 11, y - 14);
+                dc.setPenWidth(2);
+                line(dc, x, y, [1, -11, -3, -5, 1, -5, -1, 0] as Array<Numeric>);
+                break;
             case Complications.COMPLICATION_TYPE_BATTERY:
+            case BATTERY_DAYS:
                 if (_battery < 20) {
                     dc.setColor(shade(0xFF5A5F), Graphics.COLOR_TRANSPARENT);
                 }
@@ -674,6 +711,7 @@ function outlineWidth(type as Number) as Number {
         case UV:
             return 35;
         case Complications.COMPLICATION_TYPE_BATTERY:
+        case BATTERY_DAYS:
         case Complications.COMPLICATION_TYPE_ALTITUDE:
         case Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE:
             return 33;
@@ -700,7 +738,7 @@ function outlineWidth(type as Number) as Number {
         case Complications.COMPLICATION_TYPE_PULSE_OX:
             return 21;
     }
-    // Heart, recovery, run, floors, calendar, week, VO2 max and respiration.
+    // Heart, recovery, run, floors, calendar, week, VO2 max, respiration, air pressure and solar.
     return 29;
 }
 
@@ -714,6 +752,26 @@ function highLow(high as Numeric?, low as Numeric?, fahrenheit as Boolean) as St
 
 function degrees(celsius as Numeric, fahrenheit as Boolean) as Number {
     return Math.round(fahrenheit ? celsius * 1.8 + 32 : celsius).toNumber();
+}
+
+// "14d", hours below a day ("12h"), or "--" if unknown or negative.
+function batteryDays(days as Numeric?) as String {
+    if (days == null || days < 0) {
+        return "--";
+    }
+    var hours = Math.round(days.toFloat() * 24).toNumber();
+    return hours < 24 ? hours + "h" : Math.round(days.toFloat()).toNumber() + "d";
+}
+
+// Pascals to hPa ("1013") or inHg ("29.92") for statute units.
+function pressureText(pascals as Numeric?, statute as Boolean) as String {
+    if (pascals == null || pascals <= 0) {
+        return "--";
+    }
+    if (statute) {
+        return (pascals.toFloat() / 3386.389).format("%.2f");
+    }
+    return Math.round(pascals.toFloat() / 100.0).toNumber().toString();
 }
 
 // percent of color b in color a

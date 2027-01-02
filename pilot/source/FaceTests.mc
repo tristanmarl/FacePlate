@@ -225,3 +225,23 @@ function notificationTriangleReturnsToNormal(logger as Logger) as Boolean {
     }
     return true;
 }
+
+// A low battery takes over the top field only when no other field already shows it.
+(:test)
+function lowBatteryTakesTopField(logger as Logger) as Boolean {
+    var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
+    var def = setting(0);
+    try {
+        Test.assertEqualMessage(shownFieldFor(0, 80), def, "normal battery");
+        Test.assertEqualMessage(shownFieldFor(0, 15), battery, "low battery takes top field");
+        Test.assertEqualMessage(shownFieldFor(1, 15), setting(1), "other fields unchanged");
+
+        Application.Storage.setValue(1, battery);
+        Test.assertEqualMessage(shownFieldFor(0, 15), def, "another field already shows battery");
+        Application.Storage.setValue(1, BATTERY_DAYS);
+        Test.assertEqualMessage(shownFieldFor(0, 15), def, "another field already shows battery days");
+    } finally {
+        Application.Storage.deleteValue(1);
+    }
+    return true;
+}

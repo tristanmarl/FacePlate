@@ -13,13 +13,13 @@ Looking for settings? They are on the watch, not in the phone app: hold UP (or o
 TimeFirst is a digital watch face for round Garmin watches, AMOLED and MIP, made to be read at a glance: large digits, high contrast, one accent color, and every value with a clear outlined icon.
 
 TWO ARCS WITH THEIR VALUE
-Body Battery at the top and steps toward your goal at the bottom. Or choose battery, sleep score, stress, floors, intensity minutes or daylight.
+Body Battery at the top and steps toward your goal at the bottom. Or choose battery, solar (on solar watches), sleep score, stress, floors, intensity minutes or daylight.
 
-A SMALL BATTERY
-Five small cells at 9 o'clock, quiet until the battery falls below 20 %: then the last one turns red. You can switch it off.
+A SMALL BATTERY AND NOTIFICATION BELL
+Five small cells at 9 o'clock, quiet until the battery falls below 20 %: then the last one turns red. You can switch it off. An optional amber bell above the seconds appears while you have unread notifications (off by default).
 
 UP TO FOUR FIELDS OF YOUR CHOICE
-Weather, chance of rain, UV index, wind, high / low temperature, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, weekly bike distance, floors climbed, battery, notifications, next event, week number, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. The sleep score needs a watch that offers it to watch faces, such as the fēnix 8 or Forerunner 970.
+Weather, chance of rain, UV index, wind, high / low temperature, air pressure, sunrise / sunset, heart rate, steps, active calories, Body Battery, sleep score, stress, recovery time, intensity minutes, weekly run distance, weekly bike distance, floors climbed, battery, battery days, solar, notifications, next event, week number, second time zone, altitude, VO2 max, respiration, Pulse Ox, or none. Sleep score, air pressure and solar are offered on watches that have them.
 Set a field to None and the others move to fill the space.
 The second time zone is UTC (the default) or one of 22 cities, with daylight saving: choose "Second time zone" for a field, then the city.
 
@@ -59,6 +59,12 @@ Free and open source. Questions, problems, ideas: https://github.com/tristanmarl
 ## What's new
 
 The history of all versions, the newest at the top. A new version goes above the others. Version numbers only, no dates.
+
+1.14.0
+- New option "Notification bell": an amber bell appears above the seconds while you have unread notifications (off by default, under Data in the settings)
+- New fields: battery days, air pressure (hPa / inHg, on watches with a barometer) and solar (on solar watches, also as an arc)
+- Fixed: in always-on with time and date only, a battery dropping below 20 % while asleep now shows the low-battery warning right away
+- Faster opening of the field picker in the settings
 
 1.13.1
 - Fixed: on the Forerunner 255 and 255S series, Venu 3 and 3S, vívoactive 5 and Instinct 3 AMOLED the face could crash when the graphics memory was full
@@ -141,7 +147,7 @@ The history of all versions, the newest at the top. A new version goes above the
 
 ## Form
 
-- Version: 1.13.1. What's new: the whole text below
+- Version: 1.14.0. What's new: the whole text below
 - Category: Digital
 - Cover image: `cover-500.png`. Hero image: `hero-1440x720.png`. Device icons: `icon-128.png`, `icon-128-64colors.png`.
 - Screen images, in this order: `screen-01` to `screen-05`

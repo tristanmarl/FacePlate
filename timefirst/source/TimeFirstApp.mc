@@ -13,7 +13,8 @@ const ARC_TIPS = [
 // 5 always-on (0 time and date, 2 all data; 1 was outlined digits until 1.8.0 and must not be used again),
 // 6 the top arc, 7 the bottom arc, 8 the icons (0 gray, 1 colored), 9 the date (0 English, 1 the watch's language),
 // 10 the seconds (0 off, 1 on), 11 the light of always-on (0 normal, 1 bright), 12 the second time zone (1 UTC,
-// from 2 a city, see ZONES), 13 the color of always-on (0 green, 1 as awake), 14 the small battery (0 off, 1 on).
+// from 2 a city, see ZONES), 13 the color of always-on (0 green, 1 as awake), 14 the small battery (0 off, 1 on),
+// 15 the notification bell (0 off, 1 on).
 // The numbers are stored on the watch, the menu has its own order.
 const ACCENT = 4;
 const ALWAYS_ON = 5;
@@ -26,6 +27,7 @@ const BRIGHTNESS = 11;
 const ZONE = 12;
 // 13 was the color of always-on up to 1.11.0, never use it again.
 const BATTERY = 14;
+const NOTIFY_BELL = 15;
 const DEFAULTS = [
     Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
     Complications.COMPLICATION_TYPE_SUNRISE,
@@ -41,7 +43,8 @@ const DEFAULTS = [
     0,
     1,
     0,
-    1
+    1,
+    0
 ] as Array<Number>;
 
 // Everything a field can show: outside, body, activity, the rest. Only types whose value reads
@@ -52,6 +55,7 @@ const FIELDS = [
     UV,
     WIND,
     HIGH_LOW,
+    Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_STEPS,
@@ -65,6 +69,8 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
+    BATTERY_DAYS,
+    Complications.COMPLICATION_TYPE_SOLAR_INPUT,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
     Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
     WEEK,
@@ -78,11 +84,12 @@ const FIELDS = [
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Chance of rain", "UV index", "Wind", "High / low", "Sunrise / sunset",
+    "Weather", "Chance of rain", "UV index", "Wind", "High / low", "Air pressure", "Sunrise / sunset",
     "Heart rate", "Steps", "Active calories",
     "Body Battery", "Sleep score", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
     "Weekly bike distance",
-    "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "Second time zone", "Altitude",
+    "Floors climbed", "Battery", "Battery days", "Solar", "Notifications", "Next event", "Week number",
+    "Second time zone", "Altitude",
     "VO2 max", "Respiration", "Pulse Ox", "None"
 ] as Array<String>;
 
@@ -95,12 +102,13 @@ const ARCS = [
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
+    Complications.COMPLICATION_TYPE_SOLAR_INPUT,
     Complications.COMPLICATION_TYPE_SUNRISE,
     EMPTY
 ] as Array<Number>;
 
 const ARC_NAMES = [
-    "Steps", "Body Battery", "Sleep score", "Stress", "Intensity minutes", "Floors climbed", "Battery",
+    "Steps", "Body Battery", "Sleep score", "Stress", "Intensity minutes", "Floors climbed", "Battery", "Solar",
     "Daylight", "None"
 ] as Array<String>;
 
@@ -121,7 +129,7 @@ function choiceNames(index as Number) as Array<String> {
     if (index == ZONE) {
         return ZONE_NAMES;
     }
-    if (index == ICONS || index == SECONDS || index == BATTERY) {
+    if (index == ICONS || index == SECONDS || index == BATTERY || index == NOTIFY_BELL) {
         return ["On", "Off"] as Array<String>;
     }
     return index < 4 ? NAMES : ARC_NAMES;
@@ -140,7 +148,7 @@ function choiceValues(index as Number) as Array<Number> {
     if (index == ZONE) {
         return ZONES;
     }
-    if (index == ICONS || index == SECONDS || index == BATTERY) {
+    if (index == ICONS || index == SECONDS || index == BATTERY || index == NOTIFY_BELL) {
         return [1, 0] as Array<Number>;
     }
     return index < 4 ? FIELDS : ARCS;
@@ -153,7 +161,7 @@ function isLook(index as Number) as Boolean {
 
 // On or off, right in the menu.
 function isSwitch(index as Number) as Boolean {
-    return index == ICONS || index == SECONDS || index == BATTERY;
+    return index == ICONS || index == SECONDS || index == BATTERY || index == NOTIFY_BELL;
 }
 
 // Whether a choice asks for the city of the second time zone too.
@@ -164,8 +172,9 @@ function needsZone(index as Number, value as Number) as Boolean {
 // The data from top to bottom.
 function dataMenu() as Menu2 {
     return settingsMenu("Data",
-        ["Top arc", "Field 1", "Field 2", "Field 3", "Field 4", "Bottom arc", "Small battery"] as Array<String>,
-        [TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, BATTERY] as Array<Number>);
+        ["Top arc", "Field 1", "Field 2", "Field 3", "Field 4", "Bottom arc", "Small battery",
+            "Notification bell"] as Array<String>,
+        [TOP_ARC, 0, 1, 2, 3, BOTTOM_ARC, BATTERY, NOTIFY_BELL] as Array<Number>);
 }
 
 function alwaysOnMenu() as Menu2 {
@@ -208,17 +217,21 @@ function fieldAt(types as Array<Number>, x as Number, y as Number) as Number {
 }
 
 // What the top arc shows: a low battery, if neither the small battery nor the bottom arc nor a field shows it.
-function topArc() as Number {
+function topArcFor(level as Number) as Number {
     var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
-    if (System.getSystemStats().battery.toNumber() >= 20 || setting(BATTERY) == 1 || setting(BOTTOM_ARC) == battery) {
+    if (level >= 20 || setting(BATTERY) == 1 || setting(BOTTOM_ARC) == battery) {
         return setting(TOP_ARC);
     }
     for (var i = 0; i < 4; i++) {
-        if (setting(i) == battery) {
+        if (setting(i) == battery || setting(i) == BATTERY_DAYS) {
             return setting(TOP_ARC);
         }
     }
     return battery;
+}
+
+function topArc() as Number {
+    return topArcFor(System.getSystemStats().battery.toNumber());
 }
 
 class TimeFirstApp extends Application.AppBase {

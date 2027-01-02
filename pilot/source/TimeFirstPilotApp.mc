@@ -53,6 +53,7 @@ const FIELDS = [
     UV,
     WIND,
     HIGH_LOW,
+    Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE,
     Complications.COMPLICATION_TYPE_SUNRISE,
     Complications.COMPLICATION_TYPE_HEART_RATE,
     Complications.COMPLICATION_TYPE_STEPS,
@@ -66,6 +67,8 @@ const FIELDS = [
     Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
+    BATTERY_DAYS,
+    Complications.COMPLICATION_TYPE_SOLAR_INPUT,
     Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
     Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
     WEEK,
@@ -80,11 +83,12 @@ const FIELDS = [
 
 // Menu names in the order of FIELDS. Fixed English, Garmin's longLabel follows the watch language.
 const NAMES = [
-    "Weather", "Chance of rain", "UV index", "Wind", "High / low", "Sunrise / sunset",
+    "Weather", "Chance of rain", "UV index", "Wind", "High / low", "Air pressure", "Sunrise / sunset",
     "Heart rate", "Steps", "Active calories",
     "Body Battery", "Sleep score", "Stress", "Recovery time", "Intensity minutes", "Weekly run distance",
     "Weekly bike distance",
-    "Floors climbed", "Battery", "Notifications", "Next event", "Week number", "Digital time", "Second time zone",
+    "Floors climbed", "Battery", "Battery days", "Solar", "Notifications", "Next event", "Week number",
+    "Digital time", "Second time zone",
     "Altitude", "VO2 max", "Respiration", "Pulse Ox", "None"
 ] as Array<String>;
 
@@ -97,11 +101,12 @@ const RINGS = [
     Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
     Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
     Complications.COMPLICATION_TYPE_BATTERY,
+    Complications.COMPLICATION_TYPE_SOLAR_INPUT,
     EMPTY
 ] as Array<Number>;
 
 const RING_NAMES = [
-    "Steps", "Body Battery", "Sleep score", "Stress", "Intensity minutes", "Floors climbed", "Battery", "None"
+    "Steps", "Body Battery", "Sleep score", "Stress", "Intensity minutes", "Floors climbed", "Battery", "Solar", "None"
 ] as Array<String>;
 
 // What a setting offers, names and stored values in the same order.
@@ -194,13 +199,17 @@ function alwaysOnMenu() as Menu2 {
 const PREVIEW_Y = 399;
 
 // The type of a field. A low battery takes the top field, unless a field shows it already.
-function shownField(index as Number) as Number {
+function shownFieldFor(index as Number, level as Number) as Number {
     var battery = Complications.COMPLICATION_TYPE_BATTERY as Number;
-    if (index == 0 && System.getSystemStats().battery.toNumber() < 20 && setting(1) != battery
-            && setting(2) != battery) {
+    if (index == 0 && level < 20 && setting(1) != battery && setting(2) != battery
+            && setting(1) != BATTERY_DAYS && setting(2) != BATTERY_DAYS) {
         return battery;
     }
     return setting(index);
+}
+
+function shownField(index as Number) as Number {
+    return shownFieldFor(index, System.getSystemStats().battery.toNumber());
 }
 
 // The minute mark, 0 to 59, where the hour hand would be that many seconds after 00:00: one step every 12 minutes.
